@@ -26,7 +26,7 @@ export const GRUPPEN: Gruppe[] = [
     titel: 'Treppe', offen: true,
     felder: [
       { typ: 'auswahl', pfad: 'treppe.kante', label: 'Kante', optionen: [['vorne', 'vorne (Garten)'], ['links', 'links'], ['hinten', 'hinten (am Überstand, läuft zum Haus)'], ['rechts', 'rechts (wenn tiefer als Nische)']] },
-      { typ: 'zahl', pfad: 'treppe.position', label: 'Position entlang der Kante', min: 0, max: 6, step: 0.05, einheit: 'm', regler: true, hilfe: 'Abstand vom Kantenanfang: vorne/hinten von links, links/rechts vom Haus weg.' },
+      { typ: 'zahl', pfad: 'treppe.position', label: 'Position entlang der Kante', min: 0, max: 7, step: 0.05, einheit: 'm', regler: true, hilfe: 'Abstand vom Kantenanfang: vorne/hinten von links, links/rechts vom Haus weg.' },
       { typ: 'zahl', pfad: 'treppe.breite', label: 'Laufbreite', min: 0.6, max: 1.4, step: 0.05, einheit: 'm' },
       { typ: 'zahl', pfad: 'treppe.gelaendeHoehe', label: 'Gelände am Treppenfuß', min: -0.5, max: 0.5, step: 0.01, einheit: 'm', hilfe: 'Höhe über Terrasse (Rasen meist etwas tiefer).' },
     ],

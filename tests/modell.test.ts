@@ -170,7 +170,7 @@ describe('Review-Fixes', () => {
     expect(k.balkon.tiefe).toBe(2);
     expect(k.balkon.untersichtVerkleidet).toBe(true);
     expect(k.haus.hoeheOG).toBe(2.8);
-    expect(k.treppe.position).toBe(6);
+    expect(k.treppe.position).toBe(7);
     const p = berechneProjekt(k);
     expect(Number.isFinite(p.grundriss.flaeche) && Number.isFinite(p.material.summe) && Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
   });
