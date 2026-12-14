@@ -1,5 +1,5 @@
 import './style.css';
-import { normalisiere, standardKonfiguration, type Konfiguration } from './model/konfiguration';
+import { QS_MAX_B, QS_MAX_H, QS_MIN, begrenze, normalisiere, standardKonfiguration, type Konfiguration } from './model/konfiguration';
 import { berechneProjekt, type Projekt } from './model/projekt';
 import { AUFBAU_IDS, aufbau, aufbauDicke, aufbauLast } from './model/aufbau';
 import { HOLZARTEN } from './model/holz';
@@ -40,7 +40,7 @@ function feldHtml(f: Feld, idx: string): string {
     case 'schalter':
       return `<div class="feld"><label for="${id}">${esc(f.label)}</label><input type="checkbox" ${pf} id="${id}">${hilfe}</div>`;
     case 'querschnitt':
-      return `<div class="feld qs"><label>${esc(f.label)}</label><span class="wert"><input type="number" data-pfad="${f.pfad}.b" id="${id}_b" min="40" max="400" step="10"> × <input type="number" data-pfad="${f.pfad}.h" id="${id}_h" min="40" max="600" step="10"><span class="einheit">mm</span></span><label class="auto"><input type="checkbox" data-pfad="${f.pfad}.auto" id="${id}_a"> automatisch (kleinster ausreichender Standardquerschnitt)</label>${hilfe}</div>`;
+      return `<div class="feld qs"><label>${esc(f.label)}</label><span class="wert"><input type="number" data-pfad="${f.pfad}.b" id="${id}_b" min="${QS_MIN}" max="${QS_MAX_B}" step="10"> × <input type="number" data-pfad="${f.pfad}.h" id="${id}_h" min="${QS_MIN}" max="${QS_MAX_H}" step="10"><span class="einheit">mm</span></span><label class="auto"><input type="checkbox" data-pfad="${f.pfad}.auto" id="${id}_a"> automatisch (kleinster ausreichender Standardquerschnitt)</label>${hilfe}</div>`;
   }
 }
 
@@ -87,7 +87,7 @@ function baueFormular() {
       const setze = () => {
         const q = k.tragwerk[teil];
         q.auto = a.checked;
-        if (!a.checked) { q.b = parseInt(b.value) || q.b; q.h = parseInt(h.value) || q.h; }
+        if (!a.checked) { q.b = begrenze(parseInt(b.value), QS_MIN, QS_MAX_B, q.b); q.h = begrenze(parseInt(h.value), QS_MIN, QS_MAX_H, q.h); }
         if (teil === 'stuetze') q.h = q.b;
         neuBerechnen();
       };
@@ -264,7 +264,8 @@ function zeichneMaterial() {
   const holz = Object.entries(m.holzVolumen).map(([id, v]) => `<tr><td>${HOLZARTEN[id as keyof typeof HOLZARTEN].name} ${HOLZARTEN[id as keyof typeof HOLZARTEN].klasse}</td><td class="zahl">${zahl(v!, 3)} m³</td></tr>`).join('');
   const preise = Object.keys(k.preise).map((key) => {
     const [label, einheit] = PREIS_LABELS[key] ?? [key, ''];
-    return `<label for="p_${key}">${esc(label)}</label><input type="number" step="any" id="p_${key}" data-preis="${key}" value="${k.preise[key]}"><span class="klein">${esc(einheit)}</span>`;
+    const id = esc(key);
+    return `<label for="p_${id}">${esc(label)}</label><input type="number" step="any" min="0" id="p_${id}" data-preis="${id}" value="${Number(k.preise[key]) || 0}"><span class="klein">${esc(einheit)}</span>`;
   }).join('');
   $('material').innerHTML = `<div class="inhalt">
     <div class="werkzeug" style="padding:0 0 8px;border:none"><button id="csv">CSV ↓</button><button id="materialDruck">Drucken</button><span class="klein">Mengen inkl. ca. 10 % Verschnitt bei Holz. Preise sind grobe Startwerte (2026), bitte anpassen.</span></div>
@@ -399,7 +400,7 @@ function init() {
     const inp = e.target as HTMLInputElement;
     if (inp.dataset.preis) {
       const v = parseFloat(inp.value.replace(',', '.'));
-      if (Number.isFinite(v)) { k.preise[inp.dataset.preis] = v; neuBerechnen(); }
+      if (Number.isFinite(v) && v >= 0) { k.preise[inp.dataset.preis] = v; neuBerechnen(); }
     }
   });
 

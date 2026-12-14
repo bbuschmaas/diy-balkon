@@ -33,17 +33,25 @@ export function berechneProjekt(k: Konfiguration): Projekt {
   let g = berechneGrundriss(k, bT, bB);
   let statik!: Statikergebnis;
   let treppe!: TreppenGeometrie;
-  for (let i = 0; i < 3; i++) {
+  const rechne = (breiten?: { traeger: number; balken: number }) => {
     const vorl = berechneHoehen(k, g, t.traeger.h, t.balken.h);
     treppe = berechneTreppe(k, g, vorl);
     const gg = g;
     const stuetzenLaenge = (hT: number, hB: number) => Math.max(...berechneHoehen(k, gg, hT, hB).stuetzeOben) - STUETZENFUSS_HOEHE;
-    statik = berechneStatik(k, g, treppe, stuetzenLaenge);
-    if (statik.traeger.b === bT && statik.balken.b === bB) break;
-    bT = statik.traeger.b;
-    bB = statik.balken.b;
-    g = berechneGrundriss(k, bT, bB);
+    statik = berechneStatik(k, g, treppe, stuetzenLaenge, breiten);
+  };
+  let konsistent = false;
+  for (let i = 0; i < 4 && !konsistent; i++) {
+    rechne();
+    konsistent = statik.traeger.b === bT && statik.balken.b === bB;
+    if (!konsistent) {
+      // Bei Pendeln zwischen zwei Breiten die größere nehmen und die Höhe auf genau dieser Geometrie wählen.
+      if (i > 0) { bT = Math.max(bT, statik.traeger.b); bB = Math.max(bB, statik.balken.b); }
+      else { bT = statik.traeger.b; bB = statik.balken.b; }
+      g = berechneGrundriss(k, bT, bB);
+    }
   }
+  if (!konsistent) rechne({ traeger: bT, balken: bB });
   const hoehen = berechneHoehen(k, g, statik.traeger.h, statik.balken.h);
   treppe = berechneTreppe(k, g, hoehen);
   const gelaender = gelaenderAbschnitte(g, treppe);
@@ -57,6 +65,7 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
   const t = k.tragwerk;
   const cm = (x: number) => `${(x * 100).toFixed(0)} cm`;
 
+  if (g.einrueckungGekappt) out.push({ stufe: 'warnung', text: 'Die Stützen-Einrückungen sind zusammen größer als Balkonlänge bzw. -tiefe; sie wurden für die Berechnung verkleinert. Einrückungen anpassen.' });
   if (!treppe.gueltig) out.push({ stufe: 'fehler', text: `Treppe: ${treppe.meldung}` });
   for (const b of [s.balken, s.traeger, s.stuetze]) {
     if (!b.ok) out.push({ stufe: 'fehler', text: `${b.name}: Ausnutzung ${(b.etaMax * 100).toFixed(0)} % > 100 %${b.auto ? ' – auch der größte Standardquerschnitt reicht nicht. Mehr Stützen, geringere Einrückung oder Brettschichtholz wählen.' : ' – Querschnitt vergrößern oder auf „automatisch“ stellen.'}` });

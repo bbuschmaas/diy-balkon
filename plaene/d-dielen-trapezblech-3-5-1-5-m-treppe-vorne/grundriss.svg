@@ -53,24 +53,24 @@
 <line x1="0.0" y1="1064.0" x2="3500.0" y2="1064.0" class="hell"/>
 <line x1="0.0" y1="1216.0" x2="3500.0" y2="1216.0" class="hell"/>
 <line x1="0.0" y1="1368.0" x2="3500.0" y2="1368.0" class="hell"/>
-<rect x="25.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="510.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="995.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="1480.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="1965.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="2450.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="2935.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="3420.0" y="140.0" width="60.0" height="1215.0" class="v"/>
-<rect x="0.0" y="20.0" width="3500.0" height="120.0" class="v"/>
-<rect x="0.0" y="1355.0" width="3500.0" height="120.0" class="v"/>
-<rect x="100.0" y="-120.0" width="400.0" height="400.0" class="v"/>
-<rect x="240.0" y="20.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
-<rect x="100.0" y="1215.0" width="400.0" height="400.0" class="v"/>
-<rect x="240.0" y="1355.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
-<rect x="3150.0" y="-120.0" width="400.0" height="400.0" class="v"/>
-<rect x="3290.0" y="20.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
-<rect x="3150.0" y="1215.0" width="400.0" height="400.0" class="v"/>
-<rect x="3290.0" y="1355.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
+<rect x="25.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="510.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="995.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="1480.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="1965.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="2450.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="2935.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="3420.0" y="120.0" width="60.0" height="1255.0" class="v"/>
+<rect x="0.0" y="20.0" width="3500.0" height="100.0" class="v"/>
+<rect x="0.0" y="1375.0" width="3500.0" height="100.0" class="v"/>
+<rect x="100.0" y="-130.0" width="400.0" height="400.0" class="v"/>
+<rect x="240.0" y="10.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
+<rect x="100.0" y="1225.0" width="400.0" height="400.0" class="v"/>
+<rect x="240.0" y="1365.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
+<rect x="3150.0" y="-130.0" width="400.0" height="400.0" class="v"/>
+<rect x="3290.0" y="10.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
+<rect x="3150.0" y="1225.0" width="400.0" height="400.0" class="v"/>
+<rect x="3290.0" y="1365.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
 <rect x="0.0" y="0.0" width="3500.0" height="1500.0" class="dick"/>
 <rect x="0.0" y="1500.0" width="3500.0" height="100.0" class="duenn" style="fill:#dde"/>
 <circle cx="420" cy="1550" r="40" class="m" style="fill:#ccd"/>
@@ -133,16 +133,16 @@
 <text x="1750.0" y="-1830.0" font-size="100" text-anchor="middle" class="t">3,50</text>
 <line x1="0.0" y1="0.0" x2="-510.0" y2="0.0" class="d"/>
 <line x1="-490.0" y1="40.0" x2="-410.0" y2="-40.0" class="mt"/>
-<line x1="0.0" y1="80.0" x2="-510.0" y2="80.0" class="d"/>
-<line x1="-490.0" y1="120.0" x2="-410.0" y2="40.0" class="mt"/>
-<line x1="0.0" y1="1415.0" x2="-510.0" y2="1415.0" class="d"/>
-<line x1="-490.0" y1="1455.0" x2="-410.0" y2="1375.0" class="mt"/>
+<line x1="0.0" y1="70.0" x2="-510.0" y2="70.0" class="d"/>
+<line x1="-490.0" y1="110.0" x2="-410.0" y2="30.0" class="mt"/>
+<line x1="0.0" y1="1425.0" x2="-510.0" y2="1425.0" class="d"/>
+<line x1="-490.0" y1="1465.0" x2="-410.0" y2="1385.0" class="mt"/>
 <line x1="0.0" y1="1500.0" x2="-510.0" y2="1500.0" class="d"/>
 <line x1="-490.0" y1="1540.0" x2="-410.0" y2="1460.0" class="mt"/>
 <line x1="-450.0" y1="-80.0" x2="-450.0" y2="1580.0" class="d"/>
-<text x="-480.0" y="40.0" font-size="80" text-anchor="middle" class="t" transform="rotate(-90 -480.0 40.0)">0,08</text>
-<text x="-480.0" y="747.5" font-size="100" text-anchor="middle" class="t" transform="rotate(-90 -480.0 747.5)">1,33</text>
-<text x="-480.0" y="1457.5" font-size="80" text-anchor="middle" class="t" transform="rotate(-90 -480.0 1457.5)">0,09</text>
+<text x="-480.0" y="35.0" font-size="80" text-anchor="middle" class="t" transform="rotate(-90 -480.0 35.0)">0,07</text>
+<text x="-480.0" y="747.5" font-size="100" text-anchor="middle" class="t" transform="rotate(-90 -480.0 747.5)">1,35</text>
+<text x="-480.0" y="1462.5" font-size="80" text-anchor="middle" class="t" transform="rotate(-90 -480.0 1462.5)">0,07</text>
 <line x1="-1090.0" y1="40.0" x2="-1010.0" y2="-40.0" class="mt"/>
 <line x1="-1090.0" y1="1540.0" x2="-1010.0" y2="1460.0" class="mt"/>
 <line x1="-1050.0" y1="-80.0" x2="-1050.0" y2="1580.0" class="d"/>
@@ -155,5 +155,5 @@
 <text x="5270.0" y="750.0" font-size="100" text-anchor="middle" class="t" transform="rotate(-90 5270.0 750.0)">1,50</text>
 <text x="1750.0" y="800.0" font-size="120" text-anchor="middle" class="t">Balkon 5,25 m²</text>
 <text x="1750.0" y="950.0" font-size="85" text-anchor="middle" class="t">Gefälle 5 % → Rinne</text>
-<rect x="-1430" y="6716.666666666667" width="7050" height="630" class="m" style="fill:#fff"/><text x="-1330" y="6866.666666666667" font-size="130" class="t" font-weight="bold">Grundriss</text><text x="-1330" y="7006.666666666667" font-size="95" class="t">Variante: D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne · Aufbau D · Offene Holzdielen + Trapezblech-Unterdach</text><text x="-1330" y="7126.666666666667" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-1330" y="7246.666666666667" font-size="95" class="t">Stützen ■, Fundamente gestrichelt, Balkenlage und Hauptträger verdeckt (gestrichelt).</text><text x="-1330" y="7366.666666666667" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="5520" y="6866.666666666667" font-size="110" class="t" text-anchor="end">M 1:50</text>
+<rect x="-1430" y="6716.666666666667" width="7050" height="630" class="m" style="fill:#fff"/><text x="-1330" y="6866.666666666667" font-size="130" class="t" font-weight="bold">Grundriss</text><text x="-1330" y="7006.666666666667" font-size="95" class="t">Variante: D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne · Aufbau D · Offene Holzdielen + Trapezblech-Unterdach</text><text x="-1330" y="7126.666666666667" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 100×240 · Balken 60×120 (mm)</text><text x="-1330" y="7246.666666666667" font-size="95" class="t">Stützen ■, Fundamente gestrichelt, Balkenlage und Hauptträger verdeckt (gestrichelt).</text><text x="-1330" y="7366.666666666667" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="5520" y="6866.666666666667" font-size="110" class="t" text-anchor="end">M 1:50</text>
 </svg>

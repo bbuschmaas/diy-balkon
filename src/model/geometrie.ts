@@ -40,6 +40,18 @@ export interface Grundriss {
   /** Einzugsbreite (Balkenlänge-Anteil) je Hauptträger: Linienlast = Flächenlast · Faktor. */
   einzugTraeger: number[];
   freieKanten: KantenSegment[];
+  /** Einrückungen wurden gekappt, weil sie zusammen größer als Länge bzw. Tiefe abzüglich Mindestspannweite waren. */
+  einrueckungGekappt: boolean;
+}
+
+export const MIN_SPANNWEITE = 0.5;
+
+/** Zwei gegenüberliegende Einrückungen so verkleinern, dass mindestens MIN_SPANNWEITE dazwischen bleibt. */
+function kappe(a: number, b: number, mass: number): [number, number, boolean] {
+  const platz = Math.max(0, mass - MIN_SPANNWEITE);
+  if (a + b <= platz) return [a, b, false];
+  const f = a + b > 0 ? platz / (a + b) : 0;
+  return [a * f, b * f, true];
 }
 
 export interface TreppenGeometrie {
@@ -88,8 +100,10 @@ export function berechneGrundriss(k: Konfiguration, traegerB = k.tragwerk.traege
   const t = k.tragwerk;
   const bT = traegerB / 1000;
 
-  const xL = x0 + t.einrueckLinks;
-  const xR = x1 - t.einrueckRechts;
+  const [eL, eR, gekapptX] = kappe(t.einrueckLinks, t.einrueckRechts, laenge);
+  const [eH, eV, gekapptZ] = t.balkenlage === 'aufgelegt' ? kappe(t.einrueckHinten, t.einrueckVorne, tiefe) : [t.einrueckHinten, t.einrueckVorne, false];
+  const xL = x0 + eL;
+  const xR = x1 - eR;
   const stuetzenX = t.stuetzenAnzahl === 6 ? [xL, (xL + xR) / 2, xR] : [xL, xR];
   const spannweiteTraeger = (xR - xL) / (stuetzenX.length - 1);
 
@@ -101,9 +115,9 @@ export function berechneGrundriss(k: Konfiguration, traegerB = k.tragwerk.traege
     kragBalkenHinten = 0;
     kragBalkenVorne = 0;
   } else {
-    traegerZ = [t.einrueckHinten, z1 - t.einrueckVorne];
-    kragBalkenHinten = Math.max(0, t.einrueckHinten - WANDABSTAND);
-    kragBalkenVorne = Math.max(0, t.einrueckVorne - STIRNBRETT_DICKE);
+    traegerZ = [eH, z1 - eV];
+    kragBalkenHinten = Math.max(0, eH - WANDABSTAND);
+    kragBalkenVorne = Math.max(0, eV - STIRNBRETT_DICKE);
   }
   const spannweiteBalken = traegerZ[1] - traegerZ[0];
 
@@ -133,7 +147,7 @@ export function berechneGrundriss(k: Konfiguration, traegerB = k.tragwerk.traege
     stuetzenX, stuetzenZ: traegerZ, traegerZ, balkenX,
     spannweiteTraeger, kragTraegerLinks: xL - x0, kragTraegerRechts: x1 - xR,
     spannweiteBalken, kragBalkenHinten, kragBalkenVorne,
-    einzugTraeger, freieKanten,
+    einzugTraeger, freieKanten, einrueckungGekappt: gekapptX || gekapptZ,
   };
 }
 

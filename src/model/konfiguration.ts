@@ -162,6 +162,15 @@ export function standardKonfiguration(): Konfiguration {
 /** Ergänzt fehlende Felder (z. B. aus älteren JSON-Exporten) mit Standardwerten. */
 const HOLZ_IDS: HolzartId[] = ['C24_FICHTE', 'GL24H_FICHTE', 'D30_EICHE', 'C24_LAERCHE', 'C24_DOUGLASIE'];
 
+export const QS_MIN = 40;
+export const QS_MAX_B = 400;
+export const QS_MAX_H = 600;
+
+export function begrenze(wert: unknown, min: number, max: number, std: number): number {
+  const v = Number(wert);
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : std;
+}
+
 function erlaubt<T>(wert: unknown, liste: readonly T[], std: T): T {
   return liste.includes(wert as T) ? (wert as T) : std;
 }
@@ -195,5 +204,14 @@ export function normalisiere(roh: unknown): Konfiguration {
   t.balkenlage = erlaubt(t.balkenlage, ['aufgelegt', 'eingehaengt'] as const, std.tragwerk.balkenlage);
   for (const f of ['holzStuetzen', 'holzTraeger', 'holzBalken', 'holzBelag', 'holzVerkleidung'] as const) t[f] = erlaubt(t[f], HOLZ_IDS, std.tragwerk[f]);
   if (typeof k.name !== 'string' || !k.name.trim()) k.name = std.name;
+  for (const q of [t.stuetze, t.traeger, t.balken]) {
+    q.auto = q.auto !== false;
+    q.b = begrenze(q.b, QS_MIN, QS_MAX_B, 100);
+    q.h = begrenze(q.h, QS_MIN, QS_MAX_H, 200);
+  }
+  k.preise = Object.fromEntries(Object.keys(STANDARD_PREISE).map((key) => {
+    const v = Number((r.preise as Record<string, unknown> | undefined)?.[key]);
+    return [key, Number.isFinite(v) && v >= 0 ? v : STANDARD_PREISE[key]];
+  }));
   return k;
 }

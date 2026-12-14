@@ -30,7 +30,10 @@ const vordefiniert: Konfiguration[] = [
 ];
 
 mkdirSync(join(wurzel, 'varianten'), { recursive: true });
-for (const k of vordefiniert) writeFileSync(join(wurzel, 'varianten', `${dateiname(k.name)}.json`), JSON.stringify(k, null, 2) + '\n');
+for (const k of vordefiniert) {
+  const datei = join(wurzel, 'varianten', `${dateiname(k.name)}.json`);
+  if (!existsSync(datei)) writeFileSync(datei, JSON.stringify(k, null, 2) + '\n');
+}
 
 const alle: Konfiguration[] = readdirSync(join(wurzel, 'varianten'))
   .filter((f) => f.endsWith('.json'))

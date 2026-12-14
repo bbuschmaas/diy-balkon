@@ -86,6 +86,10 @@ interface Biegefall {
   mZusatz: number;
   vZusatz: number;
   nkl: 'nkl2' | 'nkl3';
+  /** Charakteristische Einzellast (kN) für die Durchbiegung: im Feld (ungünstig in Feldmitte) oder am Kragarmende. */
+  pGk?: number;
+  pQk?: number;
+  pAmKragarm?: boolean;
 }
 
 function fd(fk: number, nkl: 'nkl2' | 'nkl3') {
@@ -109,8 +113,11 @@ export function biegenachweise(holz: HolzartId, b: number, h: number, f: Biegefa
   const lmm = l * 1000;
   const cmm = krag * 1000;
   const w = (lin: number) => (f.wFaktor * lin * lmm ** 4) / (E * I); // lin in kN/m = N/mm
-  const wg = w(gk);
-  const wq = w(qk);
+  const pg = f.pAmKragarm ? 0 : f.pGk ?? 0;
+  const pq = f.pAmKragarm ? 0 : f.pQk ?? 0;
+  const wP = (p: number) => (p * 1e3 * lmm ** 3) / (48 * E * I);
+  const wg = w(gk) + wP(pg);
+  const wq = w(qk) + wP(pq);
   const kdef = KDEF[f.nkl];
   const wInst = wq;
   const wFin = wg * (1 + kdef) + wq * (1 + PSI2_NUTZ * kdef);
@@ -121,7 +128,8 @@ export function biegenachweise(holz: HolzartId, b: number, h: number, f: Biegefa
     { name: 'Durchbiegung w_fin', eta: wFin / (lmm / GRENZE_W_FIN), detail: `w_fin = ${wFin.toFixed(1)} mm ≤ l/${GRENZE_W_FIN} = ${(lmm / GRENZE_W_FIN).toFixed(1)} mm` },
   ];
   if (krag > 0.05) {
-    const wk = ((gk * (1 + kdef) + qk * (1 + PSI2_NUTZ * kdef)) * cmm ** 4) / (8 * E * I);
+    const pk = f.pAmKragarm ? ((f.pGk ?? 0) * (1 + kdef) + (f.pQk ?? 0) * (1 + PSI2_NUTZ * kdef)) * 1e3 : 0;
+    const wk = ((gk * (1 + kdef) + qk * (1 + PSI2_NUTZ * kdef)) * cmm ** 4) / (8 * E * I) + (pk * cmm ** 3) / (3 * E * I);
     nachweise.push({ name: 'Durchbiegung Kragarm', eta: wk / (cmm / GRENZE_KRAG), detail: `w_krag = ${wk.toFixed(1)} mm ≤ l_k/${GRENZE_KRAG} = ${(cmm / GRENZE_KRAG).toFixed(1)} mm` });
   }
   return nachweise;
@@ -152,6 +160,7 @@ function bemesse(
   nachweise: (b: number, h: number) => Nachweis[],
   system: (b: number, h: number) => string[],
   filter: (b: number, h: number) => boolean = () => true,
+  breite?: number,
 ): Bauteilergebnis {
   const pruefe = (b: number, h: number, auto: boolean): Bauteilergebnis => {
     const n = nachweise(b, h);
@@ -159,7 +168,9 @@ function bemesse(
     return { id, name, holz, b, h, auto, nachweise: n, etaMax, ok: etaMax <= 1, system: system(b, h) };
   };
   if (!qs.auto) return pruefe(qs.b, qs.h, false);
-  const kandidaten = standardQuerschnitte(holz, art).filter(([b, h]) => filter(b, h));
+  const alle = standardQuerschnitte(holz, art).filter(([b, h]) => filter(b, h));
+  const gleicheBreite = breite === undefined ? [] : alle.filter(([b]) => b === breite);
+  const kandidaten = gleicheBreite.length ? gleicheBreite : alle;
   let letzter: Bauteilergebnis | undefined;
   for (const [b, h] of kandidaten) {
     letzter = pruefe(b, h, true);
@@ -185,14 +196,44 @@ export function treppenAuflagerlast(t: TreppenGeometrie, k: Konfiguration): numb
   return (GAMMA_G * g + GAMMA_Q * q) / 2;
 }
 
-export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGeometrie, stuetzenLaenge: (traegerH: number, balkenH: number) => number): Statikergebnis {
+/** Charakteristische Auflagerlast der Treppe am Balkon (kN), je Hälfte von Eigengewicht und Nutzlast. */
+export function treppenAuflagerlastK(t: TreppenGeometrie, k: Konfiguration): { g: number; q: number } {
+  if (!t.gueltig) return { g: 0, q: 0 };
+  return { g: (TREPPE_EIGENLAST_JE_STUFE * t.steigungen) / 2, q: (TREPPE_NUTZLAST * k.treppe.breite * t.lauflaenge) / 2 };
+}
+
+/** Einzellast an Stelle x auf einem Träger mit Auflagern xs: Momentenhebel (a·b/l im Feld, Abstand am Kragarm) und größter Auflageranteil. */
+export function einzellastWirkung(x: number, xs: number[]): { hebel: number; anteil: number; amKragarm: boolean } {
+  const a0 = xs[0], an = xs[xs.length - 1];
+  if (xs.length < 2 || an - a0 < 1e-9) return { hebel: 0, anteil: 1, amKragarm: false };
+  if (x <= a0) { const l = xs[1] - a0, c = a0 - x; return { hebel: c, anteil: (l + c) / l, amKragarm: c > 1e-9 }; }
+  if (x >= an) { const l = an - xs[xs.length - 2], c = x - an; return { hebel: c, anteil: (l + c) / l, amKragarm: c > 1e-9 }; }
+  for (let i = 0; i < xs.length - 1; i++) {
+    if (x >= xs[i] && x <= xs[i + 1]) {
+      const l = xs[i + 1] - xs[i], a = x - xs[i];
+      return { hebel: (a * (l - a)) / l, anteil: Math.max(a, l - a) / l, amKragarm: false };
+    }
+  }
+  return { hebel: 0, anteil: 1, amKragarm: false };
+}
+
+export function berechneStatik(
+  k: Konfiguration,
+  g: Grundriss,
+  treppe: TreppenGeometrie,
+  stuetzenLaenge: (traegerH: number, balkenH: number) => number,
+  breiten?: { traeger: number; balken: number },
+): Statikergebnis {
   const t = k.tragwerk;
   const L = lastannahmen(k);
   const gFl = L.gAufbau + L.gUntersicht;
   const qFl = L.q + L.s;
   const abstand = g.balkenX.length > 1 ? g.balkenX[1] - g.balkenX[0] : t.balkenAbstand;
   const pTreppe = treppenAuflagerlast(treppe, k);
+  const pK = treppenAuflagerlastK(treppe, k);
   const treppeAmBalken = treppe.gueltig && (treppe.kante === 'links' || treppe.kante === 'rechts');
+  const treppeMitte = { x: treppe.start.x + treppe.u.x * treppe.breite / 2, z: treppe.start.z + treppe.u.z * treppe.breite / 2 };
+  const wirkungBalken = einzellastWirkung(treppeMitte.z, g.traegerZ);
 
   const balken = bemesse(
     'balken', 'Balken (Balkenlage)', t.holzBalken, t.balken, 'biegetraeger',
@@ -209,6 +250,8 @@ export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGe
         mZusatz: treppeAmBalken ? (pTreppe * g.spannweiteBalken) / 4 : 0,
         vZusatz: treppeAmBalken ? pTreppe / 2 : 0,
         nkl: 'nkl2',
+        pGk: treppeAmBalken ? pK.g : 0,
+        pQk: treppeAmBalken ? pK.q : 0,
       });
     },
     () => [
@@ -216,6 +259,8 @@ export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGe
       `Balkenabstand e = ${(abstand * 100).toFixed(1)} cm`,
       ...(treppeAmBalken ? [`Treppenauflager am Randbalken: P_d = ${pTreppe.toFixed(1)} kN (Feldmitte angesetzt)`] : []),
     ],
+    undefined,
+    breiten?.balken,
   );
 
   const einzug = Math.max(...g.einzugTraeger);
@@ -225,22 +270,9 @@ export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGe
   const treppeHinten = treppe.gueltig && treppe.kante === 'hinten';
   const lT = g.spannweiteTraeger;
   const kragT = Math.max(g.kragTraegerLinks, g.kragTraegerRechts);
-  // Momentenhebel der Treppen-Einzellast am vorderen Träger (Einfeld: a·b/l, Kragarm: Abstand zur Stütze)
-  const hebelVorne = (() => {
-    if (!treppeVorne) return 0;
-    const xT = treppe.start.x + treppe.breite / 2;
-    const xs = g.stuetzenX;
-    if (xT <= xs[0]) return xs[0] - xT;
-    if (xT >= xs[xs.length - 1]) return xT - xs[xs.length - 1];
-    for (let i = 0; i < xs.length - 1; i++) {
-      if (xT >= xs[i] && xT <= xs[i + 1]) {
-        const a = xT - xs[i];
-        const l = xs[i + 1] - xs[i];
-        return (a * (l - a)) / l;
-      }
-    }
-    return lT / 4;
-  })();
+  const treppeAmTraeger = treppeVorne || treppeHinten;
+  // Treppen-Einzellast am vorderen bzw. hinteren Träger an ihrer tatsächlichen Position
+  const wirkungTraeger = treppeAmTraeger ? einzellastWirkung(treppeMitte.x, g.stuetzenX) : { hebel: 0, anteil: 0, amKragarm: false };
 
   const traeger = bemesse(
     'traeger', 'Hauptträger', t.holzTraeger, t.traeger, 'biegetraeger',
@@ -249,22 +281,29 @@ export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGe
       const gk = (gFl + balkenEg) * einzug + eg;
       const qk = qFl * einzug;
       const ed = (L.edFlaeche + GAMMA_G * balkenEg) * einzug + GAMMA_G * eg;
-      return biegenachweise(t.holzTraeger, b, h, {
+      const n = biegenachweise(t.holzTraeger, b, h, {
         gk, qk, ed, l: lT, krag: kragT,
         wFaktor: zweifeld ? 0.0054 : 5 / 384,
         vFaktor: zweifeld ? 0.625 : 0.5,
-        mZusatz: treppeVorne ? pTreppe * hebelVorne : treppeHinten ? pTreppe * g.kragTraegerLinks : 0,
-        vZusatz: treppeVorne || treppeHinten ? pTreppe : 0,
+        mZusatz: pTreppe * wirkungTraeger.hebel,
+        vZusatz: treppeAmTraeger ? pTreppe * Math.max(1, wirkungTraeger.anteil) : 0,
         nkl: 'nkl2',
+        pGk: treppeAmTraeger ? pK.g : 0,
+        pQk: treppeAmTraeger ? pK.q : 0,
+        pAmKragarm: wirkungTraeger.amKragarm,
       });
+      if (t.balkenlage === 'eingehaengt') {
+        n.push({ name: 'Balken eingehängt', eta: balken.h / h, detail: `Balkenhöhe ${balken.h} mm ≤ Trägerhöhe ${h} mm (Balkenschuhe)` });
+      }
+      return n;
     },
     () => [
       `${zweifeld ? 'Zweifeldträger' : 'Einfeldträger'} l = ${lT.toFixed(2)} m, Kragarm bis ${kragT.toFixed(2)} m`,
       `Einzugsbreite ${einzug.toFixed(2)} m (Auflagerkraft der Balken)`,
-      ...(treppeVorne ? [`Treppenauflager vorne: P_d = ${pTreppe.toFixed(1)} kN an ihrer Position (Hebel ${hebelVorne.toFixed(2)} m)`] : []),
-      ...(treppeHinten ? [`Treppenauflager am Kragarm hinten-links: P_d = ${pTreppe.toFixed(1)} kN`] : []),
+      ...(treppeAmTraeger ? [`Treppenauflager ${treppeVorne ? 'vorne' : 'hinten'}: P_d = ${pTreppe.toFixed(1)} kN an ihrer Position (${wirkungTraeger.amKragarm ? 'Kragarm, ' : ''}Hebel ${wirkungTraeger.hebel.toFixed(2)} m)`] : []),
     ],
     t.balkenlage === 'eingehaengt' ? (_b, h) => h >= balken.h : undefined,
+    breiten?.traeger,
   );
 
   // Stützenlast: größte Auflagerkraft des Hauptträgers
@@ -280,7 +319,7 @@ export function berechneStatik(k: Konfiguration, g: Grundriss, treppe: TreppenGe
     const rR = (w * Lges * (xc - xL)) / (xR - xL);
     return Math.max(rR, w * Lges - rR);
   };
-  const nTreppe = treppeVorne || treppeHinten ? pTreppe : treppeAmBalken ? pTreppe / 2 : 0;
+  const nTreppe = treppeAmTraeger ? pTreppe * wirkungTraeger.anteil : treppeAmBalken ? pTreppe * wirkungBalken.anteil : 0;
   const stuetzenlastD0 = auflager(wd) + nTreppe;
   const stuetzenlastK = auflager(wk) + nTreppe / 1.45;
 
