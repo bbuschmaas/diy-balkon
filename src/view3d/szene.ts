@@ -1,0 +1,514 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { Projekt } from '../model/projekt';
+import { HAUS } from '../model/haus';
+import { HOLZARTEN } from '../model/holz';
+import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND } from '../model/geometrie';
+
+export interface Ansichtsoptionen {
+  hausZeigen: boolean;
+  explosion: number;
+  untersichtZeigen: boolean;
+}
+
+type Kamera = 'perspektive' | 'vorne' | 'links' | 'oben' | 'garten';
+
+/** Prozedurale Klinkertextur, 1 Kachel = 1,00 × 0,975 m (4 Steine × 12 Schichten). */
+function klinkerTextur(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 500;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#cfc7bd';
+  g.fillRect(0, 0, c.width, c.height);
+  const rows = 12, cols = 4;
+  const bw = c.width / cols, bh = c.height / rows;
+  const fuge = 5;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let r = 0; r < rows; r++) {
+    const off = r % 2 ? bw / 2 : 0;
+    for (let i = -1; i <= cols; i++) {
+      const hue = 8 + rnd() * 14, sat = 45 + rnd() * 20, lig = 30 + rnd() * 14;
+      g.fillStyle = `hsl(${hue},${sat}%,${lig}%)`;
+      g.fillRect(i * bw + off + fuge / 2, r * bh + fuge / 2, bw - fuge, bh - fuge);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / 1.0, 1 / 0.975);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function gitterTextur(farbe: string, linien: string, n = 8): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.fillStyle = farbe; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = linien; g.lineWidth = 2;
+  for (let i = 0; i <= n; i++) {
+    g.beginPath(); g.moveTo((i * 128) / n, 0); g.lineTo((i * 128) / n, 128); g.stroke();
+    g.beginPath(); g.moveTo(0, (i * 128) / n); g.lineTo(128, (i * 128) / n); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** UVs einer BoxGeometry auf Weltmeter umrechnen (für gekachelte Texturen). */
+function weltUV(geo: THREE.BoxGeometry, w: number, h: number, d: number) {
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+  const masse: [number, number][] = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) {
+    for (let v = 0; v < 4; v++) {
+      const i = f * 4 + v;
+      uv.setXY(i, uv.getX(i) * masse[f][0], uv.getY(i) * masse[f][1]);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
+export class Szene3D {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera: THREE.PerspectiveCamera;
+  private controls: OrbitControls;
+  private haus = new THREE.Group();
+  private balkon = new THREE.Group();
+  private mats = new Map<string, THREE.Material>();
+  private klinker = klinkerTextur();
+  private dirty = true;
+  private projekt?: Projekt;
+  private optionen: Ansichtsoptionen = { hausZeigen: true, explosion: 0, untersichtZeigen: true };
+  private beobachter: ResizeObserver;
+  fotoModus = false;
+
+  constructor(private container: HTMLElement) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(this.renderer.domElement);
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.addEventListener('change', () => (this.dirty = true));
+    this.scene.background = new THREE.Color('#dfe9f3');
+    this.scene.fog = new THREE.Fog('#dfe9f3', 40, 120);
+
+    const hemi = new THREE.HemisphereLight('#ffffff', '#7a8a6a', 1.1);
+    this.scene.add(hemi);
+    const sonne = new THREE.DirectionalLight('#fff4e0', 2.2);
+    sonne.position.set(-8, 14, 10);
+    sonne.castShadow = true;
+    sonne.shadow.mapSize.set(2048, 2048);
+    const sc = sonne.shadow.camera as THREE.OrthographicCamera;
+    sc.left = -12; sc.right = 12; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 50;
+    sonne.shadow.bias = -0.0005;
+    sonne.target.position.set(1.5, 0, 1);
+    this.scene.add(sonne, sonne.target);
+
+    const rasen = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({ color: '#7d9b5b' }));
+    rasen.rotation.x = -Math.PI / 2;
+    rasen.position.y = -0.005;
+    rasen.receiveShadow = true;
+    this.scene.add(rasen);
+    this.scene.add(this.haus, this.balkon);
+
+    this.beobachter = new ResizeObserver(() => this.groesse());
+    this.beobachter.observe(container);
+    this.groesse();
+    this.setzeKamera('perspektive');
+    const loop = () => {
+      requestAnimationFrame(loop);
+      const bewegt = this.controls.update();
+      if (this.dirty || bewegt) {
+        this.renderer.render(this.scene, this.camera);
+        this.dirty = false;
+      }
+    };
+    loop();
+  }
+
+  private groesse() {
+    const w = this.container.clientWidth || 800, h = this.container.clientHeight || 600;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.dirty = true;
+  }
+
+  private mat(farbe: string, opt: { metall?: boolean; transparent?: number; textur?: THREE.Texture; rau?: number } = {}): THREE.Material {
+    const key = `${farbe}|${opt.metall}|${opt.transparent}|${opt.textur?.uuid}|${opt.rau}`;
+    let m = this.mats.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial({
+        color: farbe,
+        metalness: opt.metall ? 0.6 : 0,
+        roughness: opt.rau ?? (opt.metall ? 0.45 : 0.85),
+        map: opt.textur ?? null,
+        transparent: opt.transparent !== undefined,
+        opacity: opt.transparent ?? 1,
+      });
+      this.mats.set(key, m);
+    }
+    return m;
+  }
+
+  private box(parent: THREE.Object3D, w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, schatten = true): THREE.Mesh {
+    const geo = new THREE.BoxGeometry(Math.max(w, 0.002), Math.max(h, 0.002), Math.max(d, 0.002));
+    if ((mat as THREE.MeshStandardMaterial).map) weltUV(geo, w, h, d);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = schatten;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  setzeKamera(k: Kamera) {
+    const p = this.projekt;
+    const cx = p ? (p.grundriss.x0 + p.grundriss.x1) / 2 : 1.75;
+    const cz = p ? p.grundriss.z1 / 2 : 0.75;
+    const ziel = new THREE.Vector3(cx, 2.0, cz);
+    const pos: Record<Kamera, THREE.Vector3> = {
+      perspektive: new THREE.Vector3(cx - 6, 4.5, cz + 8),
+      garten: new THREE.Vector3(cx - 2, 1.7, cz + 10),
+      vorne: new THREE.Vector3(cx, 2.2, cz + 14),
+      links: new THREE.Vector3(cx - 14, 2.2, cz),
+      oben: new THREE.Vector3(cx, 16, cz + 0.01),
+    };
+    this.camera.position.copy(pos[k]);
+    this.controls.target.copy(ziel);
+    this.controls.update();
+    this.dirty = true;
+  }
+
+  setzeFoto(url: string | null, deckkraft = 1) {
+    this.fotoModus = !!url;
+    this.container.style.backgroundImage = url ? `url(${url})` : '';
+    this.container.style.backgroundSize = 'cover';
+    this.container.style.backgroundPosition = 'center';
+    this.scene.background = url ? null : new THREE.Color('#dfe9f3');
+    (this.scene.fog as THREE.Fog).far = url ? 1e6 : 120;
+    this.renderer.domElement.style.opacity = String(deckkraft);
+    this.scene.children.forEach((c) => { if ((c as THREE.Mesh).geometry instanceof THREE.PlaneGeometry) c.visible = !url; });
+    this.dirty = true;
+  }
+
+  setzeBrennweite(fov: number) {
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
+    this.dirty = true;
+  }
+
+  screenshot(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
+  aktualisiere(p: Projekt, opt: Partial<Ansichtsoptionen> = {}) {
+    const erstes = !this.projekt;
+    this.projekt = p;
+    this.optionen = { ...this.optionen, ...opt };
+    this.baueHaus(p);
+    this.baueBalkon(p);
+    this.haus.visible = this.optionen.hausZeigen;
+    if (erstes) this.setzeKamera('perspektive');
+    this.dirty = true;
+  }
+
+  private leeren(g: THREE.Group) {
+    g.traverse((o) => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
+    g.clear();
+  }
+
+  // ------------------------------------------------------------- Haus
+
+  private fenster(parent: THREE.Object3D, breite: number, hoehe: number, fluegel: number, pos: THREE.Vector3, drehY: number) {
+    const g = new THREE.Group();
+    const weiss = this.mat('#f4f4f2', { rau: 0.5 });
+    const glas = this.mat('#9fb8c8', { transparent: 0.55, rau: 0.1, metall: true });
+    const r = 0.07, t = 0.08;
+    this.box(g, breite, r, t, weiss, 0, r / 2, 0);
+    this.box(g, breite, r, t, weiss, 0, hoehe - r / 2, 0);
+    this.box(g, r, hoehe, t, weiss, -breite / 2 + r / 2, hoehe / 2, 0);
+    this.box(g, r, hoehe, t, weiss, breite / 2 - r / 2, hoehe / 2, 0);
+    for (let i = 1; i < fluegel; i++) this.box(g, r * 1.2, hoehe, t, weiss, -breite / 2 + (breite * i) / fluegel, hoehe / 2, 0);
+    this.box(g, breite - 2 * r, hoehe - 2 * r, 0.01, glas, 0, hoehe / 2, -0.01, false);
+    // Sprossen (3 Felder hoch, je Flügel geteilt)
+    const sp = 0.025;
+    for (let i = 1; i < 3; i++) this.box(g, breite - 2 * r, sp, 0.03, weiss, 0, r + ((hoehe - 2 * r) * i) / 3, 0.01, false);
+    for (let f = 0; f < fluegel; f++) this.box(g, sp, hoehe - 2 * r, 0.03, weiss, -breite / 2 + (breite * (f + 0.5)) / fluegel, hoehe / 2, 0.01, false);
+    // Laibung (dunkle Öffnung)
+    this.box(g, breite + 0.02, hoehe + 0.02, 0.005, this.mat('#2a2a2a'), 0, hoehe / 2, -0.03, false);
+    g.position.copy(pos);
+    g.rotation.y = drehY;
+    parent.add(g);
+  }
+
+  private baueHaus(p: Projekt) {
+    this.leeren(this.haus);
+    const k = p.k;
+    const nb = k.haus.nischeBreite, nt = k.haus.nischeTiefe;
+    const bR = HAUS.breiteRechts, tH = HAUS.tiefeHinten, tr = HAUS.traufe;
+    const kl = this.mat('#ffffff', { textur: this.klinker });
+    const B = nb + bR;
+    this.box(this.haus, B, tr, tH, kl, B / 2, tr / 2, -tH / 2);
+    this.box(this.haus, bR, tr, nt + 0.001, kl, nb + bR / 2, tr / 2, nt / 2);
+    // Satteldach, First entlang x
+    const dachMat = this.mat('#5b2a22', { rau: 0.7 });
+    const ue = 0.4;
+    const tiefe = tH + nt + 2 * ue;
+    const zM = (nt - tH) / 2;
+    const firstH = HAUS.firstUeberTraufe;
+    const halb = tiefe / 2;
+    const neigung = Math.atan2(firstH, halb);
+    const flL = Math.hypot(halb, firstH);
+    for (const s of [-1, 1]) {
+      const m = this.box(this.haus, B + 2 * ue, 0.12, flL, dachMat, B / 2, tr + firstH / 2, zM + (s * halb) / 2);
+      m.rotation.x = s * neigung;
+    }
+    // Giebeldreiecke
+    const giebel = new THREE.Shape();
+    giebel.moveTo(-halb + ue, 0); giebel.lineTo(halb - ue, 0); giebel.lineTo(0, firstH - 0.05); giebel.closePath();
+    const gGeo = new THREE.ShapeGeometry(giebel);
+    for (const x of [0, B]) {
+      const m = new THREE.Mesh(gGeo, this.mat('#a0523d'));
+      m.position.set(x + (x === 0 ? -0.005 : 0.005), tr, zM);
+      m.rotation.y = -Math.PI / 2;
+      (m.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+      this.haus.add(m);
+    }
+    // Öffnungen
+    const og = k.haus.hoeheOG + k.haus.schwelleUeberFFB;
+    this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(nb / 2, og, 0.04), 0);
+    this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0.04), 0);
+    this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb - 0.04, og, nt / 2), -Math.PI / 2);
+    this.fenster(this.haus, HAUS.ogFensterBreite, HAUS.ogFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, k.haus.hoeheOG + HAUS.ogFensterBruestung, nt + 0.04), 0);
+    this.fenster(this.haus, HAUS.egFensterBreite, HAUS.egFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, HAUS.egFensterBruestung, nt + 0.04), 0);
+    // Terrasse
+    const ter = gitterTextur('#b9b4ab', '#8f8a82', 4);
+    const tz1 = Math.max(nt, p.grundriss.z1) + 1.0;
+    const tx0 = Math.min(0, p.grundriss.x0) - 0.5;
+    this.box(this.haus, nb - tx0, 0.04, tz1, this.mat('#ffffff', { textur: ter }), (nb + tx0) / 2, 0.0, tz1 / 2, false).receiveShadow = true;
+  }
+
+  // ------------------------------------------------------------- Balkon
+
+  private baueBalkon(p: Projekt) {
+    this.leeren(this.balkon);
+    const { k, grundriss: g, hoehen: h, statik: s, aufbau: a, treppe: t } = p;
+    const ex = this.optionen.explosion;
+    const ebene = (n: number) => n * ex * 0.35;
+    const tw = k.tragwerk;
+    const holz = (id: keyof typeof HOLZARTEN) => this.mat(HOLZARTEN[id].farbe, { rau: 0.8 });
+    const zink = this.mat('#b9bec4', { metall: true });
+    const gef = k.balkon.gefaelleProzent / 100;
+    const winkel = Math.atan(gef);
+    const sb = s.stuetze.b / 1000, sh = s.stuetze.h / 1000;
+    const bT = s.traeger.b / 1000, hT = s.traeger.h / 1000;
+    const bB = s.balken.b / 1000, hB = s.balken.h / 1000;
+
+    // Fundamente (Oberfläche) + Stützen
+    for (const sx of g.stuetzenX) g.stuetzenZ.forEach((sz, i) => {
+      this.box(this.balkon, s.fundamentSeite, 0.02, s.fundamentSeite, this.mat('#9a9a96'), sx, 0.02, sz, false);
+      this.box(this.balkon, 0.12, STUETZENFUSS_HOEHE, 0.12, zink, sx, STUETZENFUSS_HOEHE / 2, sz);
+      const l = h.stuetzeOben[i] - STUETZENFUSS_HOEHE;
+      this.box(this.balkon, sb, l, sh, holz(tw.holzStuetzen), sx, STUETZENFUSS_HOEHE + l / 2 + ebene(0), sz);
+    });
+    // Kopfbänder in Trägerrichtung
+    if (tw.kopfbaender) {
+      const kb = 0.6;
+      g.stuetzenX.forEach((sx, i) => g.stuetzenZ.forEach((sz, j) => {
+        for (const dir of [-1, 1]) {
+          const ziel = sx + dir * (kb + sb / 2);
+          if (ziel < g.x0 || ziel > g.x1) continue;
+          if (i === 0 && dir < 0 && g.kragTraegerLinks < kb) continue;
+          const yT = h.traegerUK[j];
+          const m = this.box(this.balkon, kb * Math.SQRT2, 0.1, 0.1, holz(tw.holzStuetzen), sx + dir * (sb / 2 + kb / 2), yT - kb / 2 + ebene(0.5), sz);
+          m.rotation.z = dir * Math.PI / 4;
+        }
+      }));
+    }
+    // Hauptträger
+    g.traegerZ.forEach((tz, i) => {
+      this.box(this.balkon, g.laenge, hT, bT, holz(tw.holzTraeger), (g.x0 + g.x1) / 2, h.traegerUK[i] + hT / 2 + ebene(1), tz);
+    });
+    // Balken (im Gefälle)
+    const bz0 = tw.balkenlage === 'eingehaengt' ? g.traegerZ[0] + bT / 2 : g.z0 + WANDABSTAND;
+    const bz1 = tw.balkenlage === 'eingehaengt' ? g.traegerZ[1] - bT / 2 : g.z1 - STIRNBRETT_DICKE;
+    const zm = (bz0 + bz1) / 2;
+    for (const bx of g.balkenX) {
+      const m = this.box(this.balkon, bB, hB, (bz1 - bz0) / Math.cos(winkel), holz(tw.holzBalken), bx, h.balkenOK(zm) - hB / 2 + ebene(2), zm);
+      m.rotation.x = winkel;
+    }
+    // Untersicht
+    if (h.untersichtDicke > 0 && this.optionen.untersichtZeigen) {
+      const m = this.box(this.balkon, g.laenge - 0.04, h.untersichtDicke, (bz1 - bz0) / Math.cos(winkel), holz(tw.holzVerkleidung), (g.x0 + g.x1) / 2, h.balkenOK(zm) - hB - h.untersichtDicke / 2 + ebene(-1), zm);
+      m.rotation.x = winkel;
+    }
+    // Aufbau-Schichten
+    const zA = g.z0 + WANDABSTAND, zE = g.z1 - STIRNBRETT_DICKE, zMitte = (zA + zE) / 2;
+    const lz = (zE - zA) / Math.cos(winkel);
+    const xA = g.x0 + STIRNBRETT_DICKE, xE = g.x1 - WANDABSTAND, xM = (xA + xE) / 2, lx = xE - xA;
+    let tiefe = 0;
+    let lvl = 3;
+    const schichten = a.schichten;
+    for (let si = schichten.length - 1; si >= 0; si--) {
+      const sch = schichten[si];
+      const ueber = schichten.slice(0, si).reduce((q, x) => q + x.dicke, 0);
+      const d = Math.max(sch.dicke, 0.003);
+      const yMitte = (zz: number) => h.belagOK(zz) - ueber - sch.dicke / 2;
+      const dy = ebene(lvl);
+      const metall = sch.rolle === 'unterdach' || (sch.rolle === 'belag' && !a.holzbelag) || sch.rolle === 'unterkonstruktion';
+      const m = this.mat(sch.farbe, { metall });
+      const grp = new THREE.Group();
+      grp.position.set(0, yMitte(zMitte) + dy, zMitte);
+      grp.rotation.x = winkel;
+      this.balkon.add(grp);
+      if (sch.rolle === 'belag') {
+        const bw = a.holzbelag ? 0.145 : 0.2, fuge = a.holzbelag ? 0.007 : 0.002;
+        for (let zz = -lz / 2; zz < lz / 2 - 0.01; zz += bw + fuge) {
+          const ze = Math.min(zz + bw, lz / 2);
+          this.box(grp, lx, d, ze - zz, m, xM, 0, (zz + ze) / 2);
+        }
+      } else if (sch.rolle === 'stelzlager') {
+        for (let xx = xA + 0.2; xx < xE - 0.1; xx += 0.5) for (let zz = -lz / 2 + 0.15; zz < lz / 2 - 0.05; zz += 0.45) this.box(grp, 0.08, d, 0.08, m, xx, 0, zz);
+      } else if (sch.rolle === 'unterkonstruktion' && a.id === 'A') {
+        for (let xx = xA + 0.2; xx < xE - 0.1; xx += 0.4) this.box(grp, 0.04, d, lz, m, xx, 0, 0);
+      } else if (sch.rolle === 'unterkonstruktion' || sch.rolle === 'konterlattung') {
+        for (const bx of g.balkenX) this.box(grp, sch.rolle === 'konterlattung' ? 0.06 : bB, d, lz, m, bx, 0, 0);
+      } else if (sch.rolle === 'unterdach') {
+        this.box(grp, lx, 0.002, lz, m, xM, -d / 2, 0);
+        for (let xx = xA + 0.05; xx < xE - 0.03; xx += 0.207) this.box(grp, 0.05, d, lz, m, xx, 0, 0);
+      } else {
+        this.box(grp, lx, d, lz, m, xM, 0, 0);
+        if (sch.rolle === 'abdichtung') {
+          this.box(this.balkon, lx, 0.15, 0.003, m, xM, h.belagOK(0) - ueber + 0.05 + dy, WANDABSTAND);
+        }
+      }
+      tiefe += sch.dicke;
+      lvl++;
+    }
+    const top = lvl;
+    // Stirnbretter
+    const sMat = holz(tw.holzVerkleidung);
+    const belagV = h.belagOK(g.z1);
+    const sbH = belagV - h.unterkanteVorne + 0.01;
+    this.box(this.balkon, g.laenge, sbH, STIRNBRETT_DICKE, sMat, (g.x0 + g.x1) / 2, h.unterkanteVorne + sbH / 2 + ebene(1), g.z1 - STIRNBRETT_DICKE / 2);
+    const seiteH = h.belagOK(g.z1 / 2) - (h.balkenOK(g.z1 / 2) - hB - h.untersichtDicke);
+    const ms = this.box(this.balkon, STIRNBRETT_DICKE, seiteH, g.tiefe / Math.cos(winkel), sMat, g.x0 + STIRNBRETT_DICKE / 2, h.belagOK(g.z1 / 2) - seiteH / 2 + ebene(1), g.z1 / 2);
+    ms.rotation.x = winkel;
+    // Rinne + Fallrohr
+    const rinne = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, g.laenge, 16, 1, true, 0, Math.PI), this.mat('#a8adb3', { metall: true }));
+    (rinne.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    rinne.rotation.z = Math.PI / 2;
+    rinne.rotation.y = 0;
+    rinne.position.set((g.x0 + g.x1) / 2, belagV - 0.06 + ebene(1), g.z1 + 0.06);
+    rinne.rotation.x = Math.PI;
+    rinne.castShadow = true;
+    this.balkon.add(rinne);
+    const xFr = g.stuetzenX[0] + sb / 2 + 0.06;
+    this.box(this.balkon, 0.08, belagV - 0.12, 0.08, this.mat('#a8adb3', { metall: true }), xFr, (belagV - 0.12) / 2, g.z1 + 0.06);
+    // Geländer
+    const gMat = this.mat('#8d939a', { metall: true });
+    for (const ab of p.gelaender) {
+            const off = 0.08;
+      const mx = (ab.start.x + ab.ende.x) / 2 + ab.n.x * off, mz = (ab.start.z + ab.ende.z) / 2 + ab.n.z * off;
+      const yB = h.belagOK(Math.min(Math.max(mz, 0), g.z1));
+      const yO = yB + k.gelaender.hoehe;
+      const dy = ebene(top);
+      const drehY = Math.atan2(ab.n.x, ab.n.z);
+      const lauf = new THREE.Group();
+      lauf.position.set(mx, dy, mz);
+      lauf.rotation.y = drehY;
+      this.balkon.add(lauf);
+      this.box(lauf, ab.laenge, 0.04, 0.05, gMat, 0, yO - 0.02, 0);
+      this.box(lauf, ab.laenge, 0.03, 0.01, gMat, 0, yB - 0.1, 0);
+      const raster = k.gelaender.stabAbstand + 0.012;
+      const n = Math.max(1, Math.round(ab.laenge / raster));
+      const stabH = yO - 0.04 - (yB - 0.11);
+      const stab = new THREE.InstancedMesh(new THREE.BoxGeometry(0.012, stabH, 0.012), gMat, n + 1);
+      const mtx = new THREE.Matrix4();
+      for (let i = 0; i <= n; i++) {
+        mtx.makeTranslation(-ab.laenge / 2 + (ab.laenge * i) / n, yB - 0.11 + stabH / 2, 0);
+        stab.setMatrixAt(i, mtx);
+      }
+      stab.castShadow = true;
+      lauf.add(stab);
+      const pf = Math.max(1, Math.ceil(ab.laenge / 1.3));
+      for (let i = 0; i <= pf; i++) {
+        const xx = -ab.laenge / 2 + (ab.laenge * i) / pf;
+        this.box(lauf, 0.04, k.gelaender.hoehe + 0.25, 0.04, gMat, xx, yO - (k.gelaender.hoehe + 0.25) / 2, 0.02);
+        this.box(lauf, 0.04, 0.03, off + 0.02, gMat, xx, yB - 0.15, -off / 2);
+      }
+    }
+    // Treppe
+    if (t.gueltig) this.baueTreppe(p);
+  }
+
+  private baueTreppe(p: Projekt) {
+    const t = p.treppe;
+    const zink = this.mat('#b9bec4', { metall: true });
+    const rost = this.mat('#9ea4ab', { metall: true, textur: gitterTextur('#9ea4ab', '#5d6268', 10) });
+    const phi = Math.atan2(t.n.x, t.n.z);
+    const pos = (w: number, d: number, y: number) => new THREE.Vector3(t.start.x + t.u.x * w + t.n.x * d, y, t.start.z + t.u.z * w + t.n.z * d);
+    const grp = this.balkon;
+    const steil = Math.atan2(t.hoehe, t.lauflaenge + t.auftritt);
+    const wangeL = Math.hypot(t.hoehe, t.lauflaenge + t.auftritt);
+    for (const w of [0.01, t.breite - 0.01]) {
+      const c = pos(w, (t.lauflaenge) / 2, (t.yOben + t.yUnten) / 2 - 0.12);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.25, wangeL), zink);
+      m.position.copy(c);
+      m.rotation.order = 'YXZ';
+      m.rotation.y = phi;
+      m.rotation.x = steil;
+      m.castShadow = true;
+      grp.add(m);
+      // Handlauf
+      const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, wangeL, 12), zink);
+      const ch = pos(w, t.lauflaenge / 2, (t.yOben + t.yUnten) / 2 + 0.9);
+      hl.position.copy(ch);
+      hl.rotation.order = 'YXZ';
+      hl.rotation.y = phi;
+      hl.rotation.x = Math.PI / 2 + steil;
+      hl.castShadow = true;
+      grp.add(hl);
+      for (const d of [0, t.lauflaenge / 2, t.lauflaenge]) {
+        const yy = t.yOben - (t.hoehe * d) / Math.max(t.lauflaenge, 0.01);
+        const pp = pos(w, d, yy + 0.45);
+        const pf = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.03), zink);
+        pf.position.copy(pp);
+        grp.add(pf);
+      }
+      // Stäbe Treppengeländer
+      const n = Math.max(2, Math.round(t.lauflaenge / 0.112));
+      for (let i = 0; i <= n; i++) {
+        const d = (t.lauflaenge * i) / n;
+        const yy = t.yOben - (t.hoehe * d) / Math.max(t.lauflaenge, 0.01);
+        const st = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.8, 0.012), zink);
+        st.position.copy(pos(w, d, yy + 0.45));
+        grp.add(st);
+      }
+    }
+    for (let j = 1; j < t.steigungen; j++) {
+      const y = t.yOben - j * t.steigung;
+      const c = pos(t.breite / 2, (j - 0.5) * t.auftritt, y - 0.015);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(t.breite - 0.03, 0.03, t.auftritt + 0.03), rost);
+      m.position.copy(c);
+      m.rotation.y = phi;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grp.add(m);
+    }
+    // Fußplatte / Fundamentstreifen
+    const cf = pos(t.breite / 2, t.lauflaenge + 0.1, t.yUnten + 0.03);
+    const fp = new THREE.Mesh(new THREE.BoxGeometry(t.breite + 0.1, 0.06, 0.4), this.mat('#9a9a96'));
+    fp.position.copy(cf);
+    fp.rotation.y = phi;
+    grp.add(fp);
+  }
+}

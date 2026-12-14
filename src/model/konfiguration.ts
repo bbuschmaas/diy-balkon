@@ -1,0 +1,199 @@
+/** Alle Längen in Metern, sofern nicht anders angegeben. Querschnitte in Millimetern. */
+
+export type AufbauId = 'A' | 'C' | 'D';
+export type HolzartId = 'C24_FICHTE' | 'GL24H_FICHTE' | 'D30_EICHE' | 'C24_LAERCHE' | 'C24_DOUGLASIE';
+export type Kante = 'vorne' | 'links' | 'hinten' | 'rechts';
+export type Balkenlage = 'aufgelegt' | 'eingehaengt';
+
+export interface Querschnitt {
+  /** true: das Tool wählt den kleinsten ausreichenden Standardquerschnitt. */
+  auto: boolean;
+  b: number;
+  h: number;
+}
+
+export interface Konfiguration {
+  version: 1;
+  name: string;
+  haus: {
+    /** Länge der Rückwand der Nische (Hauptwand mit breiter Tür). */
+    nischeBreite: number;
+    /** Länge der rechten Nischenwand (mit schmaler Tür, Hauptzugang). */
+    nischeTiefe: number;
+    /** Fertiger Fußboden OG über Terrasse. */
+    hoeheOG: number;
+    /** Oberkante Türschwelle außen über fertigem Fußboden OG. */
+    schwelleUeberFFB: number;
+    tuerRechtsBreite: number;
+    tuerRueckBreite: number;
+    tuerHoehe: number;
+  };
+  balkon: {
+    laenge: number;
+    tiefe: number;
+    gefaelleProzent: number;
+    /** Mindestabstand Belag-Oberkante unter Türschwelle. */
+    abstandSchwelle: number;
+    aufbau: AufbauId;
+    untersichtVerkleidet: boolean;
+  };
+  tragwerk: {
+    balkenlage: Balkenlage;
+    stuetzenAnzahl: 4 | 6;
+    einrueckLinks: number;
+    einrueckRechts: number;
+    einrueckVorne: number;
+    einrueckHinten: number;
+    kopfbaender: boolean;
+    balkenAbstand: number;
+    holzStuetzen: HolzartId;
+    holzTraeger: HolzartId;
+    holzBalken: HolzartId;
+    holzBelag: HolzartId;
+    holzVerkleidung: HolzartId;
+    stuetze: Querschnitt;
+    traeger: Querschnitt;
+    balken: Querschnitt;
+  };
+  treppe: {
+    kante: Kante;
+    /** Abstand der Treppe vom Anfang der Kante (links bzw. hinten bzw. vom Haus weg). */
+    position: number;
+    breite: number;
+    /** Höhe des Geländes am Treppenfuß über Terrasse. */
+    gelaendeHoehe: number;
+  };
+  gelaender: {
+    hoehe: number;
+    /** Lichter Abstand der Stäbe. */
+    stabAbstand: number;
+  };
+  lasten: {
+    nutzlast: number;
+    schnee: number;
+    /** Bemessungswert Sohlwiderstand Boden kN/m². */
+    sohlwiderstand: number;
+  };
+  preise: Record<string, number>;
+}
+
+export const STANDARD_PREISE: Record<string, number> = {
+  'holz.C24_FICHTE': 750,
+  'holz.GL24H_FICHTE': 1000,
+  'holz.D30_EICHE': 1800,
+  'holz.C24_LAERCHE': 1300,
+  'holz.C24_DOUGLASIE': 1100,
+  'faktor.dielen': 1.6,
+  'stuetzenfuss.verzinkt': 45,
+  'stuetzenfuss.edelstahl': 140,
+  'beton.m3': 220,
+  'schalrohr.stk': 15,
+  'balkenschuh.stk': 5,
+  'schrauben.edelstahl.pauschal': 150,
+  'schrauben.verzinkt.pauschal': 80,
+  'schalung3s.m2': 38,
+  'epdm.m2': 18,
+  'epdmKleber.m2': 6,
+  'klemmleiste.m': 12,
+  'schutzmatte.m2': 8,
+  'stelzlager.stk': 4,
+  'unterkonstruktionAlu.m': 12,
+  'aluDielen.m2': 110,
+  'aluWandprofil.m': 25,
+  'trapezblech.m2': 18,
+  'lattung.m': 3,
+  'rinne.m': 15,
+  'rinnenhalter.stk': 4,
+  'fallrohr.m': 12,
+  'rinnenstutzen.stk': 25,
+  'mauerwerksanker.stk': 35,
+  'gelaender.m': 220,
+  'treppe.grund': 600,
+  'treppe.steigung': 110,
+  'oel.m2': 6,
+};
+
+export function standardKonfiguration(): Konfiguration {
+  return {
+    version: 1,
+    name: 'Standard 3,5 × 1,5 m – Treppe vorne',
+    haus: {
+      nischeBreite: 3.5,
+      nischeTiefe: 1.5,
+      hoeheOG: 2.8,
+      schwelleUeberFFB: 0.0,
+      tuerRechtsBreite: 0.76,
+      tuerRueckBreite: 1.51,
+      tuerHoehe: 2.2,
+    },
+    balkon: {
+      laenge: 3.5,
+      tiefe: 1.5,
+      gefaelleProzent: 2,
+      abstandSchwelle: 0.05,
+      aufbau: 'A',
+      untersichtVerkleidet: true,
+    },
+    tragwerk: {
+      balkenlage: 'eingehaengt',
+      stuetzenAnzahl: 4,
+      einrueckLinks: 0.3,
+      einrueckRechts: 0.15,
+      einrueckVorne: 0.3,
+      einrueckHinten: 0.15,
+      kopfbaender: false,
+      balkenAbstand: 0.5,
+      holzStuetzen: 'D30_EICHE',
+      holzTraeger: 'C24_FICHTE',
+      holzBalken: 'C24_FICHTE',
+      holzBelag: 'D30_EICHE',
+      holzVerkleidung: 'D30_EICHE',
+      stuetze: { auto: true, b: 140, h: 140 },
+      traeger: { auto: true, b: 120, h: 240 },
+      balken: { auto: true, b: 80, h: 160 },
+    },
+    treppe: { kante: 'vorne', position: 0.2, breite: 0.9, gelaendeHoehe: 0 },
+    gelaender: { hoehe: 1.0, stabAbstand: 0.1 },
+    lasten: { nutzlast: 4.0, schnee: 0.85, sohlwiderstand: 200 },
+    preise: { ...STANDARD_PREISE },
+  };
+}
+
+/** Ergänzt fehlende Felder (z. B. aus älteren JSON-Exporten) mit Standardwerten. */
+const HOLZ_IDS: HolzartId[] = ['C24_FICHTE', 'GL24H_FICHTE', 'D30_EICHE', 'C24_LAERCHE', 'C24_DOUGLASIE'];
+
+function erlaubt<T>(wert: unknown, liste: readonly T[], std: T): T {
+  return liste.includes(wert as T) ? (wert as T) : std;
+}
+
+/** Ältere oder unvollständige JSON-Exporte mit Standardwerten auffüllen und ungültige Auswahlwerte ersetzen. */
+export function normalisiere(roh: unknown): Konfiguration {
+  const std = standardKonfiguration();
+  const r = (roh ?? {}) as Partial<Konfiguration>;
+  const k: Konfiguration = {
+    ...std,
+    ...r,
+    version: 1,
+    haus: { ...std.haus, ...(r.haus ?? {}) },
+    balkon: { ...std.balkon, ...(r.balkon ?? {}) },
+    tragwerk: {
+      ...std.tragwerk,
+      ...(r.tragwerk ?? {}),
+      stuetze: { ...std.tragwerk.stuetze, ...(r.tragwerk?.stuetze ?? {}) },
+      traeger: { ...std.tragwerk.traeger, ...(r.tragwerk?.traeger ?? {}) },
+      balken: { ...std.tragwerk.balken, ...(r.tragwerk?.balken ?? {}) },
+    },
+    treppe: { ...std.treppe, ...(r.treppe ?? {}) },
+    gelaender: { ...std.gelaender, ...(r.gelaender ?? {}) },
+    lasten: { ...std.lasten, ...(r.lasten ?? {}) },
+    preise: { ...STANDARD_PREISE, ...(r.preise ?? {}) },
+  };
+  const t = k.tragwerk;
+  k.balkon.aufbau = erlaubt(k.balkon.aufbau, ['A', 'C', 'D'] as const, std.balkon.aufbau);
+  k.treppe.kante = erlaubt(k.treppe.kante, ['vorne', 'links', 'hinten', 'rechts'] as const, std.treppe.kante);
+  t.stuetzenAnzahl = erlaubt(Number(t.stuetzenAnzahl), [4, 6] as const, std.tragwerk.stuetzenAnzahl);
+  t.balkenlage = erlaubt(t.balkenlage, ['aufgelegt', 'eingehaengt'] as const, std.tragwerk.balkenlage);
+  for (const f of ['holzStuetzen', 'holzTraeger', 'holzBalken', 'holzBelag', 'holzVerkleidung'] as const) t[f] = erlaubt(t[f], HOLZ_IDS, std.tragwerk[f]);
+  if (typeof k.name !== 'string' || !k.name.trim()) k.name = std.name;
+  return k;
+}
