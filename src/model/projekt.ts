@@ -84,8 +84,8 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
   if (k.gelaender.hoehe < 0.9) out.push({ stufe: 'fehler', text: 'Geländer niedriger als 0,90 m (BauO NRW, Absturzhöhe < 12 m).' });
   if (k.gelaender.stabAbstand > 0.12) out.push({ stufe: 'fehler', text: 'Stababstand > 12 cm: Kinder könnten den Kopf durchstecken.' });
   const bSt = s.stuetze.b / 1000;
-  if (t.einrueckHinten < bSt / 2 + 0.01 && t.balkenlage === 'aufgelegt') out.push({ stufe: 'fehler', text: 'Hintere Stützen stoßen an die Wand: Einrückung hinten vergrößern.' });
-  if (t.einrueckRechts < bSt / 2 + 0.01) out.push({ stufe: 'fehler', text: 'Rechte Stützen stoßen an die Nischenwand: Einrückung rechts vergrößern.' });
+  if (g.traegerZ[0] < bSt / 2 + 0.01 && t.balkenlage === 'aufgelegt') out.push({ stufe: 'fehler', text: 'Hintere Stützen stoßen an die Wand: Einrückung hinten vergrößern.' });
+  if (g.kragTraegerRechts < bSt / 2 + 0.01) out.push({ stufe: 'fehler', text: 'Rechte Stützen stoßen an die Nischenwand: Einrückung rechts vergrößern.' });
   if (g.spannweiteTraeger > 3.6 && t.stuetzenAnzahl === 4) out.push({ stufe: 'info', text: `Trägerspannweite ${g.spannweiteTraeger.toFixed(2)} m: Mit 6 Stützen werden die Querschnitte deutlich kleiner.` });
   const eiche = [t.holzStuetzen, t.holzTraeger, t.holzBalken, t.holzVerkleidung, ...(a.holzbelag ? [t.holzBelag] : [])].some((x) => HOLZARTEN[x].gerbsaeure);
   if (eiche) out.push({ stufe: 'info', text: 'Eiche enthält Gerbsäure: Verbindungsmittel in Edelstahl A4, Trennlage (z. B. EPDM-Streifen) zwischen Eiche und verzinkten Teilen. Frisches Eichenholz nicht verwenden (Schwinden, Gerbsäureauswaschung färbt Klinker/Terrasse).' });
