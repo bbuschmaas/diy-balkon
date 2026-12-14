@@ -182,7 +182,7 @@ function zeichne3D() {
 
 function zeichnePlan() {
   $('planAuswahl').innerHTML = PLAENE.map((pl) => `<button data-plan="${pl.id}" class="${pl.id === aktiverPlan ? 'aktiv' : ''}">${esc(pl.name)}</button>`).join('')
-    + `<span class="trenner"></span><label><input type="checkbox" id="planOriginal" ${planOriginal ? 'checked' : ''}> Originalgröße (1:${PLAENE.find((x) => x.id === aktiverPlan)!.massstab} beim Drucken)</label>`
+    + `<span class="trenner"></span><label><input type="checkbox" id="planOriginal" ${planOriginal ? 'checked' : ''}> Originalgröße am Bildschirm</label><span class="klein">Maßstäblich (1:${PLAENE.find((x) => x.id === aktiverPlan)!.massstab}) nur über SVG; der PDF-Druck passt auf die Seitenbreite an.</span>`
     + `<button id="planSvg">SVG ↓</button><button id="planDruck">Alle Pläne drucken / PDF</button>`;
   $('plan').className = 'planflaeche' + (planOriginal ? ' original' : '');
   $('plan').innerHTML = plan(p, aktiverPlan);
