@@ -384,7 +384,10 @@ function init() {
   $('bild3d').addEventListener('click', async () => {
     if (!szene) return;
     let url = szene.screenshot();
-    if (fotoUrl) url = await mitFoto(url, fotoUrl, parseFloat($<HTMLInputElement>('fotoDeckkraft').value));
+    if (fotoUrl) {
+      try { url = await mitFoto(url, fotoUrl, parseFloat($<HTMLInputElement>('fotoDeckkraft').value)); }
+      catch { alert('Das Foto konnte nicht in das PNG übernommen werden; es wird nur das 3D-Modell gespeichert.'); }
+    }
     const blob = await (await fetch(url)).blob();
     herunterladen(`${dateiname(k.name)}-3d.png`, blob);
   });
