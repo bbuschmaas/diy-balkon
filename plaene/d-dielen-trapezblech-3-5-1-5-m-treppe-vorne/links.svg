@@ -37,11 +37,11 @@
 <text x="-2000.0" y="-5800.0" font-size="85" text-anchor="middle" class="tg">linke Hauswand (Fenster nicht erfasst)</text>
 <line x1="-4300.0" y1="-6200.0" x2="1800.0" y2="-6200.0" class="dick"/>
 <line x1="1500.0" y1="0.0" x2="1500.0" y2="-6200.0" class="dick"/>
-<rect x="10.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
-<rect x="10.0" y="-2406.5" width="120.0" height="2256.5" class="holz" style="fill:#a87b4f"/>
-<rect x="1365.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
-<rect x="1365.0" y="-2338.8" width="120.0" height="2188.8" class="holz" style="fill:#a87b4f"/>
-<polygon points="0.0,-2750.0 1500.0,-2675.0 1500.0,-2338.8 0.0,-2487.0" class="holz" style="fill:#a87b4f"/>
+<rect x="20.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
+<rect x="20.0" y="-2446.0" width="120.0" height="2296.0" class="holz" style="fill:#a87b4f"/>
+<rect x="1355.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
+<rect x="1355.0" y="-2379.3" width="120.0" height="2229.3" class="holz" style="fill:#a87b4f"/>
+<polygon points="0.0,-2750.0 1500.0,-2675.0 1500.0,-2379.3 0.0,-2487.0" class="holz" style="fill:#a87b4f"/>
 <rect x="1500.0" y="-2645.0" width="120.0" height="100.0" class="stahl"/>
 <rect x="1480.0" y="-3750.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
 <rect x="1480.0" y="-3750.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
@@ -71,16 +71,16 @@
 <line x1="-4500.0" y1="0.0" x2="6126.7" y2="0.0" class="dick"/>
 <line x1="0.0" y1="0.0" x2="0.0" y2="460.0" class="d"/>
 <line x1="-40.0" y1="440.0" x2="40.0" y2="360.0" class="mt"/>
-<line x1="70.0" y1="0.0" x2="70.0" y2="460.0" class="d"/>
-<line x1="30.0" y1="440.0" x2="110.0" y2="360.0" class="mt"/>
-<line x1="1425.0" y1="0.0" x2="1425.0" y2="460.0" class="d"/>
-<line x1="1385.0" y1="440.0" x2="1465.0" y2="360.0" class="mt"/>
+<line x1="80.0" y1="0.0" x2="80.0" y2="460.0" class="d"/>
+<line x1="40.0" y1="440.0" x2="120.0" y2="360.0" class="mt"/>
+<line x1="1415.0" y1="0.0" x2="1415.0" y2="460.0" class="d"/>
+<line x1="1375.0" y1="440.0" x2="1455.0" y2="360.0" class="mt"/>
 <line x1="1500.0" y1="0.0" x2="1500.0" y2="460.0" class="d"/>
 <line x1="1460.0" y1="440.0" x2="1540.0" y2="360.0" class="mt"/>
 <line x1="-80.0" y1="400.0" x2="1580.0" y2="400.0" class="d"/>
-<text x="35.0" y="370.0" font-size="80" text-anchor="middle" class="t">0,07</text>
-<text x="747.5" y="370.0" font-size="100" text-anchor="middle" class="t">1,35</text>
-<text x="1462.5" y="370.0" font-size="80" text-anchor="middle" class="t">0,07</text>
+<text x="40.0" y="370.0" font-size="80" text-anchor="middle" class="t">0,08</text>
+<text x="747.5" y="370.0" font-size="100" text-anchor="middle" class="t">1,33</text>
+<text x="1457.5" y="370.0" font-size="80" text-anchor="middle" class="t">0,09</text>
 <line x1="-40.0" y1="740.0" x2="40.0" y2="660.0" class="mt"/>
 <line x1="1460.0" y1="740.0" x2="1540.0" y2="660.0" class="mt"/>
 <line x1="-80.0" y1="700.0" x2="1580.0" y2="700.0" class="d"/>
@@ -88,9 +88,9 @@
 <polygon points="6026.7,0.0 5976.7,-80.0 6076.7,-80.0" class="m" style="fill:#000"/>
 <line x1="5906.7" y1="0.0" x2="6146.7" y2="0.0" class="m"/>
 <text x="6106.7" y="-100.0" font-size="95" text-anchor="start" class="t">±0,00  Terrasse</text>
-<polygon points="6026.7,-2338.8 5976.7,-2418.8 6076.7,-2418.8" class="m" style="fill:#000"/>
-<line x1="5906.7" y1="-2338.8" x2="6146.7" y2="-2338.8" class="m"/>
-<text x="6106.7" y="-2438.8" font-size="95" text-anchor="start" class="t">+2,34  UK Balkon vorne</text>
+<polygon points="6026.7,-2379.3 5976.7,-2459.3 6076.7,-2459.3" class="m" style="fill:#000"/>
+<line x1="5906.7" y1="-2379.3" x2="6146.7" y2="-2379.3" class="m"/>
+<text x="6106.7" y="-2479.3" font-size="95" text-anchor="start" class="t">+2,38  UK Balkon vorne</text>
 <polygon points="6026.7,-2750.0 5976.7,-2830.0 6076.7,-2830.0" class="m" style="fill:#000"/>
 <line x1="5906.7" y1="-2750.0" x2="6146.7" y2="-2750.0" class="m"/>
 <text x="6106.7" y="-2850.0" font-size="95" text-anchor="start" class="t">+2,75  OK Belag hinten</text>
@@ -101,5 +101,5 @@
 <polygon points="6026.7,-3750.0 5976.7,-3830.0 6076.7,-3830.0" class="m" style="fill:#000"/>
 <line x1="5906.7" y1="-3750.0" x2="6146.7" y2="-3750.0" class="m"/>
 <text x="6106.7" y="-3850.0" font-size="95" text-anchor="start" class="t">+3,75  OK Geländer</text>
-<rect x="-4750" y="1040" width="12256.166666666668" height="510" class="m" style="fill:#fff"/><text x="-4650" y="1190" font-size="130" class="t" font-weight="bold">Ansicht von links</text><text x="-4650" y="1330" font-size="95" class="t">Variante: D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne · Aufbau D · Offene Holzdielen + Trapezblech-Unterdach</text><text x="-4650" y="1450" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 100×240 · Balken 60×120 (mm)</text><text x="-4650" y="1570" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="7406.166666666668" y="1190" font-size="110" class="t" text-anchor="end">M 1:50</text>
+<rect x="-4750" y="1040" width="12256.166666666668" height="510" class="m" style="fill:#fff"/><text x="-4650" y="1190" font-size="130" class="t" font-weight="bold">Ansicht von links</text><text x="-4650" y="1330" font-size="95" class="t">Variante: D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne · Aufbau D · Offene Holzdielen + Trapezblech-Unterdach</text><text x="-4650" y="1450" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-4650" y="1570" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="7406.166666666668" y="1190" font-size="110" class="t" text-anchor="end">M 1:50</text>
 </svg>

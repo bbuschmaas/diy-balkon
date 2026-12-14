@@ -118,7 +118,7 @@ describe('Review-Fixes', () => {
 
   it('Einzellast: Hebel und Auflageranteil', async () => {
     const { einzellastWirkung } = await import('../src/calc/statik');
-    expect(einzellastWirkung(1, [0, 4])).toEqual({ hebel: 0.75, anteil: 0.75, amKragarm: false });
+    expect(einzellastWirkung(1, [0, 4])).toEqual({ hebel: 0.75, anteil: 0.75, amKragarm: false, abstand: 1 });
     const krag = einzellastWirkung(-0.5, [0, 2]);
     expect(krag.hebel).toBeCloseTo(0.5);
     expect(krag.anteil).toBeCloseTo(1.25);
@@ -141,6 +141,9 @@ describe('Review-Fixes', () => {
     const ohne = biegenachweise('C24_FICHTE', 80, 160, basis).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
     const mit = biegenachweise('C24_FICHTE', 80, 160, { ...basis, pQk: 2 }).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
     expect(mit).toBeGreaterThan(ohne);
+    const amRand = biegenachweise('C24_FICHTE', 80, 160, { ...basis, pQk: 2, pAbstand: 0.2 }).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
+    expect(amRand).toBeGreaterThan(ohne);
+    expect(amRand).toBeLessThan(mit);
   });
 
   it('manueller Träger flacher als eingehängte Balken fällt durch', () => {

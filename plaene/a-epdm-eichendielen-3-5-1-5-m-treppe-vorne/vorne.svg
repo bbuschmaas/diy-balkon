@@ -61,10 +61,10 @@
 <line x1="5935.0" y1="-960.0" x2="5935.0" y2="-2190.0" class="duenn"/>
 <line x1="6565.0" y1="-960.0" x2="6565.0" y2="-2190.0" class="duenn"/>
 <rect x="240.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
-<rect x="240.0" y="-2342.0" width="120.0" height="2192.0" class="holz" style="fill:#a87b4f"/>
+<rect x="240.0" y="-2382.2" width="120.0" height="2232.2" class="holz" style="fill:#a87b4f"/>
 <rect x="3290.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
-<rect x="3290.0" y="-2342.0" width="120.0" height="2192.0" class="holz" style="fill:#a87b4f"/>
-<rect x="0.0" y="-2720.0" width="3500.0" height="378.0" class="holz" style="fill:#a87b4f"/>
+<rect x="3290.0" y="-2382.2" width="120.0" height="2232.2" class="holz" style="fill:#a87b4f"/>
+<rect x="0.0" y="-2720.0" width="3500.0" height="337.8" class="holz" style="fill:#a87b4f"/>
 <rect x="0.0" y="-2690.0" width="3500.0" height="100.0" class="stahl"/>
 <rect x="380.0" y="-2590.0" width="80.0" height="2490.0" class="stahl"/>
 <polygon points="0.0,-3720.0 200.0,-3720.0 200.0,-3680.0 0.0,-3680.0" class="m" style="fill:#9aa0a6"/>
@@ -139,9 +139,9 @@
 <polygon points="9500.0,0.0 9450.0,-80.0 9550.0,-80.0" class="m" style="fill:#000"/>
 <line x1="9380.0" y1="0.0" x2="9620.0" y2="0.0" class="m"/>
 <text x="9580.0" y="-100.0" font-size="95" text-anchor="start" class="t">±0,00  Terrasse</text>
-<polygon points="9500.0,-2342.0 9450.0,-2422.0 9550.0,-2422.0" class="m" style="fill:#000"/>
-<line x1="9380.0" y1="-2342.0" x2="9620.0" y2="-2342.0" class="m"/>
-<text x="9580.0" y="-2442.0" font-size="95" text-anchor="start" class="t">+2,34  UK Balkon vorne</text>
+<polygon points="9500.0,-2382.2 9450.0,-2462.2 9550.0,-2462.2" class="m" style="fill:#000"/>
+<line x1="9380.0" y1="-2382.2" x2="9620.0" y2="-2382.2" class="m"/>
+<text x="9580.0" y="-2482.2" font-size="95" text-anchor="start" class="t">+2,38  UK Balkon vorne</text>
 <polygon points="9500.0,-2720.0 9450.0,-2800.0 9550.0,-2800.0" class="m" style="fill:#000"/>
 <line x1="9380.0" y1="-2720.0" x2="9620.0" y2="-2720.0" class="m"/>
 <text x="9580.0" y="-2820.0" font-size="95" text-anchor="start" class="t">+2,72  OK Belag vorne</text>
@@ -152,5 +152,5 @@
 <polygon points="9500.0,-3720.0 9450.0,-3800.0 9550.0,-3800.0" class="m" style="fill:#000"/>
 <line x1="9380.0" y1="-3720.0" x2="9620.0" y2="-3720.0" class="m"/>
 <text x="9580.0" y="-3820.0" font-size="95" text-anchor="start" class="t">+3,72  OK Geländer</text>
-<rect x="-2250" y="1040" width="13229.5" height="510" class="m" style="fill:#fff"/><text x="-2150" y="1190" font-size="130" class="t" font-weight="bold">Ansicht von vorne (Garten)</text><text x="-2150" y="1330" font-size="95" class="t">Variante: A – EPDM + Eichendielen, 3,5 × 1,5 m, Treppe vorne · Aufbau A · EPDM-Abdichtung + Holzdielen auf Stelzlagern</text><text x="-2150" y="1450" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 100×240 · Balken 60×120 (mm)</text><text x="-2150" y="1570" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="10879.5" y="1190" font-size="110" class="t" text-anchor="end">M 1:50</text>
+<rect x="-2250" y="1040" width="13229.5" height="510" class="m" style="fill:#fff"/><text x="-2150" y="1190" font-size="130" class="t" font-weight="bold">Ansicht von vorne (Garten)</text><text x="-2150" y="1330" font-size="95" class="t">Variante: A – EPDM + Eichendielen, 3,5 × 1,5 m, Treppe vorne · Aufbau A · EPDM-Abdichtung + Holzdielen auf Stelzlagern</text><text x="-2150" y="1450" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-2150" y="1570" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="10879.5" y="1190" font-size="110" class="t" text-anchor="end">M 1:50</text>
 </svg>
