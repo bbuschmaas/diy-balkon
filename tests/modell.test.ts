@@ -118,7 +118,7 @@ describe('Review-Fixes', () => {
 
   it('gekappte Einrückung rechts meldet Kollision mit der Nischenwand', () => {
     const k = standardKonfiguration();
-    k.tragwerk.einrueckLinks = 3; k.tragwerk.einrueckRechts = 0.5;
+    k.tragwerk.einrueckLinks = 30; k.tragwerk.einrueckRechts = 0.5;
     const p = berechneProjekt(k);
     expect(p.hinweise.some((h) => h.stufe === 'fehler' && h.text.includes('Nischenwand'))).toBe(true);
   });
