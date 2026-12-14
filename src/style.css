@@ -82,7 +82,10 @@ tr.summe td { font-weight:700; background:#f0f1f3; }
   .druck table { font-size:10px; }
 }
 @media (max-width: 900px) {
-  .layout { flex-direction:column; }
-  .parameter { width:auto; max-height:40vh; border-right:none; border-bottom:1px solid var(--rand); }
-  .szene { min-height:60vh; }
+  body { height:auto; min-height:100vh; }
+  .layout { flex-direction:column; flex:none; }
+  .parameter { width:auto; max-height:none; overflow:visible; flex:none; border-right:none; border-bottom:1px solid var(--rand); }
+  .haupt { min-height:90vh; }
+  .tab.aktiv { overflow:visible; }
+  .szene { min-height:70vh; }
 }

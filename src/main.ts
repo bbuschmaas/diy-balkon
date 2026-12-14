@@ -7,7 +7,7 @@ import { kantenSegment } from './model/geometrie';
 import { materialCsv } from './calc/material';
 import { Szene3D } from './view3d/szene';
 import { PLAENE, plan, explosion, type PlanId } from './view2d/plaene';
-import { GRUPPEN, PREIS_LABELS, lies, schreibe, type Feld } from './ui/felder';
+import { GRUPPEN, PREIS_LABELS, begrenzeAufFormular, lies, schreibe, type Feld } from './ui/felder';
 import { dateiname, herunterladen, ladeAktuell, loescheVariante, speichereAktuell, speichereVariante, varianten } from './ui/speicher';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,13 +16,14 @@ const eur2 = (x: number) => x.toLocaleString('de-DE', { style: 'currency', curre
 const zahl = (x: number, d = 2) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-let k: Konfiguration = ladeAktuell() ?? standardKonfiguration();
+let k: Konfiguration = begrenzeAufFormular(ladeAktuell() ?? standardKonfiguration());
 let p: Projekt = berechneProjekt(k);
 let aktiverTab = 't3d';
 let aktiverPlan: PlanId = 'grundriss';
 let szene: Szene3D | null = null;
 let explosionWert = 0;
 let planOriginal = false;
+let fotoUrl: string | null = null;
 
 // ------------------------------------------------------------ Parameter-Formular
 
@@ -293,6 +294,23 @@ function druckeAlles() {
   window.print();
 }
 
+function ladeBild(src: string): Promise<HTMLImageElement> {
+  return new Promise((ok, fehler) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fehler; i.src = src; });
+}
+
+/** 3D-Bild auf das Foto legen, wie in der Ansicht (Foto „cover“, Modell mit eingestellter Deckkraft). */
+async function mitFoto(modell: string, foto: string, deckkraft: number): Promise<string> {
+  const [m, f] = await Promise.all([ladeBild(modell), ladeBild(foto)]);
+  const c = document.createElement('canvas');
+  c.width = m.width; c.height = m.height;
+  const g = c.getContext('2d')!;
+  const s = Math.max(c.width / f.width, c.height / f.height);
+  g.drawImage(f, (c.width - f.width * s) / 2, (c.height - f.height * s) / 2, f.width * s, f.height * s);
+  g.globalAlpha = deckkraft;
+  g.drawImage(m, 0, 0);
+  return c.toDataURL('image/png');
+}
+
 // ------------------------------------------------------------ Ereignisse
 
 function wechsleTab(tab: string) {
@@ -309,7 +327,7 @@ function fuelleVariantenListe() {
 }
 
 function setzeKonfiguration(neu: Konfiguration) {
-  k = neu;
+  k = begrenzeAufFormular(neu);
   neuBerechnen();
 }
 
@@ -353,17 +371,21 @@ function init() {
     if (!f || !szene) return;
     const r = new FileReader();
     r.onload = () => {
-      szene!.setzeFoto(r.result as string, parseFloat($<HTMLInputElement>('fotoDeckkraft').value));
+      fotoUrl = r.result as string;
+      szene!.setzeFoto(fotoUrl, parseFloat($<HTMLInputElement>('fotoDeckkraft').value));
       $('fotoRegler').hidden = false;
     };
     r.readAsDataURL(f);
+    (e.target as HTMLInputElement).value = '';
   });
-  $<HTMLInputElement>('fotoDeckkraft').addEventListener('input', (e) => szene?.setzeFoto(szene.fotoModus ? ($('szene').style.backgroundImage.slice(5, -2)) : null, parseFloat((e.target as HTMLInputElement).value)));
+  $<HTMLInputElement>('fotoDeckkraft').addEventListener('input', (e) => szene?.setzeFoto(fotoUrl, parseFloat((e.target as HTMLInputElement).value)));
   $<HTMLInputElement>('fov').addEventListener('input', (e) => szene?.setzeBrennweite(parseFloat((e.target as HTMLInputElement).value)));
-  $('fotoWeg').addEventListener('click', () => { szene?.setzeFoto(null); $('fotoRegler').hidden = true; });
+  $('fotoWeg').addEventListener('click', () => { fotoUrl = null; szene?.setzeFoto(null); $('fotoRegler').hidden = true; });
   $('bild3d').addEventListener('click', async () => {
     if (!szene) return;
-    const blob = await (await fetch(szene.screenshot())).blob();
+    let url = szene.screenshot();
+    if (fotoUrl) url = await mitFoto(url, fotoUrl, parseFloat($<HTMLInputElement>('fotoDeckkraft').value));
+    const blob = await (await fetch(url)).blob();
     herunterladen(`${dateiname(k.name)}-3d.png`, blob);
   });
 

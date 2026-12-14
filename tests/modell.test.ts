@@ -116,6 +116,13 @@ describe('Review-Fixes', () => {
     expect(p.hinweise.some((h) => h.text.includes('Einrückungen'))).toBe(true);
   });
 
+  it('gekappte Einrückung rechts meldet Kollision mit der Nischenwand', () => {
+    const k = standardKonfiguration();
+    k.tragwerk.einrueckLinks = 3; k.tragwerk.einrueckRechts = 0.5;
+    const p = berechneProjekt(k);
+    expect(p.hinweise.some((h) => h.stufe === 'fehler' && h.text.includes('Nischenwand'))).toBe(true);
+  });
+
   it('Einzellast: Hebel und Auflageranteil', async () => {
     const { einzellastWirkung } = await import('../src/calc/statik');
     expect(einzellastWirkung(1, [0, 4])).toEqual({ hebel: 0.75, anteil: 0.75, amKragarm: false, abstand: 1 });
@@ -153,6 +160,19 @@ describe('Review-Fixes', () => {
     const p = berechneProjekt(k);
     expect(p.statik.traeger.nachweise.find((n) => n.name === 'Balken eingehängt')!.eta).toBeGreaterThan(1);
     expect(p.statik.ok).toBe(false);
+  });
+
+  it('Import ersetzt nicht-numerische Werte', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const { begrenzeAufFormular } = await import('../src/ui/felder');
+    const k = begrenzeAufFormular(normalisiere({ balkon: { laenge: 'abc', tiefe: '2', untersichtVerkleidet: 'ja' }, haus: { hoeheOG: null }, treppe: { position: 99 } }));
+    expect(k.balkon.laenge).toBe(3.5);
+    expect(k.balkon.tiefe).toBe(2);
+    expect(k.balkon.untersichtVerkleidet).toBe(true);
+    expect(k.haus.hoeheOG).toBe(2.8);
+    expect(k.treppe.position).toBe(6);
+    const p = berechneProjekt(k);
+    expect(Number.isFinite(p.grundriss.flaeche) && Number.isFinite(p.material.summe) && Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
   });
 
   it('Import begrenzt Querschnitte und Preise', async () => {

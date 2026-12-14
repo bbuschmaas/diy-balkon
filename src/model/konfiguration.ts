@@ -197,6 +197,15 @@ export function normalisiere(roh: unknown): Konfiguration {
     lasten: { ...std.lasten, ...(r.lasten ?? {}) },
     preise: { ...STANDARD_PREISE, ...(r.preise ?? {}) },
   };
+  // Zahlen und Schalter typprüfen: Unbrauchbare Werte (z. B. "abc") durch den Standard ersetzen.
+  for (const bereich of ['haus', 'balkon', 'tragwerk', 'treppe', 'gelaender', 'lasten'] as const) {
+    const ziel = k[bereich] as unknown as Record<string, unknown>;
+    const vorgabe = std[bereich] as unknown as Record<string, unknown>;
+    for (const [key, s] of Object.entries(vorgabe)) {
+      if (typeof s === 'number') { const v = Number(ziel[key]); ziel[key] = ziel[key] !== null && ziel[key] !== '' && Number.isFinite(v) ? v : s; }
+      else if (typeof s === 'boolean') ziel[key] = typeof ziel[key] === 'boolean' ? ziel[key] : s;
+    }
+  }
   const t = k.tragwerk;
   k.balkon.aufbau = erlaubt(k.balkon.aufbau, ['A', 'C', 'D'] as const, std.balkon.aufbau);
   k.treppe.kante = erlaubt(k.treppe.kante, ['vorne', 'links', 'hinten', 'rechts'] as const, std.treppe.kante);

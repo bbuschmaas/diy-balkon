@@ -128,6 +128,16 @@ export const PREIS_LABELS: Record<string, [string, string]> = {
   'oel.m2': ['Holzöl', '€/m²'],
 };
 
+/** Alle Zahlenfelder auf die Formulargrenzen begrenzen (z. B. nach JSON-Import). */
+export function begrenzeAufFormular(k: Konfiguration): Konfiguration {
+  for (const g of GRUPPEN) for (const f of g.felder) {
+    if (f.typ !== 'zahl') continue;
+    const v = lies(k, f.pfad) as number;
+    schreibe(k, f.pfad, Math.min(f.max, Math.max(f.min, v)));
+  }
+  return k;
+}
+
 export function lies(k: Konfiguration, pfad: string): unknown {
   return pfad.split('.').reduce<any>((o, s) => o?.[s], k);
 }
