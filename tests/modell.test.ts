@@ -221,4 +221,11 @@ describe('Review-Fixes E/H', () => {
     const { normalisiere } = await import('../src/model/konfiguration');
     expect(normalisiere({ balkon: { gefaelleProzent: 9 } }).balkon.gefaelleProzent).toBe(9);
   });
+
+  it('E: Plattenmenge deckt Raster auch bei Teilplatten', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'E'; k.balkon.laenge = 3.5; k.balkon.tiefe = 1.35;
+    const pos = berechneProjekt(k).material.positionen.find((x) => x.bezeichnung.startsWith('Gummigranulat'))!;
+    expect(pos.menge).toBeCloseTo(21 * 0.25, 6);
+  });
 });

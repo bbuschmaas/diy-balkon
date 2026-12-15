@@ -116,7 +116,8 @@ export function berechneMaterial(
     add(G3, 'EPDM-Bahn 1,5 mm (inkl. 20 cm Wandaufkantung und Überstand)', (A + wandLaenge * 0.2 + freieLaenge * 0.1) * VERSCHNITT, 'm²', preis('epdm.m2'));
     add(G3, 'EPDM-Kleber', A, 'm²', preis('epdmKleber.m2'));
     add(G3, 'Klemmleiste Wandanschluss', wandLaenge, 'm', preis('klemmleiste.m'));
-    add(G3, 'Gummigranulat-Terrassenplatten 50×50×4 cm inkl. Steckdübel', A * 1.05, 'm²', preis('gummiplatten.m2'), 'Lose verlegt, Zuschnitt mit Cuttermesser');
+    const platten = Math.ceil(g.laenge / 0.5 - 1e-6) * Math.ceil(g.tiefe / 0.5 - 1e-6);
+    add(G3, `Gummigranulat-Terrassenplatten 50×50×4 cm inkl. Steckdübel (${platten} Stk)`, platten * 0.25, 'm²', preis('gummiplatten.m2'), 'Lose verlegt, Zuschnitt mit Cuttermesser');
     add(G3, 'Alu-Randwinkel als Platteneinfassung', freieLaenge, 'm', preis('randprofil.m'));
   } else if (a.id === 'H') {
     const lProfile = g.balkenX.length * g.tiefe * VERSCHNITT;
