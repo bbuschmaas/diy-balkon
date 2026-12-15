@@ -215,3 +215,10 @@ describe('Review-Fixes', () => {
     expect(berechneProjekt(k).material.positionen.every((x) => x.menge >= 0)).toBe(true);
   });
 });
+
+describe('Review-Fixes E/H', () => {
+  it('Gefälle bis 10 % importierbar (H braucht ≥ 9 %)', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    expect(normalisiere({ balkon: { gefaelleProzent: 9 } }).balkon.gefaelleProzent).toBe(9);
+  });
+});

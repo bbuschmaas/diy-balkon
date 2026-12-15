@@ -17,7 +17,7 @@ export const GRUPPEN: Gruppe[] = [
     felder: [
       { typ: 'zahl', pfad: 'balkon.laenge', label: 'Länge (entlang Rückwand)', min: 1.5, max: 7, step: 0.05, einheit: 'm', regler: true, hilfe: 'Rechts bündig mit der Nischenwand; größer als die Nischenbreite ragt links über die Hausecke.' },
       { typ: 'zahl', pfad: 'balkon.tiefe', label: 'Tiefe (vom Haus weg)', min: 0.8, max: 3.5, step: 0.05, einheit: 'm', regler: true },
-      { typ: 'zahl', pfad: 'balkon.gefaelleProzent', label: 'Gefälle nach vorne', min: 0, max: 8, step: 0.5, einheit: '%' },
+      { typ: 'zahl', pfad: 'balkon.gefaelleProzent', label: 'Gefälle nach vorne', min: 0, max: 10, step: 0.5, einheit: '%' },
       { typ: 'zahl', pfad: 'balkon.abstandSchwelle', label: 'Belag unter Türschwelle', min: 0, max: 0.2, step: 0.01, einheit: 'cm', faktor: 100 },
       { typ: 'schalter', pfad: 'balkon.untersichtVerkleidet', label: 'Untersicht verkleidet' },
     ],
