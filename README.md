@@ -6,7 +6,7 @@ Dieses Repo enthält:
 
 | Ordner / Datei | Inhalt |
 |---|---|
-| [`balkon-konfigurator.html`](balkon-konfigurator.html) | **Der Konfigurator.** Eine einzige Datei, läuft offline: herunterladen und im Browser öffnen. |
+| [`balkon-konfigurator.html`](balkon-konfigurator.html) | **Der Konfigurator.** Eine einzige Datei, läuft offline: herunterladen und im Browser öffnen. Online: <https://bbuschmaas.github.io/diy-balkon/> (wird bei jedem Push auf `main` neu gebaut). |
 | [`VARIANTEN.md`](VARIANTEN.md) | Übersicht der exportierten Varianten mit Statik-Kurzergebnis und Kosten |
 | [`plaene/`](plaene/) | Grundriss, Ansichten, Schnitt, Explosionsdarstellung je Variante (SVG) |
 | [`materiallisten/`](materiallisten/) | Materiallisten je Variante (CSV, Excel-kompatibel mit `;`) |
