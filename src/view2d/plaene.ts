@@ -82,8 +82,10 @@ function grundriss(p: Projekt): string {
 
   // Balkonfläche, Belag
   z.rechteck(X(g.x0), X(g.z0), X(g.laenge), X(g.tiefe), 'm', '#fbf6ec');
-  const dielenB = p.aufbau.holzbelag ? 0.152 : 0.2;
+  const oben = p.aufbau.schichten[0].rolle;
+  const dielenB = oben === 'platten' ? 0.5 : oben === 'gitterrost' ? 0.06 : p.aufbau.holzbelag ? 0.152 : 0.2;
   for (let zz = g.z0 + dielenB; zz < g.z1 - 0.01; zz += dielenB) z.linie(X(g.x0), X(zz), X(g.x1), X(zz), 'hell');
+  if (oben === 'platten') for (let xx = g.x0 + 0.5; xx < g.x1 - 0.01; xx += 0.5) z.linie(X(xx), X(g.z0), X(xx), X(g.z1), 'hell');
   // Balken, Träger (verdeckt)
   const bB = s.balken.b / 1000, bT = s.traeger.b / 1000;
   const bz0 = k.tragwerk.balkenlage === 'eingehaengt' ? g.traegerZ[0] + bT / 2 : g.z0 + WANDABSTAND;
@@ -388,12 +390,12 @@ function schnitt(p: Projekt): string {
 
   const zA = WANDABSTAND, zE = g.z1 - STIRNBRETT_DICKE;
   // Schichten von oben nach unten
-  let tiefe = 0;
   const labels: { y: number; zP: number; text: string }[] = [];
-  for (const sch of a.schichten) {
-    const y0 = (zz: number) => h.belagOK(zz) - tiefe;
-    const y1 = (zz: number) => h.belagOK(zz) - tiefe - sch.dicke;
+  a.schichten.forEach((sch, si) => {
+    const y0 = (zz: number) => h.schichtOK(si, zz);
+    const y1 = (zz: number) => h.schichtOK(si, zz) - h.schichtDicke(si, zz);
     const dicke = Math.max(sch.dicke, 0.003);
+    const unten = (zz: number) => Math.min(y1(zz), y0(zz) - dicke);
     if (sch.rolle === 'belag' && a.holzbelag) {
       const bw = 0.145, fuge = 0.007;
       for (let zz = zA; zz < zE - 0.02; zz += bw + fuge) {
@@ -405,7 +407,7 @@ function schnitt(p: Projekt): string {
         z.polygon([[X(zz - 0.04), -X(y1(zz))], [X(zz + 0.04), -X(y1(zz))], [X(zz + 0.015), -X(y0(zz))], [X(zz - 0.015), -X(y0(zz))]], 'm', '#555');
       }
     } else {
-      z.polygon([[X(zA), -X(y0(zA))], [X(zE), -X(y0(zE))], [X(zE), -X(y0(zE) - dicke)], [X(zA), -X(y0(zA) - dicke)]], 'm', sch.farbe);
+      z.polygon([[X(zA), -X(y0(zA))], [X(zE), -X(y0(zE))], [X(zE), -X(unten(zE))], [X(zA), -X(unten(zA))]], 'm', sch.farbe);
     }
     if (sch.rolle === 'abdichtung') {
       // Aufkantung an der Wand / Tür
@@ -413,8 +415,7 @@ function schnitt(p: Projekt): string {
     }
     const zP = zA + (zE - zA) * (0.55 + 0.08 * labels.length);
     labels.push({ y: (y0(zP) + y1(zP)) / 2, zP, text: `${sch.name}` });
-    tiefe += sch.dicke;
-  }
+  });
   // Rinne vor der Tür
   z.rechteck(X(0.02), -X(h.belagOK(0)), X(0.12), X(0.06), 'stahl');
   // Balkenlage
@@ -438,16 +439,24 @@ function schnitt(p: Projekt): string {
   }
   // Stirnbrett, Rinne
   const belagV = h.belagOK(g.z1);
-  z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - h.unterkanteVorne), 'holzS', HOLZARTEN[k.tragwerk.holzVerkleidung].farbe);
-  labels.push({ y: belagV - 0.12, zP: g.z1, text: `Stirnbrett ${HOLZARTEN[k.tragwerk.holzVerkleidung].name} + Tropfblech` });
-  const rr = 0.05, rz = g.z1 + 0.01 + rr, ry = belagV - 0.06;
+  const wasserV = h.wasserVorne;
+  const sbFarbe = HOLZARTEN[k.tragwerk.holzVerkleidung].farbe;
+  if (wasserV < belagV - 0.005) {
+    const spalt = wasserV + 0.02, roofUK = h.balkenOK(g.z1);
+    if (belagV + 0.01 > spalt) z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - spalt), 'holzS', sbFarbe);
+    z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(roofUK), X(STIRNBRETT_DICKE), X(roofUK - h.unterkanteVorne), 'holzS', sbFarbe);
+  } else {
+    z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - h.unterkanteVorne), 'holzS', sbFarbe);
+  }
+  labels.push({ y: wasserV - 0.12, zP: g.z1, text: `Stirnbrett ${HOLZARTEN[k.tragwerk.holzVerkleidung].name} + Tropfblech` });
+  const rr = 0.05, rz = g.z1 + 0.01 + rr, ry = wasserV - 0.06;
   z.roh(`<path d="M${X(rz - rr)} ${-X(ry)} A ${X(rr)} ${X(rr)} 0 0 0 ${X(rz + rr)} ${-X(ry)}" class="dick" style="stroke:#666"/>`);
-  z.polylinie([[X(g.z1 - 0.06), -X(belagV + 0.002)], [X(g.z1 + 0.005), -X(belagV + 0.002)], [X(g.z1 + 0.005), -X(ry - 0.01)]], 'm');
+  z.polylinie([[X(g.z1 - 0.06), -X(wasserV + 0.002)], [X(g.z1 + 0.005), -X(wasserV + 0.002)], [X(g.z1 + 0.005), -X(ry - 0.01)]], 'm');
   labels.push({ y: ry - 0.02, zP: rz, text: 'Hängerinne, Gefälle zum Fallrohr' });
   // Geländer seitlich an der Stirnseite
   const gz = g.z1 + 0.13;
   z.rechteck(X(gz), -X(belagV + k.gelaender.hoehe), X(0.04), X(k.gelaender.hoehe + 0.2), 'stahl');
-  z.rechteck(X(g.z1), -X(belagV - 0.12), X(gz - g.z1), X(0.03), 'stahl');
+  z.rechteck(X(g.z1), -X(belagV - h.konsoleVorne + 0.015), X(gz - g.z1), X(0.03), 'stahl');
   z.rechteck(X(g.z1 - 0.06), -X(belagV + k.gelaender.hoehe + 0.02), X(gz - g.z1 + 0.1), X(0.04), 'stahl');
   labels.push({ y: belagV + k.gelaender.hoehe * 0.6, zP: gz + 0.04, text: `Geländer verzinkt, H = ${fm(k.gelaender.hoehe)} m, Stäbe lichter Abstand ≤ ${Math.round(k.gelaender.stabAbstand * 100)} cm, seitlich befestigt` });
   // Stützen (dahinter, Ansicht)
@@ -548,6 +557,12 @@ export function explosion(a: Aufbau, p: Projekt): string {
       case 'unterdach':
         quader(z, 0, LX, y, y + 0.003, 0, LZ, sch.farbe);
         for (let sx = 0.06; sx < LX - 0.04; sx += 0.207) quader(z, sx, sx + 0.04, y, y + d, 0, LZ, sch.farbe);
+        break;
+      case 'platten':
+        for (const sx of [0, 0.5, 1.0]) for (const sz of [0, 0.5]) quader(z, sx, Math.min(sx + 0.495, LX), y, y + d, sz, Math.min(sz + 0.495, LZ), sch.farbe);
+        break;
+      case 'gitterrost':
+        for (let sz = 0; sz < LZ; sz += 0.06) quader(z, 0, LX, y, y + d, sz, sz + 0.006, sch.farbe);
         break;
       case 'belag': {
         const bw = a.holzbelag ? 0.145 : 0.2, fuge = a.holzbelag ? 0.007 : 0.002;

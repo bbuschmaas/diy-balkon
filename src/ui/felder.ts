@@ -17,7 +17,7 @@ export const GRUPPEN: Gruppe[] = [
     felder: [
       { typ: 'zahl', pfad: 'balkon.laenge', label: 'Länge (entlang Rückwand)', min: 1.5, max: 7, step: 0.05, einheit: 'm', regler: true, hilfe: 'Rechts bündig mit der Nischenwand; größer als die Nischenbreite ragt links über die Hausecke.' },
       { typ: 'zahl', pfad: 'balkon.tiefe', label: 'Tiefe (vom Haus weg)', min: 0.8, max: 3.5, step: 0.05, einheit: 'm', regler: true },
-      { typ: 'zahl', pfad: 'balkon.gefaelleProzent', label: 'Gefälle nach vorne', min: 0, max: 8, step: 0.5, einheit: '%' },
+      { typ: 'zahl', pfad: 'balkon.gefaelleProzent', label: 'Gefälle nach vorne', min: 0, max: 10, step: 0.5, einheit: '%' },
       { typ: 'zahl', pfad: 'balkon.abstandSchwelle', label: 'Belag unter Türschwelle', min: 0, max: 0.2, step: 0.01, einheit: 'cm', faktor: 100 },
       { typ: 'schalter', pfad: 'balkon.untersichtVerkleidet', label: 'Untersicht verkleidet' },
     ],
@@ -34,8 +34,9 @@ export const GRUPPEN: Gruppe[] = [
   {
     titel: 'Aufbau / Abdichtung', offen: true,
     felder: [
-      { typ: 'auswahl', pfad: 'balkon.aufbau', label: 'Variante', optionen: [['A', 'A · EPDM + Holzdielen auf Stelzlagern'], ['C', 'C · Dichtes Alu-Dielensystem'], ['D', 'D · Offene Dielen + Trapezblech']] },
+      { typ: 'auswahl', pfad: 'balkon.aufbau', label: 'Variante', optionen: [['A', 'A · EPDM + Holzdielen auf Stelzlagern'], ['C', 'C · Dichtes Alu-Dielensystem'], ['D', 'D · Offene Dielen + Trapezblech'], ['E', 'E · EPDM + Gummigranulatplatten'], ['H', 'H · Gitterrost + Lichtdach (Stegplatten)']] },
       { typ: 'auswahl', pfad: 'tragwerk.holzBelag', label: 'Dielen (A, D)', optionen: holzOptionen },
+      { typ: 'zahl', pfad: 'balkon.lichtdachGefaelleProzent', label: 'Lichtdach-Neigung (H)', min: 0, max: 20, step: 0.5, einheit: '%', hilfe: 'Stegplatten steiler als der Gitterrost; Ausgleich über Keil-Distanzleisten. 9 % ≈ 5°.' },
     ],
   },
   {
@@ -126,6 +127,12 @@ export const PREIS_LABELS: Record<string, [string, string]> = {
   'treppe.grund': ['Stahltreppe Grundpreis', '€'],
   'treppe.steigung': ['Stahltreppe je Steigung', '€/Stg'],
   'oel.m2': ['Holzöl', '€/m²'],
+  'gummiplatten.m2': ['Gummigranulat-Terrassenplatten 40 mm', '€/m²'],
+  'randprofil.m': ['Alu-Randwinkel für Platten', '€/m'],
+  'stegplatten.m2': ['Polycarbonat-Stegplatten 16 mm klar', '€/m²'],
+  'aluSprosse.m': ['Alu-Deck-/Dichtprofil für Stegplatten', '€/m'],
+  'gitterrost.m2': ['Pressrost verzinkt nach Maß', '€/m²'],
+  'gitterrostklemme.stk': ['Gitterrost-Klemme', '€/Stk'],
 };
 
 /** Alle Zahlenfelder auf die Formulargrenzen begrenzen (z. B. nach JSON-Import). */

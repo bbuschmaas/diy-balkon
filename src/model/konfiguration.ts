@@ -1,6 +1,6 @@
 /** Alle Längen in Metern, sofern nicht anders angegeben. Querschnitte in Millimetern. */
 
-export type AufbauId = 'A' | 'C' | 'D';
+export type AufbauId = 'A' | 'C' | 'D' | 'E' | 'H';
 export type HolzartId = 'C24_FICHTE' | 'GL24H_FICHTE' | 'D30_EICHE' | 'C24_LAERCHE' | 'C24_DOUGLASIE';
 export type Kante = 'vorne' | 'links' | 'hinten' | 'rechts';
 export type Balkenlage = 'aufgelegt' | 'eingehaengt';
@@ -36,6 +36,8 @@ export interface Konfiguration {
     abstandSchwelle: number;
     aufbau: AufbauId;
     untersichtVerkleidet: boolean;
+    /** Nur Aufbau H: Neigung der Stegplatten; Mehrneigung über Keil-Distanzleisten. */
+    lichtdachGefaelleProzent: number;
   };
   tragwerk: {
     balkenlage: Balkenlage;
@@ -111,6 +113,12 @@ export const STANDARD_PREISE: Record<string, number> = {
   'treppe.grund': 600,
   'treppe.steigung': 110,
   'oel.m2': 6,
+  'gummiplatten.m2': 32,
+  'randprofil.m': 9,
+  'stegplatten.m2': 35,
+  'aluSprosse.m': 14,
+  'gitterrost.m2': 95,
+  'gitterrostklemme.stk': 3,
 };
 
 export function standardKonfiguration(): Konfiguration {
@@ -133,6 +141,7 @@ export function standardKonfiguration(): Konfiguration {
       abstandSchwelle: 0.05,
       aufbau: 'A',
       untersichtVerkleidet: true,
+      lichtdachGefaelleProzent: 9,
     },
     tragwerk: {
       balkenlage: 'eingehaengt',
@@ -207,7 +216,7 @@ export function normalisiere(roh: unknown): Konfiguration {
     }
   }
   const t = k.tragwerk;
-  k.balkon.aufbau = erlaubt(k.balkon.aufbau, ['A', 'C', 'D'] as const, std.balkon.aufbau);
+  k.balkon.aufbau = erlaubt(k.balkon.aufbau, ['A', 'C', 'D', 'E', 'H'] as const, std.balkon.aufbau);
   k.treppe.kante = erlaubt(k.treppe.kante, ['vorne', 'links', 'hinten', 'rechts'] as const, std.treppe.kante);
   t.stuetzenAnzahl = erlaubt(Number(t.stuetzenAnzahl), [4, 6] as const, std.tragwerk.stuetzenAnzahl);
   t.balkenlage = erlaubt(t.balkenlage, ['aufgelegt', 'eingehaengt'] as const, std.tragwerk.balkenlage);

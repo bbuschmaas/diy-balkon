@@ -32,6 +32,10 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | K10 | Untersicht standardmäßig verkleidet (Eiche) | Optik von der Terrasse | abschaltbar |
 | K11 | Gefälle 2 % für alle Aufbauten; Aufbau D warnt (Trapezblech meist ≥ 3°) | einheitlicher Vergleich | Gefälle einstellbar; in der Export-Variante D sind 5 % eingestellt |
 | K12 | Bei Aufbau A Stelzlager-Ebene, Alu-UK quer, Dielen 25 mm | ebener Belag trotz Gefälle der Abdichtung | – |
+| K13 | Aufbau E: Gummigranulatplatten 40 mm lose auf EPDM, Rand mit Alu-Winkel | einfachste dichte Variante | Plattendicke/Hersteller frei wählbar |
+| K14 | Aufbau H: Balkenlage und Stegplatten liegen in der eigenen **Lichtdach-Neigung** (Standard 9 % ≈ 5°), der Gitterrost im normalen Balkongefälle (2 %). Ausgleich über keilförmige Distanzleisten auf jedem Balken (vom Bauherrn so gewünscht) | Gitterrost bleibt begehbar, Stegplatten bekommen ihre Mindestneigung, Balken bleiben geschützt | Balkenlage im Rostgefälle und Keile unter den Stegplatten: kostet die Keilhöhe an der Wand statt vorne |
+| K15 | Folge von K14: Bei 1,50 m Tiefe sind die Keile vorne ca. 10,5 cm dicker, die Balkenlage und die Durchgangshöhe vorne liegen entsprechend tiefer. Keile aus Bohlen (Holzart der Verkleidung) diagonal gesägt; ihr Eigengewicht ist vernachlässigt | geringe Last | Herstellerangabe prüfen; manche Systeme erlauben 3° (≈ 5 %) |
+| K16 | Aufbau H: Untersicht immer offen | sonst kein Licht | – |
 
 ## Statik-Annahmen
 
@@ -51,6 +55,7 @@ Startpreise Dezember 2026, grob recherchiert/geschätzt, inkl. MwSt. Alle editie
 - Eiche 1.800 €/m³ (bitte Kontaktpreis eintragen)
 - Stahltreppe 600 € + 110 €/Steigung, Geländer 220 €/m (Schlosserangebote einholen)
 - Alu-Dielensystem 110 €/m²
+- Gummigranulatplatten 32 €/m², Pressrost verzinkt nach Maß 95 €/m², Stegplatten 16 mm 35 €/m²
 
 ## Noch nicht im Tool
 

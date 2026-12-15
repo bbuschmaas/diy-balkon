@@ -1,6 +1,6 @@
 import type { HolzartId, Konfiguration } from '../model/konfiguration';
 import { HOLZARTEN } from '../model/holz';
-import type { Aufbau } from '../model/aufbau';
+import { mitUntersicht, type Aufbau } from '../model/aufbau';
 import type { Gelaenderabschnitt, Grundriss, Hoehen, TreppenGeometrie } from '../model/geometrie';
 import { STIRNBRETT_DICKE, WANDABSTAND } from '../model/geometrie';
 import type { Statikergebnis } from './statik';
@@ -83,7 +83,7 @@ export function berechneMaterial(
   // Tragwerk
   const G2 = '2 Tragwerk';
   holz(G2, 'Hauptträger', t.holzTraeger, 2, s.traeger.b, s.traeger.h, g.laenge - WANDABSTAND);
-  const lBalken = t.balkenlage === 'eingehaengt' ? g.spannweiteBalken - s.traeger.b / 1000 : g.tiefe - WANDABSTAND - STIRNBRETT_DICKE;
+  const lBalken = (t.balkenlage === 'eingehaengt' ? g.spannweiteBalken - s.traeger.b / 1000 : g.tiefe - WANDABSTAND - STIRNBRETT_DICKE) * Math.hypot(1, h.balkenGefaelle);
   holz(G2, 'Balken', t.holzBalken, g.balkenX.length, s.balken.b, s.balken.h, lBalken);
   add(G2, t.balkenlage === 'eingehaengt' ? 'Balkenschuh verzinkt / Edelstahl' : 'Winkelverbinder Balken–Träger', g.balkenX.length * 2, 'Stk', preis('balkenschuh.stk'));
   const freieLaenge = g.freieKanten.reduce((x, f) => x + f.laenge, 0);
@@ -111,6 +111,27 @@ export function berechneMaterial(
   } else if (a.id === 'C') {
     add(G3, 'Alu-Dielensystem wasserdicht inkl. Clips', A * 1.05, 'm²', preis('aluDielen.m2'));
     add(G3, 'Alu-Wandanschlussprofil mit Dichtband', wandLaenge, 'm', preis('aluWandprofil.m'));
+  } else if (a.id === 'E') {
+    add(G3, 'Massivholz-Dreischichtplatte 27 mm', A * VERSCHNITT, 'm²', preis('schalung3s.m2'));
+    add(G3, 'EPDM-Bahn 1,5 mm (inkl. 20 cm Wandaufkantung und Überstand)', (A + wandLaenge * 0.2 + freieLaenge * 0.1) * VERSCHNITT, 'm²', preis('epdm.m2'));
+    add(G3, 'EPDM-Kleber', A, 'm²', preis('epdmKleber.m2'));
+    add(G3, 'Klemmleiste Wandanschluss', wandLaenge, 'm', preis('klemmleiste.m'));
+    const platten = Math.ceil(g.laenge / 0.5 - 1e-6) * Math.ceil(g.tiefe / 0.5 - 1e-6);
+    add(G3, `Gummigranulat-Terrassenplatten 50×50×4 cm inkl. Steckdübel (${platten} Stk)`, platten * 0.25, 'm²', preis('gummiplatten.m2'), 'Lose verlegt, Zuschnitt mit Cuttermesser');
+    add(G3, 'Alu-Randwinkel als Platteneinfassung', freieLaenge, 'm', preis('randprofil.m'));
+  } else if (a.id === 'H') {
+    const lProfile = g.balkenX.length * g.tiefe * VERSCHNITT;
+    add(G3, 'Polycarbonat-Stegplatten 16 mm klar, UV-geschützt', A * 1.1, 'm²', preis('stegplatten.m2'), 'Stoßstellen auf Balken, Kanten mit Antidust-Band schließen');
+    add(G3, 'Alu-Deck-/Dichtprofil auf jedem Balken', lProfile, 'm', preis('aluSprosse.m'));
+    const keilMax = Math.round(h.keil(g.tiefe) * 1000);
+    if (keilMax > 5) {
+      holz(G3, 'Bohle für Keil-Distanzleisten (diagonal sägen → 2 Keile)', t.holzVerkleidung, Math.ceil(g.balkenX.length / 2), 60, 80 + keilMax + 10, g.tiefe, 1, `Keil ${40}→${40 + keilMax} mm, Gitterrost-Auflager`);
+    } else {
+      add(G3, 'Distanzleiste Lärche 40×60 als Gitterrost-Auflager', lProfile, 'm', preis('lattung.m'));
+    }
+    add(G3, 'Wandanschlussprofil Stegplatten mit Dichtband', wandLaenge, 'm', preis('aluWandprofil.m'));
+    add(G3, 'Pressrost verzinkt 30 mm, Masche 30/10, nach Maß', A * 1.02, 'm²', preis('gitterrost.m2'), 'Beim Hersteller in Feldern passend zu Balkonmaß und Treppenöffnung bestellen');
+    add(G3, 'Gitterrost-Klemmen', Math.ceil(A * 4), 'Stk', preis('gitterrostklemme.stk'));
   } else {
     add(G3, 'Trapezblech T35 verzinkt', A * 1.15, 'm²', preis('trapezblech.m2'));
     const nLatten = Math.ceil(g.laenge / 0.5) + 1;
@@ -121,7 +142,7 @@ export function berechneMaterial(
   }
 
   // Untersicht
-  if (k.balkon.untersichtVerkleidet) {
+  if (mitUntersicht(k, a)) {
     const G4 = '4 Untersicht';
     flaechenholz(G4, 'Profilbretter Untersicht', t.holzVerkleidung, A, 0.019);
     add(G4, 'Lattung 24×48', A * 2.5 * VERSCHNITT, 'm', preis('lattung.m') / 2);

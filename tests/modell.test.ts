@@ -81,7 +81,7 @@ describe('Import', () => {
   });
 
   it('6 Stützen und alle Aufbauten sind berechenbar', () => {
-    for (const a of ['A', 'C', 'D'] as const) for (const n of [4, 6] as const) {
+    for (const a of ['A', 'C', 'D', 'E', 'H'] as const) for (const n of [4, 6] as const) {
       const k = standardKonfiguration();
       k.balkon.aufbau = a; k.tragwerk.stuetzenAnzahl = n; k.balkon.laenge = 5;
       const p = berechneProjekt(k);
@@ -89,6 +89,58 @@ describe('Import', () => {
       expect(p.material.summe).toBeGreaterThan(0);
       expect(Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
     }
+  });
+});
+
+describe('Aufbauten E und H', () => {
+  it('E: dicht, niedrig, ohne Stelzlager', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'E';
+    const p = berechneProjekt(k);
+    expect(p.hoehen.aufbauDicke).toBeCloseTo(0.0685, 4);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Gummigranulat'))).toBe(true);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Stelzlager'))).toBe(false);
+  });
+
+  it('H: Lichtdach ohne Untersicht, Warnung bei zu wenig Gefälle', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H';
+    k.balkon.untersichtVerkleidet = true;
+    const p = berechneProjekt(k);
+    expect(p.hoehen.untersichtDicke).toBe(0);
+    expect(p.statik.lasten.gUntersicht).toBe(0);
+    expect(p.material.positionen.some((x) => x.gruppe.startsWith('4 Untersicht'))).toBe(false);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Polycarbonat'))).toBe(true);
+    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(false);
+    k.balkon.lichtdachGefaelleProzent = 5;
+    expect(berechneProjekt(k).hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(true);
+  });
+
+  it('H: Lichtdach steiler als Gitterrost über Keil-Distanzleisten', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H'; k.balkon.gefaelleProzent = 2; k.balkon.lichtdachGefaelleProzent = 9; k.balkon.tiefe = 1.5;
+    const h = berechneProjekt(k).hoehen;
+    expect(h.balkenGefaelle).toBeCloseTo(0.09, 9);
+    expect(h.keil(1.5)).toBeCloseTo(0.105, 9);
+    expect(h.belagOK(0) - h.belagOK(1.5)).toBeCloseTo(0.03, 9);
+    expect(h.balkenOK(0) - h.balkenOK(1.5)).toBeCloseTo(0.135, 9);
+    expect(h.schichtOK(2, 1.5) - h.schichtDicke(2, 1.5)).toBeCloseTo(h.balkenOK(1.5), 9);
+    expect(h.wasserVorne).toBeCloseTo(h.balkenOK(1.5) + 0.016, 9);
+    for (const tiefe of [0.95, 1.2, 1.5]) {
+      const hh = berechneProjekt({ ...k, balkon: { ...k.balkon, tiefe } }).hoehen;
+      const z1 = berechneProjekt({ ...k, balkon: { ...k.balkon, tiefe } }).grundriss.z1;
+      expect(hh.belagOK(z1) - hh.konsoleVorne - 0.015).toBeGreaterThan(hh.wasserVorne + 0.02);
+    }
+    const ohneKeil = berechneProjekt({ ...k, balkon: { ...k.balkon, aufbau: 'E' } }).hoehen;
+    expect(ohneKeil.balkenGefaelle).toBeCloseTo(0.02, 9);
+    expect(ohneKeil.keil(1.5)).toBe(0);
+    expect(ohneKeil.konsoleVorne).toBeCloseTo(0.135, 9);
+  });
+
+  it('Import akzeptiert E und H', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    expect(normalisiere({ balkon: { aufbau: 'H' } }).balkon.aufbau).toBe('H');
+    expect(normalisiere({ balkon: { aufbau: 'E' } }).balkon.aufbau).toBe('E');
   });
 });
 
@@ -182,5 +234,31 @@ describe('Review-Fixes', () => {
     expect(typeof k.preise['beton.m3']).toBe('number');
     expect('fremd' in k.preise).toBe(false);
     expect(berechneProjekt(k).material.positionen.every((x) => x.menge >= 0)).toBe(true);
+  });
+});
+
+describe('Review-Fixes E/H', () => {
+  it('Gefälle bis 10 % importierbar (H braucht ≥ 9 %)', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    expect(normalisiere({ balkon: { gefaelleProzent: 9 } }).balkon.gefaelleProzent).toBe(9);
+  });
+
+  it('H: Balken in Lichtdach-Neigung länger, Keilbohle mit Schnittzugabe', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H'; k.balkon.tiefe = 2.5; k.balkon.lichtdachGefaelleProzent = 20;
+    const laenge = (kk: typeof k) => Number(berechneProjekt(kk).material.positionen.find((x) => x.bezeichnung.startsWith('Balken '))!.bezeichnung.match(/L = ([\d.]+)/)![1]);
+    const lH = laenge(k);
+    k.balkon.lichtdachGefaelleProzent = 0;
+    expect(lH).toBeGreaterThan(laenge(k));
+    k.balkon.tiefe = 1.5; k.balkon.lichtdachGefaelleProzent = 9;
+    const keil = berechneProjekt(k).material.positionen.find((x) => x.bezeichnung.startsWith('Bohle für Keil'))!;
+    expect(keil.bezeichnung).toContain('60×195 mm');
+  });
+
+  it('E: Plattenmenge deckt Raster auch bei Teilplatten', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'E'; k.balkon.laenge = 3.5; k.balkon.tiefe = 1.35;
+    const pos = berechneProjekt(k).material.positionen.find((x) => x.bezeichnung.startsWith('Gummigranulat'))!;
+    expect(pos.menge).toBeCloseTo(21 * 0.25, 6);
   });
 });

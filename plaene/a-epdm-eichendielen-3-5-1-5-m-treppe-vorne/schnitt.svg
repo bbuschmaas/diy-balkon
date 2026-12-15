@@ -96,7 +96,7 @@
 <circle cx="1169.45" cy="-2618.6110000000003" r="6" fill="#000"/>
 <text x="2170.0" y="-2449.1" font-size="38" text-anchor="start" class="t">Schutzmatte 6 mm</text>
 <polyline points="1285.9,-2612.5 2100.0,-2396.1 2150.0,-2396.1" class="d" style="fill:none"/>
-<circle cx="1285.8500000000001" cy="-2612.5329999999994" r="6" fill="#000"/>
+<circle cx="1285.8500000000001" cy="-2612.533" r="6" fill="#000"/>
 <text x="2170.0" y="-2384.1" font-size="38" text-anchor="start" class="t">EPDM-Bahn 1,5 mm</text>
 <polyline points="1500.0,-2600.0 2100.0,-2331.1 2150.0,-2331.1" class="d" style="fill:none"/>
 <circle cx="1500" cy="-2600" r="6" fill="#000"/>
@@ -148,5 +148,5 @@
 <line x1="-1548.0" y1="-2910.0" x2="-1452.0" y2="-2910.0" class="m"/>
 <text x="-1468.0" y="-2950.0" font-size="38" text-anchor="start" class="t">+2,80  FFB OG</text>
 <line x1="-1500.0" y1="-2910.0" x2="-1600.0" y2="-2800.0" class="d"/>
-<rect x="-1700" y="1186" width="5642" height="252" class="m" style="fill:#fff"/><text x="-1660" y="1246" font-size="52" class="t" font-weight="bold">Schnitt A–A</text><text x="-1660" y="1302" font-size="38" class="t">Variante: A – EPDM + Eichendielen, 3,5 × 1,5 m, Treppe vorne · Aufbau A · EPDM-Abdichtung + Holzdielen auf Stelzlagern</text><text x="-1660" y="1350" font-size="38" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-1660" y="1398" font-size="38" class="t">Aufbauhöhe über Balkenlage 0,14 m · Schnitt zwischen zwei Balken, Blick von links</text><text x="-1660" y="1446" font-size="38" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 14.12.2026</text><text x="3902" y="1246" font-size="44" class="t" text-anchor="end">M 1:20</text>
+<rect x="-1700" y="1186" width="5642" height="252" class="m" style="fill:#fff"/><text x="-1660" y="1246" font-size="52" class="t" font-weight="bold">Schnitt A–A</text><text x="-1660" y="1302" font-size="38" class="t">Variante: A – EPDM + Eichendielen, 3,5 × 1,5 m, Treppe vorne · Aufbau A · EPDM-Abdichtung + Holzdielen auf Stelzlagern</text><text x="-1660" y="1350" font-size="38" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-1660" y="1398" font-size="38" class="t">Aufbauhöhe über Balkenlage 0,14 m · Schnitt zwischen zwei Balken, Blick von links</text><text x="-1660" y="1446" font-size="38" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 15.12.2026</text><text x="3902" y="1246" font-size="44" class="t" text-anchor="end">M 1:20</text>
 </svg>
