@@ -239,7 +239,7 @@ describe('Review-Fixes E/H', () => {
 
   it('H: Balken in Lichtdach-Neigung länger, Keilbohle mit Schnittzugabe', () => {
     const k = standardKonfiguration();
-    k.balkon.aufbau = 'H'; k.balkon.tiefe = 2.5; k.balkon.lichtdachGefaelleProzent = 9;
+    k.balkon.aufbau = 'H'; k.balkon.tiefe = 2.5; k.balkon.lichtdachGefaelleProzent = 20;
     const laenge = (kk: typeof k) => Number(berechneProjekt(kk).material.positionen.find((x) => x.bezeichnung.startsWith('Balken '))!.bezeichnung.match(/L = ([\d.]+)/)![1]);
     const lH = laenge(k);
     k.balkon.lichtdachGefaelleProzent = 0;
