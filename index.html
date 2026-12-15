@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DIY-Balkon Konfigurator</title>
+</head>
+<body>
+<header class="kopf">
+  <h1>DIY-Balkon <span>Konfigurator</span></h1>
+  <input id="name" class="name" title="Name der Variante" />
+  <div class="aktionen">
+    <button id="speichern" title="Variante im Browser speichern">Speichern</button>
+    <select id="laden" title="Gespeicherte Variante laden"><option value="">Variante laden…</option></select>
+    <button id="loeschen" title="Gewählte gespeicherte Variante löschen">Löschen</button>
+    <button id="exportJson" title="Variante als JSON-Datei exportieren (für das Repo)">JSON ↓</button>
+    <label class="knopf" title="Variante aus JSON-Datei importieren">JSON ↑<input id="importJson" type="file" accept=".json,application/json" hidden /></label>
+    <button id="zuruecksetzen" title="Standardwerte wiederherstellen">Standard</button>
+  </div>
+</header>
+<div class="layout">
+  <aside id="parameter" class="parameter"></aside>
+  <main class="haupt">
+    <nav class="tabs" id="tabs">
+      <button data-tab="t3d" class="aktiv">3D</button>
+      <button data-tab="tplaene">Pläne</button>
+      <button data-tab="tvergleich">Aufbau-Vergleich</button>
+      <button data-tab="tstatik">Statik</button>
+      <button data-tab="tmaterial">Materialliste</button>
+      <button data-tab="thinweise">Hinweise <span id="hinweisZahl" class="badge"></span></button>
+    </nav>
+    <section id="kennzahlen" class="kennzahlen"></section>
+    <section id="t3d" class="tab aktiv">
+      <div class="werkzeug">
+        <span>Kamera:</span>
+        <button data-kamera="perspektive">Perspektive</button>
+        <button data-kamera="garten">Garten</button>
+        <button data-kamera="vorne">Vorne</button>
+        <button data-kamera="links">Links</button>
+        <button data-kamera="oben">Oben</button>
+        <label><input type="checkbox" id="hausZeigen" checked /> Haus</label>
+        <label title="Bauteile auseinanderziehen">Explosion <input type="range" id="explosion" min="0" max="1" step="0.01" value="0" /></label>
+        <span class="trenner"></span>
+        <label class="knopf" title="Foto des Hauses als Hintergrund (Kamera danach passend drehen)">Foto…<input id="foto" type="file" accept="image/*" hidden /></label>
+        <label id="fotoRegler" hidden>Deckkraft 3D <input type="range" id="fotoDeckkraft" min="0.2" max="1" step="0.05" value="0.85" /> Brennweite <input type="range" id="fov" min="20" max="80" step="1" value="45" /> <button id="fotoWeg">Foto entfernen</button></label>
+        <button id="bild3d" title="Aktuelle Ansicht als PNG speichern">PNG ↓</button>
+      </div>
+      <div id="szene" class="szene"></div>
+    </section>
+    <section id="tplaene" class="tab">
+      <div class="werkzeug" id="planAuswahl"></div>
+      <div id="plan" class="planflaeche"></div>
+    </section>
+    <section id="tvergleich" class="tab"><div id="vergleich"></div></section>
+    <section id="tstatik" class="tab"><div id="statik"></div></section>
+    <section id="tmaterial" class="tab"><div id="material"></div></section>
+    <section id="thinweise" class="tab"><div id="hinweise"></div></section>
+  </main>
+</div>
+<div id="druck" class="druck"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

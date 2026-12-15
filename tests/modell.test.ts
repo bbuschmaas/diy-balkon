@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import { standardKonfiguration } from '../src/model/konfiguration';
+import { berechneProjekt } from '../src/model/projekt';
+import { biegenachweise, knicknachweis } from '../src/calc/statik';
+
+describe('Statik-Grundformeln', () => {
+  it('Biegung Einfeldträger stimmt mit Handrechnung überein', () => {
+    // 80×160 C24, l = 3 m, ed = 2 kN/m → M = 2,25 kNm, W = 341333 mm³ → σ = 6,59 N/mm²; f_m,d = 0,8·24/1,3 = 14,77
+    const n = biegenachweise('C24_FICHTE', 80, 160, { gk: 0.5, qk: 1, ed: 2, l: 3, krag: 0, wFaktor: 5 / 384, vFaktor: 0.5, mZusatz: 0, vZusatz: 0, nkl: 'nkl2' });
+    const biegung = n.find((x) => x.name === 'Biegung')!;
+    expect(biegung.eta).toBeCloseTo(6.592 / 14.769, 2);
+  });
+  it('Durchbiegung: 5ql⁴/384EI', () => {
+    const n = biegenachweise('C24_FICHTE', 100, 200, { gk: 0, qk: 1, ed: 1, l: 4, krag: 0, wFaktor: 5 / 384, vFaktor: 0.5, mZusatz: 0, vZusatz: 0, nkl: 'nkl2' });
+    // I = 66,67e6 mm⁴; w = 5·1·4000⁴/(384·11000·66,67e6) = 4,545 mm; Grenze 13,33 mm
+    const w = n.find((x) => x.name === 'Durchbiegung w_inst')!;
+    expect(w.eta).toBeCloseTo(4.545 / 13.333, 2);
+  });
+  it('Knicken: k_c sinkt mit Schlankheit', () => {
+    const kurz = knicknachweis('D30_EICHE', 140, 1.0, 20)[0].eta;
+    const lang = knicknachweis('D30_EICHE', 140, 3.0, 20)[0].eta;
+    expect(lang).toBeGreaterThan(kurz);
+  });
+});
+
+describe('Projekt Standardkonfiguration', () => {
+  const p = berechneProjekt(standardKonfiguration());
+  it('ist statisch nachgewiesen mit automatischen Querschnitten', () => {
+    expect(p.statik.ok).toBe(true);
+  });
+  it('hat 4 Stützen und gültige Treppe vorne', () => {
+    expect(p.grundriss.stuetzenX.length * p.grundriss.stuetzenZ.length).toBe(4);
+    expect(p.treppe.gueltig).toBe(true);
+    expect(p.treppe.steigung).toBeGreaterThan(0.16);
+    expect(p.treppe.steigung).toBeLessThan(0.19);
+  });
+  it('Belag liegt 5 cm unter Schwelle', () => {
+    expect(p.hoehen.belagOK(0)).toBeCloseTo(2.75, 5);
+  });
+  it('Materialliste hat eine positive Summe', () => {
+    expect(p.material.summe).toBeGreaterThan(1000);
+  });
+});
+
+describe('Treppenkanten', () => {
+  it('hinten nur mit Überstand links ≥ Treppenbreite', () => {
+    const k = standardKonfiguration();
+    k.treppe.kante = 'hinten';
+    expect(berechneProjekt(k).treppe.gueltig).toBe(false);
+    k.balkon.laenge = 4.5;
+    const p = berechneProjekt(k);
+    expect(p.treppe.gueltig).toBe(true);
+    expect(p.treppe.n).toEqual({ x: 0, z: -1 });
+    // Treppe darf nicht vor die Rückwand (x > 0) ragen
+    expect(p.treppe.start.x + p.treppe.breite).toBeLessThanOrEqual(1e-9);
+  });
+  it('rechts nur wenn Balkon tiefer als Nische', () => {
+    const k = standardKonfiguration();
+    k.treppe.kante = 'rechts';
+    expect(berechneProjekt(k).treppe.gueltig).toBe(false);
+    k.balkon.tiefe = 2.6;
+    expect(berechneProjekt(k).treppe.gueltig).toBe(true);
+  });
+  it('Geländer spart die Treppenöffnung aus', () => {
+    const p = berechneProjekt(standardKonfiguration());
+    const vorne = p.gelaender.filter((x) => x.kante === 'vorne').reduce((s, x) => s + x.laenge, 0);
+    expect(vorne).toBeCloseTo(3.5 - 0.9, 5);
+  });
+});
+
+describe('Import', () => {
+  it('ersetzt ungültige Auswahlwerte und füllt fehlende Felder auf', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const k = normalisiere({ balkon: { laenge: 4, aufbau: 'B' }, tragwerk: { holzBelag: 'X', stuetzenAnzahl: '6' }, treppe: { kante: 'oben' } });
+    expect(k.balkon.laenge).toBe(4);
+    expect(k.balkon.aufbau).toBe('A');
+    expect(k.tragwerk.holzBelag).toBe('D30_EICHE');
+    expect(k.tragwerk.stuetzenAnzahl).toBe(6);
+    expect(k.treppe.kante).toBe('vorne');
+    expect(berechneProjekt(k).statik).toBeDefined();
+  });
+
+  it('6 Stützen und alle Aufbauten sind berechenbar', () => {
+    for (const a of ['A', 'C', 'D'] as const) for (const n of [4, 6] as const) {
+      const k = standardKonfiguration();
+      k.balkon.aufbau = a; k.tragwerk.stuetzenAnzahl = n; k.balkon.laenge = 5;
+      const p = berechneProjekt(k);
+      expect(p.grundriss.stuetzenX.length).toBe(n / 2);
+      expect(p.material.summe).toBeGreaterThan(0);
+      expect(Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
+    }
+  });
+});
+
+describe('Review-Fixes', () => {
+  it('automatische Querschnitte sind auf der gezeichneten Geometrie nachgewiesen', async () => {
+    const { berechneStatik } = await import('../src/calc/statik');
+    for (const tiefe of [2.5, 2.7, 2.9, 3.1, 3.3]) {
+      const k = standardKonfiguration();
+      k.balkon.tiefe = tiefe;
+      const p = berechneProjekt(k);
+      const fix = structuredClone(k);
+      fix.tragwerk.balken = { auto: false, b: p.statik.balken.b, h: p.statik.balken.h };
+      fix.tragwerk.traeger = { auto: false, b: p.statik.traeger.b, h: p.statik.traeger.h };
+      const s = berechneStatik(fix, p.grundriss, p.treppe, () => 2.2);
+      expect(s.balken.etaMax).toBeCloseTo(p.statik.balken.etaMax, 6);
+      expect(s.traeger.etaMax).toBeCloseTo(p.statik.traeger.etaMax, 6);
+    }
+  });
+
+  it('zu große Einrückungen werden gekappt und gemeldet', () => {
+    const k = standardKonfiguration();
+    k.tragwerk.einrueckLinks = 1.5; k.tragwerk.einrueckRechts = 1.5; k.balkon.laenge = 2.0;
+    const p = berechneProjekt(k);
+    expect(p.grundriss.spannweiteTraeger).toBeGreaterThan(0.49);
+    expect(p.hinweise.some((h) => h.text.includes('Einrückungen'))).toBe(true);
+  });
+
+  it('gekappte Einrückung rechts meldet Kollision mit der Nischenwand', () => {
+    const k = standardKonfiguration();
+    k.tragwerk.einrueckLinks = 30; k.tragwerk.einrueckRechts = 0.5;
+    const p = berechneProjekt(k);
+    expect(p.hinweise.some((h) => h.stufe === 'fehler' && h.text.includes('Nischenwand'))).toBe(true);
+  });
+
+  it('Einzellast: Hebel und Auflageranteil', async () => {
+    const { einzellastWirkung } = await import('../src/calc/statik');
+    expect(einzellastWirkung(1, [0, 4])).toEqual({ hebel: 0.75, anteil: 0.75, amKragarm: false, abstand: 1 });
+    const krag = einzellastWirkung(-0.5, [0, 2]);
+    expect(krag.hebel).toBeCloseTo(0.5);
+    expect(krag.anteil).toBeCloseTo(1.25);
+    expect(krag.amKragarm).toBe(true);
+  });
+
+  it('Treppe hinten zwischen den Stützen nutzt ihren tatsächlichen Hebel', () => {
+    const k = standardKonfiguration();
+    k.balkon.laenge = 5.5; k.treppe.kante = 'hinten'; k.treppe.position = 0.9; k.tragwerk.einrueckLinks = 0.3;
+    const p = berechneProjekt(k);
+    expect(p.treppe.gueltig).toBe(true);
+    const z = p.statik.traeger.system.join(' ');
+    expect(z).toContain('Treppenauflager hinten');
+    expect(z).not.toContain('Kragarm, ');
+  });
+
+  it('Treppenlast fließt in die Durchbiegung ein', async () => {
+    const { biegenachweise } = await import('../src/calc/statik');
+    const basis = { gk: 0.5, qk: 1, ed: 2, l: 3, krag: 0, wFaktor: 5 / 384, vFaktor: 0.5, mZusatz: 0, vZusatz: 0, nkl: 'nkl2' as const };
+    const ohne = biegenachweise('C24_FICHTE', 80, 160, basis).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
+    const mit = biegenachweise('C24_FICHTE', 80, 160, { ...basis, pQk: 2 }).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
+    expect(mit).toBeGreaterThan(ohne);
+    const amRand = biegenachweise('C24_FICHTE', 80, 160, { ...basis, pQk: 2, pAbstand: 0.2 }).find((x) => x.name === 'Durchbiegung w_inst')!.eta;
+    expect(amRand).toBeGreaterThan(ohne);
+    expect(amRand).toBeLessThan(mit);
+  });
+
+  it('manueller Träger flacher als eingehängte Balken fällt durch', () => {
+    const k = standardKonfiguration();
+    k.tragwerk.balken = { auto: false, b: 80, h: 200 };
+    k.tragwerk.traeger = { auto: false, b: 200, h: 160 };
+    const p = berechneProjekt(k);
+    expect(p.statik.traeger.nachweise.find((n) => n.name === 'Balken eingehängt')!.eta).toBeGreaterThan(1);
+    expect(p.statik.ok).toBe(false);
+  });
+
+  it('Import ersetzt nicht-numerische Werte', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const { begrenzeAufFormular } = await import('../src/ui/felder');
+    const k = begrenzeAufFormular(normalisiere({ balkon: { laenge: 'abc', tiefe: '2', untersichtVerkleidet: 'ja' }, haus: { hoeheOG: null }, treppe: { position: 99 } }));
+    expect(k.balkon.laenge).toBe(3.5);
+    expect(k.balkon.tiefe).toBe(2);
+    expect(k.balkon.untersichtVerkleidet).toBe(true);
+    expect(k.haus.hoeheOG).toBe(2.8);
+    expect(k.treppe.position).toBe(7);
+    const p = berechneProjekt(k);
+    expect(Number.isFinite(p.grundriss.flaeche) && Number.isFinite(p.material.summe) && Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
+  });
+
+  it('Import begrenzt Querschnitte und Preise', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const k = normalisiere({ tragwerk: { balken: { auto: false, b: 60, h: -100 } }, preise: { 'beton.m3': '"><img src=x onerror=alert(1)>', fremd: 5 } });
+    expect(k.tragwerk.balken.h).toBe(40);
+    expect(typeof k.preise['beton.m3']).toBe('number');
+    expect('fremd' in k.preise).toBe(false);
+    expect(berechneProjekt(k).material.positionen.every((x) => x.menge >= 0)).toBe(true);
+  });
+});

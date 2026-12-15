@@ -1,0 +1,26 @@
+{
+  "name": "diy-balkon",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && cp dist/index.html balkon-konfigurator.html",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "export": "vite-node scripts/export.ts"
+  },
+  "description": "DIY-Holzbalkon (Altan) mit Stahltreppe: Konfigurator, Pläne, Materiallisten",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.21",
+    "vite-node": "^2.1.9",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "type": "module"
+}
