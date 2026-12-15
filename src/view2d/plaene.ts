@@ -456,7 +456,7 @@ function schnitt(p: Projekt): string {
   // Geländer seitlich an der Stirnseite
   const gz = g.z1 + 0.13;
   z.rechteck(X(gz), -X(belagV + k.gelaender.hoehe), X(0.04), X(k.gelaender.hoehe + 0.2), 'stahl');
-  z.rechteck(X(g.z1), -X(belagV - 0.12), X(gz - g.z1), X(0.03), 'stahl');
+  z.rechteck(X(g.z1), -X(belagV - h.konsoleVorne + 0.015), X(gz - g.z1), X(0.03), 'stahl');
   z.rechteck(X(g.z1 - 0.06), -X(belagV + k.gelaender.hoehe + 0.02), X(gz - g.z1 + 0.1), X(0.04), 'stahl');
   labels.push({ y: belagV + k.gelaender.hoehe * 0.6, zP: gz + 0.04, text: `Geländer verzinkt, H = ${fm(k.gelaender.hoehe)} m, Stäbe lichter Abstand ≤ ${Math.round(k.gelaender.stabAbstand * 100)} cm, seitlich befestigt` });
   // Stützen (dahinter, Ansicht)

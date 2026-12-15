@@ -89,6 +89,8 @@ export interface Hoehen {
   belagOK: (z: number) => number;
   /** Oberkante der wasserführenden Ebene an der Vorderkante (bei H das Lichtdach, sonst der Belag). */
   wasserVorne: number;
+  /** Abstand Belag-OK bis Mitte Geländerkonsole am vorderen Stirnbrett (bei H im oberen Stirnbrett über dem Wasserschlitz). */
+  konsoleVorne: number;
   balkenOK: (z: number) => number;
   traegerOK: number[];
   traegerUK: number[];
@@ -177,6 +179,7 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
   };
   const balkenOK = (z: number) => belagOK(z) - dicke - keil(z);
   const iLicht = a.schichten.findIndex((s) => s.rolle === 'lichtdach');
+  const wasserVorne = iLicht >= 0 ? schichtOK(iLicht, g.z1) : belagOK(g.z1);
   const hT = traegerH / 1000;
   const hB = balkenH / 1000;
   const traegerOK = g.traegerZ.map((z) => (k.tragwerk.balkenlage === 'eingehaengt' ? balkenOK(z) : balkenOK(z) - hB));
@@ -191,7 +194,8 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
     schichtOK,
     schichtDicke,
     belagOK,
-    wasserVorne: iLicht >= 0 ? schichtOK(iLicht, g.z1) : belagOK(g.z1),
+    wasserVorne,
+    konsoleVorne: wasserVorne < belagOK(g.z1) - 0.005 ? Math.min(0.135, (belagOK(g.z1) + 0.01 - (wasserVorne + 0.02)) / 2 - 0.01) : 0.135,
     balkenOK,
     traegerOK,
     traegerUK,

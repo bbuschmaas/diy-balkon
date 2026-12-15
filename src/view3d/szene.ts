@@ -467,7 +467,7 @@ export class Szene3D {
       for (let i = 0; i <= pf; i++) {
         const xx = -ab.laenge / 2 + (ab.laenge * i) / pf;
         this.box(lauf, 0.04, k.gelaender.hoehe + 0.25, 0.04, gMat, xx, yO - (k.gelaender.hoehe + 0.25) / 2, 0.02);
-        this.box(lauf, 0.04, 0.03, off + 0.02, gMat, xx, yB - 0.15, -off / 2);
+        this.box(lauf, 0.04, 0.03, off + 0.02, gMat, xx, yB - (ab.n.z > 0.5 ? h.konsoleVorne : 0.15), -off / 2);
       }
     }
     // Treppe
