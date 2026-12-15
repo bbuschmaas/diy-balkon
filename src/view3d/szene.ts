@@ -363,8 +363,8 @@ export class Szene3D {
       const d = Math.max(sch.dicke, 0.003);
       const yMitte = (zz: number) => h.belagOK(zz) - ueber - sch.dicke / 2;
       const dy = ebene(lvl);
-      const metall = sch.rolle === 'unterdach' || (sch.rolle === 'belag' && !a.holzbelag) || sch.rolle === 'unterkonstruktion';
-      const m = this.mat(sch.farbe, { metall });
+      const metall = sch.rolle === 'unterdach' || sch.rolle === 'gitterrost' || (sch.rolle === 'belag' && !a.holzbelag) || sch.rolle === 'unterkonstruktion';
+      const m = sch.rolle === 'lichtdach' ? this.mat(sch.farbe, { transparent: 0.35, rau: 0.2 }) : this.mat(sch.farbe, { metall });
       const grp = new THREE.Group();
       grp.position.set(0, yMitte(zMitte) + dy, zMitte);
       grp.rotation.x = winkel;
@@ -375,6 +375,15 @@ export class Szene3D {
           const ze = Math.min(zz + bw, lz / 2);
           this.box(grp, lx, d, ze - zz, m, xM, 0, (zz + ze) / 2);
         }
+      } else if (sch.rolle === 'platten') {
+        const pw = 0.5, fuge = 0.004;
+        for (let xx = xA; xx < xE - 0.01; xx += pw) for (let zz = -lz / 2; zz < lz / 2 - 0.01; zz += pw) {
+          const xe = Math.min(xx + pw - fuge, xE), ze = Math.min(zz + pw - fuge, lz / 2);
+          this.box(grp, xe - xx, d, ze - zz, m, (xx + xe) / 2, 0, (zz + ze) / 2);
+        }
+      } else if (sch.rolle === 'gitterrost') {
+        for (let zz = -lz / 2 + 0.015; zz < lz / 2; zz += 0.03) this.box(grp, lx, d, 0.003, m, xM, 0, zz, false);
+        for (let xx = xA + 0.05; xx < xE; xx += 0.1) this.box(grp, 0.004, d * 0.3, lz, m, xx, d * 0.35, 0, false);
       } else if (sch.rolle === 'stelzlager') {
         for (let xx = xA + 0.2; xx < xE - 0.1; xx += 0.5) for (let zz = -lz / 2 + 0.15; zz < lz / 2 - 0.05; zz += 0.45) this.box(grp, 0.08, d, 0.08, m, xx, 0, zz);
       } else if (sch.rolle === 'unterkonstruktion' && a.id === 'A') {

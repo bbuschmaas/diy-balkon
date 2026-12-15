@@ -204,6 +204,7 @@ function zeichneVergleich() {
     <tr><td>Materialkosten gesamt</td>${zeilen.map((z) => `<td class="zahl"><b>${eur(z.pp.material.summe)}</b></td>`).join('')}</tr>
     <tr><td>Selbstbau (einfach = 5)</td>${zeilen.map((z) => `<td>${sterne(z.a.diy)}</td>`).join('')}</tr>
     <tr><td>Dichtheit / Schutz Terrasse</td>${zeilen.map((z) => `<td>${sterne(z.a.dichtheit)}</td>`).join('')}</tr>
+    <tr><td>Licht für die Terrasse</td>${zeilen.map((z) => `<td>${esc(z.a.licht)}</td>`).join('')}</tr>
     <tr><td>Lebensdauer</td>${zeilen.map((z) => `<td>${esc(z.a.lebensdauer)}</td>`).join('')}</tr>
     <tr><td>Pflege</td>${zeilen.map((z) => `<td>${esc(z.a.pflege)}</td>`).join('')}</tr>
     <tr><td>Warnungen</td>${zeilen.map((z) => `<td>${z.pp.hinweise.filter((h) => h.stufe !== 'info').map((h) => `<div class="klein">• ${esc(h.text)}</div>`).join('') || '–'}</td>`).join('')}</tr>

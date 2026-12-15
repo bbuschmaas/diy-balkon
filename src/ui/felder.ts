@@ -34,7 +34,7 @@ export const GRUPPEN: Gruppe[] = [
   {
     titel: 'Aufbau / Abdichtung', offen: true,
     felder: [
-      { typ: 'auswahl', pfad: 'balkon.aufbau', label: 'Variante', optionen: [['A', 'A · EPDM + Holzdielen auf Stelzlagern'], ['C', 'C · Dichtes Alu-Dielensystem'], ['D', 'D · Offene Dielen + Trapezblech']] },
+      { typ: 'auswahl', pfad: 'balkon.aufbau', label: 'Variante', optionen: [['A', 'A · EPDM + Holzdielen auf Stelzlagern'], ['C', 'C · Dichtes Alu-Dielensystem'], ['D', 'D · Offene Dielen + Trapezblech'], ['E', 'E · EPDM + Gummigranulatplatten'], ['H', 'H · Gitterrost + Lichtdach (Stegplatten)']] },
       { typ: 'auswahl', pfad: 'tragwerk.holzBelag', label: 'Dielen (A, D)', optionen: holzOptionen },
     ],
   },
@@ -126,6 +126,12 @@ export const PREIS_LABELS: Record<string, [string, string]> = {
   'treppe.grund': ['Stahltreppe Grundpreis', '€'],
   'treppe.steigung': ['Stahltreppe je Steigung', '€/Stg'],
   'oel.m2': ['Holzöl', '€/m²'],
+  'gummiplatten.m2': ['Gummigranulat-Terrassenplatten 40 mm', '€/m²'],
+  'randprofil.m': ['Alu-Randwinkel für Platten', '€/m'],
+  'stegplatten.m2': ['Polycarbonat-Stegplatten 16 mm klar', '€/m²'],
+  'aluSprosse.m': ['Alu-Deck-/Dichtprofil für Stegplatten', '€/m'],
+  'gitterrost.m2': ['Pressrost verzinkt nach Maß', '€/m²'],
+  'gitterrostklemme.stk': ['Gitterrost-Klemme', '€/Stk'],
 };
 
 /** Alle Zahlenfelder auf die Formulargrenzen begrenzen (z. B. nach JSON-Import). */

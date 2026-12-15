@@ -1,6 +1,6 @@
 import type { HolzartId, Konfiguration, Querschnitt } from '../model/konfiguration';
 import { HOLZARTEN, standardQuerschnitte, wichte } from '../model/holz';
-import { aufbau, aufbauLast, untersichtLast } from '../model/aufbau';
+import { aufbau, aufbauLast, mitUntersicht, untersichtLast } from '../model/aufbau';
 import type { Grundriss, TreppenGeometrie } from '../model/geometrie';
 
 /**
@@ -186,7 +186,7 @@ function bemesse(
 export function lastannahmen(k: Konfiguration): Lastannahmen {
   const a = aufbau(k.balkon.aufbau, k);
   const gAufbau = aufbauLast(a);
-  const gUntersicht = k.balkon.untersichtVerkleidet ? untersichtLast(k) : 0;
+  const gUntersicht = mitUntersicht(k, a) ? untersichtLast(k) : 0;
   const q = k.lasten.nutzlast;
   const s = k.lasten.schnee * FORMBEIWERT_SCHNEE;
   const edFlaeche = GAMMA_G * (gAufbau + gUntersicht) + GAMMA_Q * q + GAMMA_Q * PSI0_SCHNEE * s;

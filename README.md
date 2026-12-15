@@ -18,10 +18,10 @@ Dieses Repo enthält:
 
 ## Konfigurator bedienen
 
-- **Links** alle Parameter: Balkongröße, Treppe (Kante, Position), Aufbau A/C/D, Stützen, Holzarten, Querschnitte (automatisch oder manuell), Geländer, Hausmaße, Lasten.
+- **Links** alle Parameter: Balkongröße, Treppe (Kante, Position), Aufbau A/C/D/E/H, Stützen, Holzarten, Querschnitte (automatisch oder manuell), Geländer, Hausmaße, Lasten.
 - **3D:** Maus ziehen = drehen, rechte Maustaste = verschieben, Mausrad = zoomen. Regler „Explosion“ zieht die Schichten auseinander. „Foto…“ legt ein Hausfoto hinter das Modell.
 - **Pläne:** fünf Pläne mit Bemaßung, als SVG herunterladbar oder über „Alle Pläne drucken / PDF“.
-- **Aufbau-Vergleich:** A, C und D nebeneinander mit Höhe, Gewicht, Kosten, Selbstbau-Aufwand, Dichtheit, Lebensdauer und Explosionszeichnung.
+- **Aufbau-Vergleich:** A, C, D, E und H nebeneinander mit Höhe, Gewicht, Kosten, Selbstbau-Aufwand, Dichtheit, Licht für die Terrasse, Lebensdauer und Explosionszeichnung.
 - **Statik:** Lastannahmen und alle Nachweise mit Rechenweg und Ausnutzung.
 - **Materialliste:** Mengen und Kosten, Preise editierbar, CSV-Export.
 - **Varianten:** Name oben eintragen → „Speichern“ (bleibt im Browser), „JSON ↓“ zum Ablegen im Repo unter `varianten/`.

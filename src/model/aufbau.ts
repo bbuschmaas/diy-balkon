@@ -9,7 +9,10 @@ export type SchichtRolle =
   | 'abdichtung'
   | 'schalung'
   | 'konterlattung'
-  | 'unterdach';
+  | 'unterdach'
+  | 'platten'
+  | 'gitterrost'
+  | 'lichtdach';
 
 export interface Schicht {
   name: string;
@@ -39,9 +42,13 @@ export interface Aufbau {
   /** Maximaler Balkenabstand, den der Belag bzw. die Platte überbrückt. */
   maxBalkenAbstand: number;
   holzbelag: boolean;
+  /** Wie viel Tageslicht auf die Terrasse darunter fällt. */
+  licht: string;
+  /** false: Untersicht wird nicht verkleidet (sonst kein Licht). */
+  untersichtMoeglich: boolean;
 }
 
-export const AUFBAU_IDS: AufbauId[] = ['A', 'C', 'D'];
+export const AUFBAU_IDS: AufbauId[] = ['A', 'C', 'D', 'E', 'H'];
 
 export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
   const belag = HOLZARTEN[k.tragwerk.holzBelag];
@@ -68,6 +75,8 @@ export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
         nachteile: ['Höchster Aufbau (~14 cm)', 'Wandanschlüsse und Türschwellen erfordern Sorgfalt', 'Mehr Arbeitsschritte'],
         maxBalkenAbstand: 0.625,
         holzbelag: true,
+        licht: 'keins (dicht)',
+        untersichtMoeglich: true,
       };
     case 'C':
       return {
@@ -86,6 +95,8 @@ export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
         nachteile: ['Keine Holzoptik oben', 'Teuer pro m²', 'Dicht nur so gut wie die Fugen und Wandanschlüsse des Systems'],
         maxBalkenAbstand: 0.6,
         holzbelag: false,
+        licht: 'keins (dicht)',
+        untersichtMoeglich: true,
       };
     case 'D':
       return {
@@ -105,8 +116,57 @@ export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
         nachteile: ['Schmutz fällt durch die Fugen aufs Blech', 'Wandanschluss des Blechs nur mit Kappleiste', 'Bei Starkregen und Wind Spritzwasser möglich'],
         maxBalkenAbstand: 0.8,
         holzbelag: true,
+        licht: 'keins (Blech)',
+        untersichtMoeglich: true,
+      };
+    case 'E':
+      return {
+        id,
+        name: 'E · EPDM-Abdichtung + Gummigranulatplatten',
+        kurz: 'EPDM + Gummiplatten',
+        schichten: [
+          { name: 'Gummigranulat-Terrassenplatten 40 mm', rolle: 'platten', dicke: 0.04, last: 0.36, farbe: '#5b4a42', beschreibung: 'Platten 50 × 50 cm lose auf der EPDM-Bahn, mit Steckdübeln verbunden, Rand mit Alu-Winkel eingefasst. Wasser läuft unter den Platten ab.' },
+          { name: 'EPDM-Bahn 1,5 mm', rolle: 'abdichtung', dicke: 0.0015, last: 0.02, farbe: '#1a1a1a', beschreibung: 'Einteilige EPDM-Bahn, vollflächig verklebt, an Wänden ≥ 15 cm (an Türen ≥ 5 cm mit Rinne) hochgeführt, Klemmleiste.' },
+          { name: 'Dreischichtplatte 27 mm im Gefälle', rolle: 'schalung', dicke: 0.027, last: 0.15, farbe: '#d9b77e', beschreibung: 'Massivholz-Dreischichtplatte (SWP/2) auf der Balkenlage, Stöße auf Balken.' },
+        ],
+        diy: 5,
+        dichtheit: 5,
+        lebensdauer: 'EPDM 30–50 Jahre, Gummiplatten 15–20 Jahre',
+        pflege: 'Platten bei Bedarf anheben und Laub/Sand darunter ausspülen',
+        vorteile: ['Am einfachsten zu bauen: keine Stelzlager, keine Unterkonstruktion', 'Vollflächig dicht wie A, aber nur ~7 cm Aufbau', 'Weich und rutschhemmend, gut fürs Kind'],
+        nachteile: ['Keine Holzoptik oben', 'Dunkle Platten werden in der Sonne heiß', 'Platten liegen im Gefälle (kein waagerechter Belag)'],
+        maxBalkenAbstand: 0.625,
+        holzbelag: false,
+        licht: 'keins (dicht)',
+        untersichtMoeglich: true,
+      };
+    case 'H':
+      return {
+        id,
+        name: 'H · Gitterrost + Lichtdach aus Stegplatten',
+        kurz: 'Gitterrost + Lichtdach',
+        schichten: [
+          { name: 'Pressrost verzinkt 30 mm, Masche 30/10', rolle: 'gitterrost', dicke: 0.03, last: 0.3, farbe: '#9ea4aa', beschreibung: 'Tragstäbe quer zu den Balken, enge Masche 30/10 mm (barfuß- und kinderfreundlicher, Spielzeug fällt nicht durch), mit Klemmen befestigt.' },
+          { name: 'Alu-Deckprofil + Distanzleiste 40 mm', rolle: 'konterlattung', dicke: 0.04, last: 0.03, farbe: '#b8bcc2', beschreibung: 'Auf jedem Balken: Alu-Deckprofil klemmt die Stegplatten dicht, darauf eine Distanzleiste als Auflager für den Gitterrost.' },
+          { name: 'Polycarbonat-Stegplatten 16 mm klar', rolle: 'lichtdach', dicke: 0.016, last: 0.03, farbe: '#dcecf4', beschreibung: 'Lichtdurchlässiges Unterdach auf den Balken, Stöße unter den Deckprofilen, Tropfkante in die Rinne. Hersteller verlangen meist ≥ 5° Neigung.' },
+        ],
+        diy: 4,
+        dichtheit: 4,
+        lebensdauer: 'Gitterrost 40+ Jahre, Stegplatten 15–25 Jahre',
+        pflege: 'Laub und Schmutz zwischen Gitterrost und Stegplatten 1–2× jährlich ausspülen',
+        vorteile: ['Terrasse und EG-Räume bleiben hell (ca. 60–70 % Licht)', 'Standard-Bauteile, kein empfindlicher Abdichtungsanschluss', 'Gitterrost praktisch unverwüstlich, kein Ölen'],
+        nachteile: ['Metallische Optik, barfuß weniger angenehm als Holz', 'Stegplatten brauchen mehr Gefälle als der übrige Balkon', 'Schmutz auf den Stegplatten ist von unten sichtbar'],
+        maxBalkenAbstand: 0.8,
+        holzbelag: false,
+        licht: 'ca. 60–70 % (Gitterrost offen, Stegplatten klar)',
+        untersichtMoeglich: false,
       };
   }
+}
+
+/** Untersicht nur, wenn eingeschaltet und der Aufbau sie zulässt. */
+export function mitUntersicht(k: Konfiguration, a: Aufbau): boolean {
+  return k.balkon.untersichtVerkleidet && a.untersichtMoeglich;
 }
 
 export function aufbauDicke(a: Aufbau): number {

@@ -1,5 +1,5 @@
 import type { Kante, Konfiguration } from './konfiguration';
-import { aufbau, aufbauDicke, UNTERSICHT_DICKE } from './aufbau';
+import { aufbau, aufbauDicke, mitUntersicht, UNTERSICHT_DICKE } from './aufbau';
 
 /**
  * Koordinaten: x entlang der Rückwand (nach rechts), z vom Haus weg in den Garten, y nach oben.
@@ -163,7 +163,7 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
   const traegerOK = g.traegerZ.map((z) => (k.tragwerk.balkenlage === 'eingehaengt' ? balkenOK(z) : balkenOK(z) - hB));
   const traegerUK = traegerOK.map((y) => y - hT);
   const balkenUKVorne = balkenOK(g.z1) - hB;
-  const untersichtDicke = k.balkon.untersichtVerkleidet ? UNTERSICHT_DICKE : 0;
+  const untersichtDicke = mitUntersicht(k, a) ? UNTERSICHT_DICKE : 0;
   const unterkanteVorne = Math.min(traegerUK[1], balkenUKVorne - untersichtDicke);
   return {
     aufbauDicke: dicke,

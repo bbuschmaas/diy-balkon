@@ -82,8 +82,10 @@ function grundriss(p: Projekt): string {
 
   // Balkonfläche, Belag
   z.rechteck(X(g.x0), X(g.z0), X(g.laenge), X(g.tiefe), 'm', '#fbf6ec');
-  const dielenB = p.aufbau.holzbelag ? 0.152 : 0.2;
+  const oben = p.aufbau.schichten[0].rolle;
+  const dielenB = oben === 'platten' ? 0.5 : oben === 'gitterrost' ? 0.06 : p.aufbau.holzbelag ? 0.152 : 0.2;
   for (let zz = g.z0 + dielenB; zz < g.z1 - 0.01; zz += dielenB) z.linie(X(g.x0), X(zz), X(g.x1), X(zz), 'hell');
+  if (oben === 'platten') for (let xx = g.x0 + 0.5; xx < g.x1 - 0.01; xx += 0.5) z.linie(X(xx), X(g.z0), X(xx), X(g.z1), 'hell');
   // Balken, Träger (verdeckt)
   const bB = s.balken.b / 1000, bT = s.traeger.b / 1000;
   const bz0 = k.tragwerk.balkenlage === 'eingehaengt' ? g.traegerZ[0] + bT / 2 : g.z0 + WANDABSTAND;
@@ -548,6 +550,12 @@ export function explosion(a: Aufbau, p: Projekt): string {
       case 'unterdach':
         quader(z, 0, LX, y, y + 0.003, 0, LZ, sch.farbe);
         for (let sx = 0.06; sx < LX - 0.04; sx += 0.207) quader(z, sx, sx + 0.04, y, y + d, 0, LZ, sch.farbe);
+        break;
+      case 'platten':
+        for (const sx of [0, 0.5, 1.0]) for (const sz of [0, 0.5]) quader(z, sx, Math.min(sx + 0.495, LX), y, y + d, sz, Math.min(sz + 0.495, LZ), sch.farbe);
+        break;
+      case 'gitterrost':
+        for (let sz = 0; sz < LZ; sz += 0.06) quader(z, 0, LX, y, y + d, sz, sz + 0.006, sch.farbe);
         break;
       case 'belag': {
         const bw = a.holzbelag ? 0.145 : 0.2, fuge = a.holzbelag ? 0.007 : 0.002;

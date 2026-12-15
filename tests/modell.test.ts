@@ -81,7 +81,7 @@ describe('Import', () => {
   });
 
   it('6 Stützen und alle Aufbauten sind berechenbar', () => {
-    for (const a of ['A', 'C', 'D'] as const) for (const n of [4, 6] as const) {
+    for (const a of ['A', 'C', 'D', 'E', 'H'] as const) for (const n of [4, 6] as const) {
       const k = standardKonfiguration();
       k.balkon.aufbau = a; k.tragwerk.stuetzenAnzahl = n; k.balkon.laenge = 5;
       const p = berechneProjekt(k);
@@ -89,6 +89,37 @@ describe('Import', () => {
       expect(p.material.summe).toBeGreaterThan(0);
       expect(Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
     }
+  });
+});
+
+describe('Aufbauten E und H', () => {
+  it('E: dicht, niedrig, ohne Stelzlager', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'E';
+    const p = berechneProjekt(k);
+    expect(p.hoehen.aufbauDicke).toBeCloseTo(0.0685, 4);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Gummigranulat'))).toBe(true);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Stelzlager'))).toBe(false);
+  });
+
+  it('H: Lichtdach ohne Untersicht, Warnung bei zu wenig Gefälle', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H';
+    k.balkon.untersichtVerkleidet = true;
+    const p = berechneProjekt(k);
+    expect(p.hoehen.untersichtDicke).toBe(0);
+    expect(p.statik.lasten.gUntersicht).toBe(0);
+    expect(p.material.positionen.some((x) => x.gruppe.startsWith('4 Untersicht'))).toBe(false);
+    expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Polycarbonat'))).toBe(true);
+    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(true);
+    k.balkon.gefaelleProzent = 9;
+    expect(berechneProjekt(k).hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(false);
+  });
+
+  it('Import akzeptiert E und H', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    expect(normalisiere({ balkon: { aufbau: 'H' } }).balkon.aufbau).toBe('H');
+    expect(normalisiere({ balkon: { aufbau: 'E' } }).balkon.aufbau).toBe('E');
   });
 });
 

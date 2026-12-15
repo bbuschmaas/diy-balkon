@@ -71,15 +71,18 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
     if (!b.ok) out.push({ stufe: 'fehler', text: `${b.name}: Ausnutzung ${(b.etaMax * 100).toFixed(0)} % > 100 %${b.auto ? ' – auch der größte Standardquerschnitt reicht nicht. Mehr Stützen, geringere Einrückung oder Brettschichtholz wählen.' : ' – Querschnitt vergrößern oder auf „automatisch“ stellen.'}` });
   }
   if (h.unterkanteVorne < MIN_DURCHGANGSHOEHE) {
-    out.push({ stufe: 'warnung', text: `Durchgangshöhe unter dem Balkon vorne nur ${cm(h.unterkanteVorne)} (empfohlen ≥ ${cm(MIN_DURCHGANGSHOEHE)}). Abhilfe: eingehängte Balkenlage, Aufbau C, ohne Untersicht oder BSH-Träger.` });
+    out.push({ stufe: 'warnung', text: `Durchgangshöhe unter dem Balkon vorne nur ${cm(h.unterkanteVorne)} (empfohlen ≥ ${cm(MIN_DURCHGANGSHOEHE)}). Abhilfe: eingehängte Balkenlage, Aufbau C oder E, ohne Untersicht oder BSH-Träger.` });
   }
   const abstand = g.balkenX.length > 1 ? g.balkenX[1] - g.balkenX[0] : t.balkenAbstand;
   if (abstand > a.maxBalkenAbstand + 1e-6) {
     out.push({ stufe: 'warnung', text: `Balkenabstand ${cm(abstand)} ist größer als für Aufbau ${a.id} zulässig (${cm(a.maxBalkenAbstand)}).` });
   }
-  if (a.id === 'A' && k.balkon.gefaelleProzent < 2) out.push({ stufe: 'warnung', text: 'Abdichtung mit weniger als 2 % Gefälle: Pfützenbildung möglich (Flachdachrichtlinie empfiehlt ≥ 2 %).' });
+  if ((a.id === 'A' || a.id === 'E') && k.balkon.gefaelleProzent < 2) out.push({ stufe: 'warnung', text: 'Abdichtung mit weniger als 2 % Gefälle: Pfützenbildung möglich (Flachdachrichtlinie empfiehlt ≥ 2 %).' });
   if (a.id === 'C' && k.balkon.gefaelleProzent < 1.5) out.push({ stufe: 'warnung', text: 'Alu-Dielensysteme verlangen meist ≥ 1,5–2 % Gefälle (Herstellerangabe prüfen).' });
   if (a.id === 'D' && k.balkon.gefaelleProzent < 5) out.push({ stufe: 'warnung', text: `Trapezblech braucht je nach Hersteller meist ≥ 3° (≈ 5 %) Gefälle; eingestellt sind ${k.balkon.gefaelleProzent} %. Alternativ nur das Blech steiler legen und die Konterlattung keilförmig ausgleichen.` });
+  if (a.id === 'H' && k.balkon.gefaelleProzent < 9) out.push({ stufe: 'warnung', text: `Polycarbonat-Stegplatten brauchen je nach Hersteller meist ≥ 5° (≈ 9 %) Neigung; eingestellt sind ${k.balkon.gefaelleProzent} %. Alternativ nur die Stegplatten auf keilförmigen Lagerhölzern steiler legen und den Gitterrost flacher lassen.` });
+  if (!a.untersichtMoeglich && k.balkon.untersichtVerkleidet) out.push({ stufe: 'info', text: `Bei Aufbau ${a.id} bleibt die Untersicht offen, damit Licht auf die Terrasse fällt; die Einstellung „Untersicht verkleidet“ wird ignoriert.` });
+  if (a.id === 'H') out.push({ stufe: 'info', text: 'Gitterrost mit enger Masche (30/10 mm) wählen: angenehmer barfuß, Kinderfüße und Spielzeug bleiben oben. Treppenöffnung und Geländerbefestigung beim Rost-Hersteller mit angeben.' });
   if (treppe.gueltig && (treppe.steigung < 0.16 || treppe.steigung > 0.19)) out.push({ stufe: 'warnung', text: `Treppensteigung ${cm(treppe.steigung)} liegt außerhalb des üblichen Bereichs 16–19 cm.` });
   if (k.gelaender.hoehe < 0.9) out.push({ stufe: 'fehler', text: 'Geländer niedriger als 0,90 m (BauO NRW, Absturzhöhe < 12 m).' });
   if (k.gelaender.stabAbstand > 0.12) out.push({ stufe: 'fehler', text: 'Stababstand > 12 cm: Kinder könnten den Kopf durchstecken.' });
@@ -89,7 +92,7 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
   if (g.spannweiteTraeger > 3.6 && t.stuetzenAnzahl === 4) out.push({ stufe: 'info', text: `Trägerspannweite ${g.spannweiteTraeger.toFixed(2)} m: Mit 6 Stützen werden die Querschnitte deutlich kleiner.` });
   const eiche = [t.holzStuetzen, t.holzTraeger, t.holzBalken, t.holzVerkleidung, ...(a.holzbelag ? [t.holzBelag] : [])].some((x) => HOLZARTEN[x].gerbsaeure);
   if (eiche) out.push({ stufe: 'info', text: 'Eiche enthält Gerbsäure: Verbindungsmittel in Edelstahl A4, Trennlage (z. B. EPDM-Streifen) zwischen Eiche und verzinkten Teilen. Frisches Eichenholz nicht verwenden (Schwinden, Gerbsäureauswaschung färbt Klinker/Terrasse).' });
-  if (HOLZARTEN[t.holzBalken].dauerhaftigkeit >= 4 && a.id === 'D') out.push({ stufe: 'info', text: 'Bei Aufbau D liegen die Balken unter dem Trapezblech geschützt; Fichte ist ausreichend, Hirnholz trotzdem abdecken.' });
+  if (HOLZARTEN[t.holzBalken].dauerhaftigkeit >= 4 && (a.id === 'D' || a.id === 'H')) out.push({ stufe: 'info', text: `Bei Aufbau ${a.id} liegen die Balken unter ${a.id === 'D' ? 'dem Trapezblech' : 'den Stegplatten'} geschützt; Fichte ist ausreichend, Hirnholz trotzdem abdecken.` });
   out.push({ stufe: 'info', text: `Belag-Oberkante an der Hauswand ${cm(h.belagOK(0))} über Terrasse, ${cm(k.balkon.abstandSchwelle)} unter Türschwelle. Vor beiden Türen eine Entwässerungsrinne vorsehen.` });
   out.push({ stufe: 'info', text: `Aufbauhöhe über der Balkenlage ${cm(aufbauDicke(a))}; Unterkante vorne ${cm(h.unterkanteVorne)} über Terrasse.` });
   out.push({ stufe: 'info', text: 'Ein neuer Balkon/Altan ist in NRW in der Regel baugenehmigungspflichtig (inkl. Umbau Fenster→Tür). Statik durch Tragwerksplaner prüfen lassen.' });
