@@ -23,6 +23,8 @@ export interface Schicht {
   last: number;
   farbe: string;
   beschreibung: string;
+  /** Dicke wächst nach vorne, damit die Schichten darunter steiler liegen können. */
+  keil?: boolean;
 }
 
 export interface Aufbau {
@@ -147,15 +149,15 @@ export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
         kurz: 'Gitterrost + Lichtdach',
         schichten: [
           { name: 'Pressrost verzinkt 30 mm, Masche 30/10', rolle: 'gitterrost', dicke: 0.03, last: 0.3, farbe: '#9ea4aa', beschreibung: 'Tragstäbe quer zu den Balken, enge Masche 30/10 mm (barfuß- und kinderfreundlicher, Spielzeug fällt nicht durch), mit Klemmen befestigt.' },
-          { name: 'Alu-Deckprofil + Distanzleiste 40 mm', rolle: 'konterlattung', dicke: 0.04, last: 0.03, farbe: '#b8bcc2', beschreibung: 'Auf jedem Balken: Alu-Deckprofil klemmt die Stegplatten dicht, darauf eine Distanzleiste als Auflager für den Gitterrost.' },
-          { name: 'Polycarbonat-Stegplatten 16 mm klar', rolle: 'lichtdach', dicke: 0.016, last: 0.03, farbe: '#dcecf4', beschreibung: 'Lichtdurchlässiges Unterdach auf den Balken, Stöße unter den Deckprofilen, Tropfkante in die Rinne. Hersteller verlangen meist ≥ 5° Neigung.' },
+          { name: 'Alu-Deckprofil + Keil-Distanzleiste ab 40 mm', rolle: 'konterlattung', dicke: 0.04, last: 0.03, farbe: '#b8bcc2', keil: true, beschreibung: `Auf jedem Balken: Alu-Deckprofil klemmt die Stegplatten dicht, darauf eine keilförmige Distanzleiste. Sie gleicht die Lichtdach-Neigung (${k.balkon.lichtdachGefaelleProzent} %) auf das flachere Gitterrost-Gefälle aus und wird nach vorne dicker.` },
+          { name: 'Polycarbonat-Stegplatten 16 mm klar', rolle: 'lichtdach', dicke: 0.016, last: 0.03, farbe: '#dcecf4', beschreibung: 'Lichtdurchlässiges Unterdach auf den Balken, Stöße unter den Deckprofilen, Tropfkante in die Rinne. Liegt mit den Balken in der Lichtdach-Neigung (Hersteller verlangen meist ≥ 5° ≈ 9 %).' },
         ],
         diy: 4,
         dichtheit: 4,
         lebensdauer: 'Gitterrost 40+ Jahre, Stegplatten 15–25 Jahre',
         pflege: 'Laub und Schmutz zwischen Gitterrost und Stegplatten 1–2× jährlich ausspülen',
         vorteile: ['Terrasse und EG-Räume bleiben hell (ca. 60–70 % Licht)', 'Standard-Bauteile, kein empfindlicher Abdichtungsanschluss', 'Gitterrost praktisch unverwüstlich, kein Ölen'],
-        nachteile: ['Metallische Optik, barfuß weniger angenehm als Holz', 'Stegplatten brauchen mehr Gefälle als der übrige Balkon', 'Schmutz auf den Stegplatten ist von unten sichtbar'],
+        nachteile: ['Metallische Optik, barfuß weniger angenehm als Holz', 'Lichtdach steiler als der Rost: Balkenlage vorne tiefer, weniger Durchgangshöhe', 'Schmutz auf den Stegplatten ist von unten sichtbar'],
         maxBalkenAbstand: 0.8,
         holzbelag: false,
         licht: 'ca. 60–70 % (Gitterrost offen, Stegplatten klar)',
@@ -167,6 +169,12 @@ export function aufbau(id: AufbauId, k: Konfiguration): Aufbau {
 /** Untersicht nur, wenn eingeschaltet und der Aufbau sie zulässt. */
 export function mitUntersicht(k: Konfiguration, a: Aufbau): boolean {
   return k.balkon.untersichtVerkleidet && a.untersichtMoeglich;
+}
+
+/** Gefälle der Balkenlage (und aller Schichten unter einer Keilschicht). */
+export function balkenGefaelle(k: Konfiguration, a: Aufbau): number {
+  const g = k.balkon.gefaelleProzent / 100;
+  return a.schichten.some((s) => s.keil) ? Math.max(g, k.balkon.lichtdachGefaelleProzent / 100) : g;
 }
 
 export function aufbauDicke(a: Aufbau): number {

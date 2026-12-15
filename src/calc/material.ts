@@ -123,7 +123,12 @@ export function berechneMaterial(
     const lProfile = g.balkenX.length * g.tiefe * VERSCHNITT;
     add(G3, 'Polycarbonat-Stegplatten 16 mm klar, UV-geschützt', A * 1.1, 'm²', preis('stegplatten.m2'), 'Stoßstellen auf Balken, Kanten mit Antidust-Band schließen');
     add(G3, 'Alu-Deck-/Dichtprofil auf jedem Balken', lProfile, 'm', preis('aluSprosse.m'));
-    add(G3, 'Distanzleiste Lärche 40×60 als Gitterrost-Auflager', lProfile, 'm', preis('lattung.m'));
+    const keilMax = Math.round(h.keil(g.tiefe) * 1000);
+    if (keilMax > 5) {
+      holz(G3, 'Bohle für Keil-Distanzleisten (diagonal sägen → 2 Keile)', t.holzVerkleidung, Math.ceil(g.balkenX.length / 2), 60, 80 + keilMax, g.tiefe, 1, `Keil ${40}→${40 + keilMax} mm, Gitterrost-Auflager`);
+    } else {
+      add(G3, 'Distanzleiste Lärche 40×60 als Gitterrost-Auflager', lProfile, 'm', preis('lattung.m'));
+    }
     add(G3, 'Wandanschlussprofil Stegplatten mit Dichtband', wandLaenge, 'm', preis('aluWandprofil.m'));
     add(G3, 'Pressrost verzinkt 30 mm, Masche 30/10, nach Maß', A * 1.02, 'm²', preis('gitterrost.m2'), 'Beim Hersteller in Feldern passend zu Balkonmaß und Treppenöffnung bestellen');
     add(G3, 'Gitterrost-Klemmen', Math.ceil(A * 4), 'Stk', preis('gitterrostklemme.stk'));

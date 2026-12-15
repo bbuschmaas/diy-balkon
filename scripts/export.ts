@@ -27,7 +27,7 @@ const vordefiniert: Konfiguration[] = [
   mit('C – Alu-Dielen dicht, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'C'; }),
   mit('D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'D'; k.balkon.gefaelleProzent = 5; }),
   mit('E – EPDM + Gummigranulatplatten, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'E'; }),
-  mit('H – Gitterrost + Lichtdach, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'H'; k.balkon.gefaelleProzent = 5; }),
+  mit('H – Gitterrost + Lichtdach, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'H'; }),
   mit('A – 4,6 × 1,5 m, Treppe hinten am Überstand', (k) => { k.balkon.laenge = 4.6; k.treppe.kante = 'hinten'; }),
 ];
 

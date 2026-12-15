@@ -35,56 +35,56 @@
 <rect x="-1200.0" y="-2800.0" width="835.0" height="250.0" class="beton"/>
 <text x="-550.0" y="-2400.0" font-size="60" text-anchor="middle" class="tg">Decke (Annahme)</text>
 <line x1="-1200.0" y1="-2800.0" x2="-365.0" y2="-2800.0" class="dick"/>
-<polygon points="20.0,-2749.0 1475.0,-2676.3 1475.0,-2646.3 20.0,-2719.0" class="m" style="fill:#9ea4aa"/>
-<polygon points="20.0,-2719.0 1475.0,-2646.3 1475.0,-2606.3 20.0,-2679.0" class="m" style="fill:#b8bcc2"/>
-<polygon points="20.0,-2679.0 1475.0,-2606.3 1475.0,-2590.3 20.0,-2663.0" class="m" style="fill:#dcecf4"/>
+<polygon points="20.0,-2749.6 1475.0,-2720.5 1475.0,-2690.5 20.0,-2719.6" class="m" style="fill:#9ea4aa"/>
+<polygon points="20.0,-2719.6 1475.0,-2690.5 1475.0,-2547.3 20.0,-2678.2" class="m" style="fill:#b8bcc2"/>
+<polygon points="20.0,-2678.2 1475.0,-2547.3 1475.0,-2531.3 20.0,-2662.2" class="m" style="fill:#dcecf4"/>
 <rect x="20.0" y="-2750.0" width="120.0" height="60.0" class="stahl"/>
-<polygon points="140.0,-2657.0 1355.0,-2596.3 1355.0,-2476.3 140.0,-2537.0" class="holz" style="fill:#e3c58f"/>
-<rect x="20.0" y="-2660.0" width="120.0" height="200.0" class="holzS"/>
-<line x1="20.0" y1="-2660.0" x2="140.0" y2="-2460.0" class="duenn"/>
-<rect x="1355.0" y="-2593.3" width="120.0" height="200.0" class="holzS"/>
-<line x1="1355.0" y1="-2593.3" x2="1475.0" y2="-2393.3" class="duenn"/>
-<rect x="1475.0" y="-2685.0" width="25.0" height="291.7" class="holzS" style="fill:#a87b4f"/>
-<path d="M1510 -2614.9999999999995 A 50 50 0 0 0 1610 -2614.9999999999995" class="dick" style="stroke:#666"/>
-<polyline points="1440.0,-2677.0 1505.0,-2677.0 1505.0,-2605.0" class="m" style="fill:none"/>
-<rect x="1630.0" y="-3675.0" width="40.0" height="1200.0" class="stahl"/>
-<rect x="1500.0" y="-2555.0" width="130.0" height="30.0" class="stahl"/>
-<rect x="1440.0" y="-3695.0" width="230.0" height="40.0" class="stahl"/>
-<rect x="20.0" y="-2460.0" width="120.0" height="2310.0" class="holz" style="fill:#a87b4f"/>
+<polygon points="140.0,-2651.4 1355.0,-2542.1 1355.0,-2422.1 140.0,-2531.4" class="holz" style="fill:#e3c58f"/>
+<rect x="20.0" y="-2656.8" width="120.0" height="200.0" class="holzS"/>
+<line x1="20.0" y1="-2656.8" x2="140.0" y2="-2456.8" class="duenn"/>
+<rect x="1355.0" y="-2536.6" width="120.0" height="200.0" class="holzS"/>
+<line x1="1355.0" y1="-2536.6" x2="1475.0" y2="-2336.6" class="duenn"/>
+<rect x="1475.0" y="-2730.0" width="25.0" height="393.4" class="holzS" style="fill:#a87b4f"/>
+<path d="M1510 -2660 A 50 50 0 0 0 1610 -2660" class="dick" style="stroke:#666"/>
+<polyline points="1440.0,-2722.0 1505.0,-2722.0 1505.0,-2650.0" class="m" style="fill:none"/>
+<rect x="1630.0" y="-3720.0" width="40.0" height="1200.0" class="stahl"/>
+<rect x="1500.0" y="-2600.0" width="130.0" height="30.0" class="stahl"/>
+<rect x="1440.0" y="-3740.0" width="230.0" height="40.0" class="stahl"/>
+<rect x="20.0" y="-2456.8" width="120.0" height="2306.8" class="holz" style="fill:#a87b4f"/>
 <rect x="30.0" y="-150.0" width="100.0" height="150.0" class="stahl"/>
 <rect x="-120.0" y="0.0" width="400.0" height="800.0" class="v"/>
-<rect x="1355.0" y="-2393.3" width="120.0" height="2243.3" class="holz" style="fill:#a87b4f"/>
+<rect x="1355.0" y="-2336.6" width="120.0" height="2186.6" class="holz" style="fill:#a87b4f"/>
 <rect x="1365.0" y="-150.0" width="100.0" height="150.0" class="stahl"/>
 <rect x="1215.0" y="0.0" width="400.0" height="800.0" class="v"/>
 <rect x="-365.0" y="0.0" width="3065.0" height="120.0" class="beton"/>
 <line x1="-365.0" y1="0.0" x2="2700.0" y2="0.0" class="dick"/>
 <text x="2600.0" y="-50.0" font-size="60" text-anchor="end" class="t">Terrasse (Bestand)</text>
-<line x1="449.99999999999994" y1="-2835.5" x2="1049.9999999999998" y2="-2827.5" class="m" marker-end="url(#pfeil)"/>
-<text x="750.0" y="-2872.5" font-size="72" text-anchor="middle" class="t">5 % Gefälle</text>
-<polyline points="1670.0,-3275.0 2100.0,-3275.0 2150.0,-3275.0" class="d" style="fill:none"/>
-<circle cx="1670" cy="-3275" r="6" fill="#000"/>
-<text x="2170.0" y="-3263.0" font-size="38" text-anchor="start" class="t">Geländer verzinkt, H = 1,00 m, Stäbe lichter Abstand ≤ 10 cm, seitlich befestigt</text>
-<polyline points="820.3,-2694.0 2100.0,-2694.0 2150.0,-2694.0" class="d" style="fill:none"/>
-<circle cx="820.2500000000001" cy="-2693.9875000000006" r="6" fill="#000"/>
-<text x="2170.0" y="-2682.0" font-size="38" text-anchor="start" class="t">Pressrost verzinkt 30 mm, Masche 30/10</text>
-<polyline points="936.7,-2653.2 2100.0,-2629.0 2150.0,-2629.0" class="d" style="fill:none"/>
-<circle cx="936.6500000000001" cy="-2653.1675000000005" r="6" fill="#000"/>
-<text x="2170.0" y="-2617.0" font-size="38" text-anchor="start" class="t">Alu-Deckprofil + Distanzleiste 40 mm</text>
-<polyline points="1053.1,-2619.3 2100.0,-2564.0 2150.0,-2564.0" class="d" style="fill:none"/>
-<circle cx="1053.0500000000002" cy="-2619.3475" r="6" fill="#000"/>
-<text x="2170.0" y="-2552.0" font-size="38" text-anchor="start" class="t">Polycarbonat-Stegplatten 16 mm klar</text>
-<polyline points="1560.0,-2595.0 2100.0,-2499.0 2150.0,-2499.0" class="d" style="fill:none"/>
-<circle cx="1560" cy="-2594.9999999999995" r="6" fill="#000"/>
-<text x="2170.0" y="-2487.0" font-size="38" text-anchor="start" class="t">Hängerinne, Gefälle zum Fallrohr</text>
-<polyline points="600.0,-2574.0 2100.0,-2434.0 2150.0,-2434.0" class="d" style="fill:none"/>
-<circle cx="600.0000000000001" cy="-2574.0000000000005" r="6" fill="#000"/>
-<text x="2170.0" y="-2422.0" font-size="38" text-anchor="start" class="t">Balken 60×120 Fichte KVH C24, e ≤ 0,50 m</text>
-<polyline points="1500.0,-2555.0 2100.0,-2369.0 2150.0,-2369.0" class="d" style="fill:none"/>
-<circle cx="1500" cy="-2554.9999999999995" r="6" fill="#000"/>
-<text x="2170.0" y="-2357.0" font-size="38" text-anchor="start" class="t">Stirnbrett Eiche + Tropfblech</text>
-<polyline points="1415.0,-2493.3 2100.0,-2304.0 2150.0,-2304.0" class="d" style="fill:none"/>
-<circle cx="1415" cy="-2493.25" r="6" fill="#000"/>
-<text x="2170.0" y="-2292.0" font-size="38" text-anchor="start" class="t">Hauptträger 120×200 Fichte KVH C24</text>
+<line x1="449.99999999999994" y1="-2858" x2="1049.9999999999998" y2="-2850" class="m" marker-end="url(#pfeil)"/>
+<text x="750.0" y="-2895.0" font-size="72" text-anchor="middle" class="t">2 % Gefälle</text>
+<polyline points="1670.0,-3320.0 2100.0,-3320.0 2150.0,-3320.0" class="d" style="fill:none"/>
+<circle cx="1670" cy="-3320.0000000000005" r="6" fill="#000"/>
+<text x="2170.0" y="-3308.0" font-size="38" text-anchor="start" class="t">Geländer verzinkt, H = 1,00 m, Stäbe lichter Abstand ≤ 10 cm, seitlich befestigt</text>
+<polyline points="820.3,-2718.6 2100.0,-2718.6 2150.0,-2718.6" class="d" style="fill:none"/>
+<circle cx="820.2500000000001" cy="-2718.5950000000007" r="6" fill="#000"/>
+<text x="2170.0" y="-2706.6" font-size="38" text-anchor="start" class="t">Pressrost verzinkt 30 mm, Masche 30/10</text>
+<polyline points="936.7,-2648.5 2100.0,-2648.5 2150.0,-2648.5" class="d" style="fill:none"/>
+<circle cx="936.6500000000001" cy="-2648.48425" r="6" fill="#000"/>
+<text x="2170.0" y="-2636.5" font-size="38" text-anchor="start" class="t">Alu-Deckprofil + Keil-Distanzleiste ab 40 mm</text>
+<polyline points="1560.0,-2640.0 2100.0,-2583.5 2150.0,-2583.5" class="d" style="fill:none"/>
+<circle cx="1560" cy="-2640" r="6" fill="#000"/>
+<text x="2170.0" y="-2571.5" font-size="38" text-anchor="start" class="t">Hängerinne, Gefälle zum Fallrohr</text>
+<polyline points="1500.0,-2600.0 2100.0,-2518.5 2150.0,-2518.5" class="d" style="fill:none"/>
+<circle cx="1500" cy="-2600" r="6" fill="#000"/>
+<text x="2170.0" y="-2506.5" font-size="38" text-anchor="start" class="t">Stirnbrett Eiche + Tropfblech</text>
+<polyline points="1053.1,-2577.2 2100.0,-2453.5 2150.0,-2453.5" class="d" style="fill:none"/>
+<circle cx="1053.0500000000002" cy="-2577.2255" r="6" fill="#000"/>
+<text x="2170.0" y="-2441.5" font-size="38" text-anchor="start" class="t">Polycarbonat-Stegplatten 16 mm klar</text>
+<polyline points="600.0,-2550.0 2100.0,-2388.5 2150.0,-2388.5" class="d" style="fill:none"/>
+<circle cx="600.0000000000001" cy="-2550.0000000000005" r="6" fill="#000"/>
+<text x="2170.0" y="-2376.5" font-size="38" text-anchor="start" class="t">Balken 60×120 Fichte KVH C24, e ≤ 0,50 m</text>
+<polyline points="1415.0,-2436.6 2100.0,-2323.5 2150.0,-2323.5" class="d" style="fill:none"/>
+<circle cx="1415" cy="-2436.6499999999996" r="6" fill="#000"/>
+<text x="2170.0" y="-2311.5" font-size="38" text-anchor="start" class="t">Hauptträger 120×200 Fichte KVH C24</text>
 <polyline points="1475.0,-1200.0 2100.0,-1200.0 2150.0,-1200.0" class="d" style="fill:none"/>
 <circle cx="1475" cy="-1200" r="6" fill="#000"/>
 <text x="2170.0" y="-1188.0" font-size="38" text-anchor="start" class="t">Stütze 120×120 Eiche auf Stützenfuß (≥ 15 cm Abstand)</text>
@@ -99,20 +99,20 @@
 <text x="40.0" y="1038.0" font-size="32" text-anchor="middle" class="t">0,08</text>
 <text x="747.5" y="1038.0" font-size="40" text-anchor="middle" class="t">1,33</text>
 <text x="1457.5" y="1038.0" font-size="32" text-anchor="middle" class="t">0,09</text>
-<line x1="1904.0" y1="-2659.0" x2="1936.0" y2="-2691.0" class="mt"/>
-<line x1="1904.0" y1="-2573.0" x2="1936.0" y2="-2605.0" class="mt"/>
-<line x1="1904.0" y1="-2453.0" x2="1936.0" y2="-2485.0" class="mt"/>
-<line x1="1904.0" y1="-2377.3" x2="1936.0" y2="-2409.3" class="mt"/>
-<line x1="1920.0" y1="-2707.0" x2="1920.0" y2="-2361.3" class="d"/>
-<text x="1908.0" y="-2632.0" font-size="32" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2632.0)">0,09</text>
-<text x="1908.0" y="-2529.0" font-size="32" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2529.0)">0,12</text>
-<text x="1908.0" y="-2431.1" font-size="32" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2431.1)">0,08</text>
+<line x1="1904.0" y1="-2704.0" x2="1936.0" y2="-2736.0" class="mt"/>
+<line x1="1904.0" y1="-2513.0" x2="1936.0" y2="-2545.0" class="mt"/>
+<line x1="1904.0" y1="-2393.0" x2="1936.0" y2="-2425.0" class="mt"/>
+<line x1="1904.0" y1="-2320.6" x2="1936.0" y2="-2352.6" class="mt"/>
+<line x1="1920.0" y1="-2752.0" x2="1920.0" y2="-2304.6" class="d"/>
+<text x="1908.0" y="-2624.5" font-size="40" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2624.5)">0,19</text>
+<text x="1908.0" y="-2469.0" font-size="32" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2469.0)">0,12</text>
+<text x="1908.0" y="-2372.8" font-size="32" text-anchor="middle" class="t" transform="rotate(-90 1908.0 -2372.8)">0,07</text>
 <polygon points="-1500.0,0.0 -1520.0,-32.0 -1480.0,-32.0" class="m" style="fill:#000"/>
 <line x1="-1548.0" y1="0.0" x2="-1452.0" y2="0.0" class="m"/>
 <text x="-1468.0" y="-40.0" font-size="38" text-anchor="start" class="t">±0,00  Terrasse</text>
-<polygon points="-1500.0,-2393.3 -1520.0,-2425.3 -1480.0,-2425.3" class="m" style="fill:#000"/>
-<line x1="-1548.0" y1="-2393.3" x2="-1452.0" y2="-2393.3" class="m"/>
-<text x="-1468.0" y="-2433.3" font-size="38" text-anchor="start" class="t">+2,39  UK vorne</text>
+<polygon points="-1500.0,-2336.6 -1520.0,-2368.6 -1480.0,-2368.6" class="m" style="fill:#000"/>
+<line x1="-1548.0" y1="-2336.6" x2="-1452.0" y2="-2336.6" class="m"/>
+<text x="-1468.0" y="-2376.6" font-size="38" text-anchor="start" class="t">+2,34  UK vorne</text>
 <polygon points="-1500.0,-2750.0 -1520.0,-2782.0 -1480.0,-2782.0" class="m" style="fill:#000"/>
 <line x1="-1548.0" y1="-2750.0" x2="-1452.0" y2="-2750.0" class="m"/>
 <text x="-1468.0" y="-2790.0" font-size="38" text-anchor="start" class="t">+2,75  OK Belag Wand</text>

@@ -13,10 +13,11 @@
   "balkon": {
     "laenge": 3.5,
     "tiefe": 1.5,
-    "gefaelleProzent": 5,
+    "gefaelleProzent": 2,
     "abstandSchwelle": 0.05,
     "aufbau": "H",
-    "untersichtVerkleidet": true
+    "untersichtVerkleidet": true,
+    "lichtdachGefaelleProzent": 9
   },
   "tragwerk": {
     "balkenlage": "eingehaengt",

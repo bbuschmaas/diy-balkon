@@ -96,7 +96,7 @@
 <circle cx="1169.45" cy="-2618.6110000000003" r="6" fill="#000"/>
 <text x="2170.0" y="-2449.1" font-size="38" text-anchor="start" class="t">Schutzmatte 6 mm</text>
 <polyline points="1285.9,-2612.5 2100.0,-2396.1 2150.0,-2396.1" class="d" style="fill:none"/>
-<circle cx="1285.8500000000001" cy="-2612.5329999999994" r="6" fill="#000"/>
+<circle cx="1285.8500000000001" cy="-2612.533" r="6" fill="#000"/>
 <text x="2170.0" y="-2384.1" font-size="38" text-anchor="start" class="t">EPDM-Bahn 1,5 mm</text>
 <polyline points="1500.0,-2600.0 2100.0,-2331.1 2150.0,-2331.1" class="d" style="fill:none"/>
 <circle cx="1500" cy="-2600" r="6" fill="#000"/>

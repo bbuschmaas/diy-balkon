@@ -111,9 +111,23 @@ describe('Aufbauten E und H', () => {
     expect(p.statik.lasten.gUntersicht).toBe(0);
     expect(p.material.positionen.some((x) => x.gruppe.startsWith('4 Untersicht'))).toBe(false);
     expect(p.material.positionen.some((x) => x.bezeichnung.startsWith('Polycarbonat'))).toBe(true);
-    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(true);
-    k.balkon.gefaelleProzent = 9;
-    expect(berechneProjekt(k).hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(false);
+    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(false);
+    k.balkon.lichtdachGefaelleProzent = 5;
+    expect(berechneProjekt(k).hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Stegplatten'))).toBe(true);
+  });
+
+  it('H: Lichtdach steiler als Gitterrost über Keil-Distanzleisten', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H'; k.balkon.gefaelleProzent = 2; k.balkon.lichtdachGefaelleProzent = 9; k.balkon.tiefe = 1.5;
+    const h = berechneProjekt(k).hoehen;
+    expect(h.balkenGefaelle).toBeCloseTo(0.09, 9);
+    expect(h.keil(1.5)).toBeCloseTo(0.105, 9);
+    expect(h.belagOK(0) - h.belagOK(1.5)).toBeCloseTo(0.03, 9);
+    expect(h.balkenOK(0) - h.balkenOK(1.5)).toBeCloseTo(0.135, 9);
+    expect(h.schichtOK(2, 1.5) - h.schichtDicke(2, 1.5)).toBeCloseTo(h.balkenOK(1.5), 9);
+    const ohneKeil = berechneProjekt({ ...k, balkon: { ...k.balkon, aufbau: 'E' } }).hoehen;
+    expect(ohneKeil.balkenGefaelle).toBeCloseTo(0.02, 9);
+    expect(ohneKeil.keil(1.5)).toBe(0);
   });
 
   it('Import akzeptiert E und H', async () => {

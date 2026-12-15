@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1480 -2230 7150 9627" width="143.0mm" height="192.5mm" class="plan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1480 -2230 7150 9543" width="143.0mm" height="190.9mm" class="plan">
 <defs>
 <style>
 .plan{background:#fff}
@@ -26,7 +26,7 @@
 <pattern id="beton" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#eee"/><circle cx="30" cy="30" r="8" fill="#888"/><circle cx="90" cy="70" r="6" fill="#888"/><circle cx="50" cy="100" r="5" fill="#888"/></pattern>
 <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
 </defs>
-<rect x="-1480" y="-2230" width="7150" height="9626.666666666668" fill="#fff"/>
+<rect x="-1480" y="-2230" width="7150" height="9542.666666666668" fill="#fff"/>
 <polygon points="0.0,0.0 3500.0,0.0 3500.0,1500.0 5000.0,1500.0 5000.0,-1500.0 0.0,-1500.0" class="hell" style="fill:#f7f7f7"/>
 <rect x="0.0" y="-365.0" width="3865.0" height="365.0" class="wand"/>
 <rect x="0.0" y="-1500.0" width="365.0" height="1135.0" class="wand"/>
@@ -96,50 +96,50 @@
 <line x1="1100.0" y1="1560.0" x2="3500.0" y2="1560.0" class="m"/>
 <line x1="-30.0" y1="0.0" x2="-30.0" y2="1500.0" class="m"/>
 <line x1="-60.0" y1="0.0" x2="-60.0" y2="1500.0" class="m"/>
-<polygon points="200.0,1500.0 1100.0,1500.0 1100.0,5326.7 200.0,5326.7" class="m" style="fill:#e6e8eb"/>
-<line x1="200.0" y1="1773.3" x2="1100.0" y2="1773.3" class="duenn"/>
-<line x1="200.0" y1="2046.7" x2="1100.0" y2="2046.7" class="duenn"/>
-<line x1="200.0" y1="2320.0" x2="1100.0" y2="2320.0" class="duenn"/>
-<line x1="200.0" y1="2593.3" x2="1100.0" y2="2593.3" class="duenn"/>
-<line x1="200.0" y1="2866.7" x2="1100.0" y2="2866.7" class="duenn"/>
-<line x1="200.0" y1="3140.0" x2="1100.0" y2="3140.0" class="duenn"/>
-<line x1="200.0" y1="3413.3" x2="1100.0" y2="3413.3" class="duenn"/>
-<line x1="200.0" y1="3686.7" x2="1100.0" y2="3686.7" class="duenn"/>
-<line x1="200.0" y1="3960.0" x2="1100.0" y2="3960.0" class="duenn"/>
-<line x1="200.0" y1="4233.3" x2="1100.0" y2="4233.3" class="duenn"/>
-<line x1="200.0" y1="4506.7" x2="1100.0" y2="4506.7" class="duenn"/>
-<line x1="200.0" y1="4780.0" x2="1100.0" y2="4780.0" class="duenn"/>
-<line x1="200.0" y1="5053.3" x2="1100.0" y2="5053.3" class="duenn"/>
-<circle cx="650" cy="5326.666666666667" r="35" fill="#000"/>
-<line x1="650" y1="5326.666666666667" x2="650" y2="1500" class="m" marker-end="url(#pfeil)"/>
-<text x="650.0" y="3513.3" font-size="85" text-anchor="middle" class="t">15 Stg. 17,8/27 cm</text>
+<polygon points="200.0,1500.0 1100.0,1500.0 1100.0,5242.7 200.0,5242.7" class="m" style="fill:#e6e8eb"/>
+<line x1="200.0" y1="1767.3" x2="1100.0" y2="1767.3" class="duenn"/>
+<line x1="200.0" y1="2034.7" x2="1100.0" y2="2034.7" class="duenn"/>
+<line x1="200.0" y1="2302.0" x2="1100.0" y2="2302.0" class="duenn"/>
+<line x1="200.0" y1="2569.3" x2="1100.0" y2="2569.3" class="duenn"/>
+<line x1="200.0" y1="2836.7" x2="1100.0" y2="2836.7" class="duenn"/>
+<line x1="200.0" y1="3104.0" x2="1100.0" y2="3104.0" class="duenn"/>
+<line x1="200.0" y1="3371.3" x2="1100.0" y2="3371.3" class="duenn"/>
+<line x1="200.0" y1="3638.7" x2="1100.0" y2="3638.7" class="duenn"/>
+<line x1="200.0" y1="3906.0" x2="1100.0" y2="3906.0" class="duenn"/>
+<line x1="200.0" y1="4173.3" x2="1100.0" y2="4173.3" class="duenn"/>
+<line x1="200.0" y1="4440.7" x2="1100.0" y2="4440.7" class="duenn"/>
+<line x1="200.0" y1="4708.0" x2="1100.0" y2="4708.0" class="duenn"/>
+<line x1="200.0" y1="4975.3" x2="1100.0" y2="4975.3" class="duenn"/>
+<circle cx="650" cy="5242.666666666667" r="35" fill="#000"/>
+<line x1="650" y1="5242.666666666667" x2="650" y2="1500" class="m" marker-end="url(#pfeil)"/>
+<text x="650.0" y="3471.3" font-size="85" text-anchor="middle" class="t">15 Stg. 18,1/27 cm</text>
 <line x1="1752.5" y1="-600.0" x2="1752.5" y2="2000.0" class="a"/>
 <text x="1792.5" y="-650.0" font-size="130" text-anchor="start" class="t">A</text>
 <text x="1792.5" y="2150.0" font-size="130" text-anchor="start" class="t">A</text>
-<line x1="0.0" y1="1500.0" x2="0.0" y2="5836.7" class="d"/>
-<line x1="-40.0" y1="5816.7" x2="40.0" y2="5736.7" class="mt"/>
-<line x1="300.0" y1="1500.0" x2="300.0" y2="5836.7" class="d"/>
-<line x1="260.0" y1="5816.7" x2="340.0" y2="5736.7" class="mt"/>
-<line x1="3350.0" y1="1500.0" x2="3350.0" y2="5836.7" class="d"/>
-<line x1="3310.0" y1="5816.7" x2="3390.0" y2="5736.7" class="mt"/>
-<line x1="3500.0" y1="1500.0" x2="3500.0" y2="5836.7" class="d"/>
-<line x1="3460.0" y1="5816.7" x2="3540.0" y2="5736.7" class="mt"/>
-<line x1="-80.0" y1="5776.7" x2="3580.0" y2="5776.7" class="d"/>
-<text x="150.0" y="5746.7" font-size="80" text-anchor="middle" class="t">0,30</text>
-<text x="1825.0" y="5746.7" font-size="100" text-anchor="middle" class="t">3,05</text>
-<text x="3425.0" y="5746.7" font-size="80" text-anchor="middle" class="t">0,15</text>
-<line x1="-40.0" y1="6116.7" x2="40.0" y2="6036.7" class="mt"/>
-<line x1="160.0" y1="6116.7" x2="240.0" y2="6036.7" class="mt"/>
-<line x1="1060.0" y1="6116.7" x2="1140.0" y2="6036.7" class="mt"/>
-<line x1="3460.0" y1="6116.7" x2="3540.0" y2="6036.7" class="mt"/>
-<line x1="-80.0" y1="6076.7" x2="3580.0" y2="6076.7" class="d"/>
-<text x="100.0" y="6046.7" font-size="80" text-anchor="middle" class="t">0,20</text>
-<text x="650.0" y="6046.7" font-size="100" text-anchor="middle" class="t">0,90</text>
-<text x="2300.0" y="6046.7" font-size="100" text-anchor="middle" class="t">2,40</text>
-<line x1="-40.0" y1="6416.7" x2="40.0" y2="6336.7" class="mt"/>
-<line x1="3460.0" y1="6416.7" x2="3540.0" y2="6336.7" class="mt"/>
-<line x1="-80.0" y1="6376.7" x2="3580.0" y2="6376.7" class="d"/>
-<text x="1750.0" y="6346.7" font-size="100" text-anchor="middle" class="t">3,50</text>
+<line x1="0.0" y1="1500.0" x2="0.0" y2="5752.7" class="d"/>
+<line x1="-40.0" y1="5732.7" x2="40.0" y2="5652.7" class="mt"/>
+<line x1="300.0" y1="1500.0" x2="300.0" y2="5752.7" class="d"/>
+<line x1="260.0" y1="5732.7" x2="340.0" y2="5652.7" class="mt"/>
+<line x1="3350.0" y1="1500.0" x2="3350.0" y2="5752.7" class="d"/>
+<line x1="3310.0" y1="5732.7" x2="3390.0" y2="5652.7" class="mt"/>
+<line x1="3500.0" y1="1500.0" x2="3500.0" y2="5752.7" class="d"/>
+<line x1="3460.0" y1="5732.7" x2="3540.0" y2="5652.7" class="mt"/>
+<line x1="-80.0" y1="5692.7" x2="3580.0" y2="5692.7" class="d"/>
+<text x="150.0" y="5662.7" font-size="80" text-anchor="middle" class="t">0,30</text>
+<text x="1825.0" y="5662.7" font-size="100" text-anchor="middle" class="t">3,05</text>
+<text x="3425.0" y="5662.7" font-size="80" text-anchor="middle" class="t">0,15</text>
+<line x1="-40.0" y1="6032.7" x2="40.0" y2="5952.7" class="mt"/>
+<line x1="160.0" y1="6032.7" x2="240.0" y2="5952.7" class="mt"/>
+<line x1="1060.0" y1="6032.7" x2="1140.0" y2="5952.7" class="mt"/>
+<line x1="3460.0" y1="6032.7" x2="3540.0" y2="5952.7" class="mt"/>
+<line x1="-80.0" y1="5992.7" x2="3580.0" y2="5992.7" class="d"/>
+<text x="100.0" y="5962.7" font-size="80" text-anchor="middle" class="t">0,20</text>
+<text x="650.0" y="5962.7" font-size="100" text-anchor="middle" class="t">0,90</text>
+<text x="2300.0" y="5962.7" font-size="100" text-anchor="middle" class="t">2,40</text>
+<line x1="-40.0" y1="6332.7" x2="40.0" y2="6252.7" class="mt"/>
+<line x1="3460.0" y1="6332.7" x2="3540.0" y2="6252.7" class="mt"/>
+<line x1="-80.0" y1="6292.7" x2="3580.0" y2="6292.7" class="d"/>
+<text x="1750.0" y="6262.7" font-size="100" text-anchor="middle" class="t">3,50</text>
 <line x1="0.0" y1="-1500.0" x2="0.0" y2="-1860.0" class="d"/>
 <line x1="-40.0" y1="-1760.0" x2="40.0" y2="-1840.0" class="mt"/>
 <line x1="3500.0" y1="-1500.0" x2="3500.0" y2="-1860.0" class="d"/>
@@ -169,6 +169,6 @@
 <line x1="5300.0" y1="-80.0" x2="5300.0" y2="1580.0" class="d"/>
 <text x="5270.0" y="750.0" font-size="100" text-anchor="middle" class="t" transform="rotate(-90 5270.0 750.0)">1,50</text>
 <text x="1750.0" y="800.0" font-size="120" text-anchor="middle" class="t">Balkon 5,25 m²</text>
-<text x="1750.0" y="950.0" font-size="85" text-anchor="middle" class="t">Gefälle 5 % → Rinne</text>
-<rect x="-1430" y="6716.666666666667" width="7050" height="630" class="m" style="fill:#fff"/><text x="-1330" y="6866.666666666667" font-size="130" class="t" font-weight="bold">Grundriss</text><text x="-1330" y="7006.666666666667" font-size="95" class="t">Variante: H – Gitterrost + Lichtdach, 3,5 × 1,5 m, Treppe vorne · Aufbau H · Gitterrost + Lichtdach aus Stegplatten</text><text x="-1330" y="7126.666666666667" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-1330" y="7246.666666666667" font-size="95" class="t">Stützen ■, Fundamente gestrichelt, Balkenlage und Hauptträger verdeckt (gestrichelt).</text><text x="-1330" y="7366.666666666667" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 15.12.2026</text><text x="5520" y="6866.666666666667" font-size="110" class="t" text-anchor="end">M 1:50</text>
+<text x="1750.0" y="950.0" font-size="85" text-anchor="middle" class="t">Gefälle 2 % → Rinne</text>
+<rect x="-1430" y="6632.666666666667" width="7050" height="630" class="m" style="fill:#fff"/><text x="-1330" y="6782.666666666667" font-size="130" class="t" font-weight="bold">Grundriss</text><text x="-1330" y="6922.666666666667" font-size="95" class="t">Variante: H – Gitterrost + Lichtdach, 3,5 × 1,5 m, Treppe vorne · Aufbau H · Gitterrost + Lichtdach aus Stegplatten</text><text x="-1330" y="7042.666666666667" font-size="95" class="t">Balkon 3,50 × 1,50 m · Stützen 120×120 · Hauptträger 120×200 · Balken 60×120 (mm)</text><text x="-1330" y="7162.666666666667" font-size="95" class="t">Stützen ■, Fundamente gestrichelt, Balkenlage und Hauptträger verdeckt (gestrichelt).</text><text x="-1330" y="7282.666666666667" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 15.12.2026</text><text x="5520" y="6782.666666666667" font-size="110" class="t" text-anchor="end">M 1:50</text>
 </svg>

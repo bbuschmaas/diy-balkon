@@ -36,6 +36,7 @@ export const GRUPPEN: Gruppe[] = [
     felder: [
       { typ: 'auswahl', pfad: 'balkon.aufbau', label: 'Variante', optionen: [['A', 'A · EPDM + Holzdielen auf Stelzlagern'], ['C', 'C · Dichtes Alu-Dielensystem'], ['D', 'D · Offene Dielen + Trapezblech'], ['E', 'E · EPDM + Gummigranulatplatten'], ['H', 'H · Gitterrost + Lichtdach (Stegplatten)']] },
       { typ: 'auswahl', pfad: 'tragwerk.holzBelag', label: 'Dielen (A, D)', optionen: holzOptionen },
+      { typ: 'zahl', pfad: 'balkon.lichtdachGefaelleProzent', label: 'Lichtdach-Neigung (H)', min: 0, max: 20, step: 0.5, einheit: '%', hilfe: 'Stegplatten steiler als der Gitterrost; Ausgleich über Keil-Distanzleisten. 9 % ≈ 5°.' },
     ],
   },
   {

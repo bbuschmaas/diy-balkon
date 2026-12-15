@@ -14,6 +14,7 @@ Begriffe so, wie sie im Projekt, im Konfigurator und im Code verwendet werden.
 | **Gummigranulatplatte** | Elastische Terrassenplatte aus recyceltem Gummi (hier 50 × 50 × 4 cm), lose auf der Abdichtung verlegt. Belag von Aufbau E. |
 | **Pressrost / Gitterrost** | Verzinkter Stahlrost aus Trag- und Querstäben; „Masche 30/10“ = 30 × 10 mm Öffnung. Belag von Aufbau H, lässt Licht und Wasser durch. |
 | **Stegplatte** | Hohlkammerplatte aus Polycarbonat (hier 16 mm, klar), lichtdurchlässiges Unterdach von Aufbau H. Braucht meist ≥ 5° Neigung. |
+| **Keil-Distanzleiste** | Keilförmige Leiste auf jedem Balken bei Aufbau H. Sie gleicht die steilere Lichtdach-Neigung auf das flachere Gefälle des Gitterrosts aus. |
 | **Hauptträger** | Die zwei durchlaufenden Träger parallel zur Rückwand, die auf den Stützen liegen. |
 | **Balken / Balkenlage** | Die Querbalken vom Haus nach vorne, auf oder zwischen den Hauptträgern. *Aufgelegt* = oben auf den Trägern, *eingehängt* = in Balkenschuhen zwischen den Trägern (spart Höhe). |
 | **Stütze** | Senkrechtes Holz auf einem verzinkten bzw. Edelstahl-Stützenfuß über dem Punktfundament. |

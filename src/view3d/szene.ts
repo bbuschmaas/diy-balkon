@@ -341,9 +341,10 @@ export class Szene3D {
     const bz0 = tw.balkenlage === 'eingehaengt' ? g.traegerZ[0] + bT / 2 : g.z0 + WANDABSTAND;
     const bz1 = tw.balkenlage === 'eingehaengt' ? g.traegerZ[1] - bT / 2 : g.z1 - STIRNBRETT_DICKE;
     const zm = (bz0 + bz1) / 2;
+    const winkelB = Math.atan(h.balkenGefaelle);
     for (const bx of g.balkenX) {
-      const m = this.box(this.balkon, bB, hB, (bz1 - bz0) / Math.cos(winkel), holz(tw.holzBalken), bx, h.balkenOK(zm) - hB / 2 + ebene(2), zm);
-      m.rotation.x = winkel;
+      const m = this.box(this.balkon, bB, hB, (bz1 - bz0) / Math.cos(winkelB), holz(tw.holzBalken), bx, h.balkenOK(zm) - hB / 2 + ebene(2), zm);
+      m.rotation.x = winkelB;
     }
     // Untersicht
     if (h.untersichtDicke > 0 && this.optionen.untersichtZeigen) {
@@ -359,17 +360,23 @@ export class Szene3D {
     const schichten = a.schichten;
     for (let si = schichten.length - 1; si >= 0; si--) {
       const sch = schichten[si];
-      const ueber = schichten.slice(0, si).reduce((q, x) => q + x.dicke, 0);
       const d = Math.max(sch.dicke, 0.003);
-      const yMitte = (zz: number) => h.belagOK(zz) - ueber - sch.dicke / 2;
+      const yMitte = (zz: number) => h.schichtOK(si, zz) - h.schichtDicke(si, zz) / 2;
       const dy = ebene(lvl);
+      const wS = Math.atan((h.schichtOK(si, zA) - h.schichtOK(si, zE) - (h.schichtDicke(si, zA) - h.schichtDicke(si, zE)) / 2) / (zE - zA));
       const metall = sch.rolle === 'unterdach' || sch.rolle === 'gitterrost' || (sch.rolle === 'belag' && !a.holzbelag) || sch.rolle === 'unterkonstruktion';
       const m = sch.rolle === 'lichtdach' ? this.mat(sch.farbe, { transparent: 0.35, rau: 0.2 }) : this.mat(sch.farbe, { metall });
       const grp = new THREE.Group();
       grp.position.set(0, yMitte(zMitte) + dy, zMitte);
-      grp.rotation.x = winkel;
+      grp.rotation.x = wS;
       this.balkon.add(grp);
-      if (sch.rolle === 'belag') {
+      if (sch.keil) {
+        const n = 8, dz = (zE - zA) / n;
+        for (const bx of g.balkenX) for (let i = 0; i < n; i++) {
+          const zc = zA + (i + 0.5) * dz, hh = h.schichtDicke(si, zc);
+          this.box(this.balkon, 0.06, hh, dz, m, bx, h.schichtOK(si, zc) - hh / 2 + dy, zc);
+        }
+      } else if (sch.rolle === 'belag') {
         const bw = a.holzbelag ? 0.145 : 0.2, fuge = a.holzbelag ? 0.007 : 0.002;
         for (let zz = -lz / 2; zz < lz / 2 - 0.01; zz += bw + fuge) {
           const ze = Math.min(zz + bw, lz / 2);
@@ -396,7 +403,7 @@ export class Szene3D {
       } else {
         this.box(grp, lx, d, lz, m, xM, 0, 0);
         if (sch.rolle === 'abdichtung') {
-          this.box(this.balkon, lx, 0.15, 0.003, m, xM, h.belagOK(0) - ueber + 0.05 + dy, WANDABSTAND);
+          this.box(this.balkon, lx, 0.15, 0.003, m, xM, h.schichtOK(si, 0) + 0.05 + dy, WANDABSTAND);
         }
       }
       tiefe += sch.dicke;

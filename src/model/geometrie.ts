@@ -1,5 +1,5 @@
 import type { Kante, Konfiguration } from './konfiguration';
-import { aufbau, aufbauDicke, mitUntersicht, UNTERSICHT_DICKE } from './aufbau';
+import { aufbau, aufbauDicke, balkenGefaelle, mitUntersicht, UNTERSICHT_DICKE } from './aufbau';
 
 /**
  * Koordinaten: x entlang der Rückwand (nach rechts), z vom Haus weg in den Garten, y nach oben.
@@ -77,7 +77,15 @@ export interface TreppenGeometrie {
 export interface Gelaenderabschnitt { start: P2; ende: P2; n: P2; laenge: number; kante: Kante }
 
 export interface Hoehen {
+  /** Aufbaudicke an der Hauswand (ohne Keil). */
   aufbauDicke: number;
+  /** Zusatzdicke der Keilschicht bei Abstand z von der Wand. */
+  keil: (z: number) => number;
+  balkenGefaelle: number;
+  /** Oberkante der Aufbauschicht i (0 = oberste). */
+  schichtOK: (i: number, z: number) => number;
+  /** Dicke der Aufbauschicht i bei z. */
+  schichtDicke: (i: number, z: number) => number;
   belagOK: (z: number) => number;
   balkenOK: (z: number) => number;
   traegerOK: number[];
@@ -157,7 +165,15 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
   const gef = k.balkon.gefaelleProzent / 100;
   const belag0 = k.haus.hoeheOG + k.haus.schwelleUeberFFB - k.balkon.abstandSchwelle;
   const belagOK = (z: number) => belag0 - gef * z;
-  const balkenOK = (z: number) => belagOK(z) - dicke;
+  const gefB = balkenGefaelle(k, a);
+  const keil = (z: number) => (gefB - gef) * z;
+  const schichtDicke = (i: number, z: number) => a.schichten[i].dicke + (a.schichten[i].keil ? keil(z) : 0);
+  const schichtOK = (i: number, z: number) => {
+    let y = belagOK(z);
+    for (let j = 0; j < i; j++) y -= schichtDicke(j, z);
+    return y;
+  };
+  const balkenOK = (z: number) => belagOK(z) - dicke - keil(z);
   const hT = traegerH / 1000;
   const hB = balkenH / 1000;
   const traegerOK = g.traegerZ.map((z) => (k.tragwerk.balkenlage === 'eingehaengt' ? balkenOK(z) : balkenOK(z) - hB));
@@ -167,6 +183,10 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
   const unterkanteVorne = Math.min(traegerUK[1], balkenUKVorne - untersichtDicke);
   return {
     aufbauDicke: dicke,
+    keil,
+    balkenGefaelle: gefB,
+    schichtOK,
+    schichtDicke,
     belagOK,
     balkenOK,
     traegerOK,

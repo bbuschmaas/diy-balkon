@@ -148,7 +148,7 @@ function zeichneKennzahlen() {
   z.className = 'badge' + (fehler ? '' : ' warn');
   $('kennzahlen').innerHTML = [
     `<span class="kz"><b>${zahl(p.grundriss.laenge)} × ${zahl(p.grundriss.tiefe)} m</b> = ${zahl(p.grundriss.flaeche)} m²</span>`,
-    `<span class="kz">Aufbau <b>${p.aufbau.id}</b> · ${(aufbauDicke(p.aufbau) * 100).toFixed(1).replace('.', ',')} cm</span>`,
+    `<span class="kz">Aufbau <b>${p.aufbau.id}</b> · ${dickeText(p)}</span>`,
     `<span class="kz ${s.ok ? 'ok' : 'nok'}">Statik ${s.ok ? '✓' : '✗'} · max. η ${Math.round(Math.max(s.balken.etaMax, s.traeger.etaMax, s.stuetze.etaMax) * 100)} %</span>`,
     `<span class="kz">Stütze ${s.stuetze.b}×${s.stuetze.h} · Träger ${s.traeger.b}×${s.traeger.h} · Balken ${s.balken.b}×${s.balken.h}</span>`,
     t.gueltig ? `<span class="kz ${t.steigung > 0.19 || t.steigung < 0.16 ? 'warn' : 'ok'}">Treppe ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm, Lauf ${zahl(t.lauflaenge)} m</span>` : `<span class="kz nok">Treppe ungültig</span>`,
@@ -188,6 +188,12 @@ function zeichnePlan() {
   $('plan').innerHTML = plan(p, aktiverPlan);
 }
 
+function dickeText(pp: Projekt) {
+  const f = (x: number) => (x * 100).toFixed(1).replace('.', ',');
+  const d = aufbauDicke(pp.aufbau), keil = pp.hoehen.keil(pp.grundriss.z1);
+  return keil > 0.005 ? `${f(d)}–${f(d + keil)} cm` : `${f(d)} cm`;
+}
+
 function sterne(n: number) { return `<span class="sterne">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`; }
 
 function zeichneVergleich() {
@@ -197,7 +203,7 @@ function zeichneVergleich() {
     return { id, a: aufbau(id, kk), pp };
   });
   const tab = `<table><tr><th></th>${zeilen.map((z) => `<th>${esc(z.a.name)}</th>`).join('')}</tr>
-    <tr><td>Aufbauhöhe über Balken</td>${zeilen.map((z) => `<td class="zahl">${(aufbauDicke(z.a) * 100).toFixed(1).replace('.', ',')} cm</td>`).join('')}</tr>
+    <tr><td>Aufbauhöhe über Balken</td>${zeilen.map((z) => `<td class="zahl">${dickeText(z.pp)}</td>`).join('')}</tr>
     <tr><td>Gewicht Aufbau</td>${zeilen.map((z) => `<td class="zahl">${zahl(aufbauLast(z.a) * 1000 / 9.81, 0)} kg/m²</td>`).join('')}</tr>
     <tr><td>Unterkante vorne</td>${zeilen.map((z) => `<td class="zahl">${zahl(z.pp.hoehen.unterkanteVorne)} m</td>`).join('')}</tr>
     <tr><td>Querschnitte Träger / Balken</td>${zeilen.map((z) => `<td class="zahl">${z.pp.statik.traeger.b}×${z.pp.statik.traeger.h} / ${z.pp.statik.balken.b}×${z.pp.statik.balken.h}</td>`).join('')}</tr>

@@ -36,6 +36,8 @@ export interface Konfiguration {
     abstandSchwelle: number;
     aufbau: AufbauId;
     untersichtVerkleidet: boolean;
+    /** Nur Aufbau H: Neigung der Stegplatten; Mehrneigung über Keil-Distanzleisten. */
+    lichtdachGefaelleProzent: number;
   };
   tragwerk: {
     balkenlage: Balkenlage;
@@ -139,6 +141,7 @@ export function standardKonfiguration(): Konfiguration {
       abstandSchwelle: 0.05,
       aufbau: 'A',
       untersichtVerkleidet: true,
+      lichtdachGefaelleProzent: 9,
     },
     tragwerk: {
       balkenlage: 'eingehaengt',

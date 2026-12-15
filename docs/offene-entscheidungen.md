@@ -33,8 +33,8 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | K11 | Gefälle 2 % für alle Aufbauten; Aufbau D warnt (Trapezblech meist ≥ 3°) | einheitlicher Vergleich | Gefälle einstellbar; in der Export-Variante D sind 5 % eingestellt |
 | K12 | Bei Aufbau A Stelzlager-Ebene, Alu-UK quer, Dielen 25 mm | ebener Belag trotz Gefälle der Abdichtung | – |
 | K13 | Aufbau E: Gummigranulatplatten 40 mm lose auf EPDM, Rand mit Alu-Winkel | einfachste dichte Variante | Plattendicke/Hersteller frei wählbar |
-| K14 | Aufbau H: Stegplatten **direkt auf den Balken** (im Balkongefälle), Alu-Deckprofil + Distanzleiste je Balken, darauf Pressrost Masche 30/10 | wenig Teile, Balken bleiben unter dem Lichtdach geschützt | Stegplatten auf Keilhölzern steiler legen (≥ 5°) und Rost flacher; im Tool nicht modelliert |
-| K15 | Aufbau H: Export-Variante mit 5 % Gefälle, Tool warnt unter 9 % (≈ 5°) | Kompromiss zwischen Begehbarkeit und Stegplatten-Vorgabe | Herstellerangabe prüfen; manche Systeme erlauben 3° |
+| K14 | Aufbau H: Balkenlage und Stegplatten liegen in der eigenen **Lichtdach-Neigung** (Standard 9 % ≈ 5°), der Gitterrost im normalen Balkongefälle (2 %). Ausgleich über keilförmige Distanzleisten auf jedem Balken (vom Bauherrn so gewünscht) | Gitterrost bleibt begehbar, Stegplatten bekommen ihre Mindestneigung, Balken bleiben geschützt | Balkenlage im Rostgefälle und Keile unter den Stegplatten: kostet die Keilhöhe an der Wand statt vorne |
+| K15 | Folge von K14: Bei 1,50 m Tiefe sind die Keile vorne ca. 10,5 cm dicker, die Balkenlage und die Durchgangshöhe vorne liegen entsprechend tiefer. Keile aus Bohlen (Holzart der Verkleidung) diagonal gesägt; ihr Eigengewicht ist vernachlässigt | geringe Last | Herstellerangabe prüfen; manche Systeme erlauben 3° (≈ 5 %) |
 | K16 | Aufbau H: Untersicht immer offen | sonst kein Licht | – |
 
 ## Statik-Annahmen

@@ -390,12 +390,12 @@ function schnitt(p: Projekt): string {
 
   const zA = WANDABSTAND, zE = g.z1 - STIRNBRETT_DICKE;
   // Schichten von oben nach unten
-  let tiefe = 0;
   const labels: { y: number; zP: number; text: string }[] = [];
-  for (const sch of a.schichten) {
-    const y0 = (zz: number) => h.belagOK(zz) - tiefe;
-    const y1 = (zz: number) => h.belagOK(zz) - tiefe - sch.dicke;
+  a.schichten.forEach((sch, si) => {
+    const y0 = (zz: number) => h.schichtOK(si, zz);
+    const y1 = (zz: number) => h.schichtOK(si, zz) - h.schichtDicke(si, zz);
     const dicke = Math.max(sch.dicke, 0.003);
+    const unten = (zz: number) => Math.min(y1(zz), y0(zz) - dicke);
     if (sch.rolle === 'belag' && a.holzbelag) {
       const bw = 0.145, fuge = 0.007;
       for (let zz = zA; zz < zE - 0.02; zz += bw + fuge) {
@@ -407,7 +407,7 @@ function schnitt(p: Projekt): string {
         z.polygon([[X(zz - 0.04), -X(y1(zz))], [X(zz + 0.04), -X(y1(zz))], [X(zz + 0.015), -X(y0(zz))], [X(zz - 0.015), -X(y0(zz))]], 'm', '#555');
       }
     } else {
-      z.polygon([[X(zA), -X(y0(zA))], [X(zE), -X(y0(zE))], [X(zE), -X(y0(zE) - dicke)], [X(zA), -X(y0(zA) - dicke)]], 'm', sch.farbe);
+      z.polygon([[X(zA), -X(y0(zA))], [X(zE), -X(y0(zE))], [X(zE), -X(unten(zE))], [X(zA), -X(unten(zA))]], 'm', sch.farbe);
     }
     if (sch.rolle === 'abdichtung') {
       // Aufkantung an der Wand / Tür
@@ -415,8 +415,7 @@ function schnitt(p: Projekt): string {
     }
     const zP = zA + (zE - zA) * (0.55 + 0.08 * labels.length);
     labels.push({ y: (y0(zP) + y1(zP)) / 2, zP, text: `${sch.name}` });
-    tiefe += sch.dicke;
-  }
+  });
   // Rinne vor der Tür
   z.rechteck(X(0.02), -X(h.belagOK(0)), X(0.12), X(0.06), 'stahl');
   // Balkenlage
