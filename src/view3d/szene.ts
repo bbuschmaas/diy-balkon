@@ -413,8 +413,16 @@ export class Szene3D {
     // Stirnbretter
     const sMat = holz(tw.holzVerkleidung);
     const belagV = h.belagOK(g.z1);
-    const sbH = belagV - h.unterkanteVorne + 0.01;
-    this.box(this.balkon, g.laenge, sbH, STIRNBRETT_DICKE, sMat, (g.x0 + g.x1) / 2, h.unterkanteVorne + sbH / 2 + ebene(1), g.z1 - STIRNBRETT_DICKE / 2);
+    const wasserV = h.wasserVorne;
+    const stirn = (oben: number, unten: number) => {
+      if (oben - unten > 0.002) this.box(this.balkon, g.laenge, oben - unten, STIRNBRETT_DICKE, sMat, (g.x0 + g.x1) / 2, (oben + unten) / 2 + ebene(1), g.z1 - STIRNBRETT_DICKE / 2);
+    };
+    if (wasserV < belagV - 0.005) {
+      stirn(belagV + 0.01, wasserV + 0.02);
+      stirn(h.balkenOK(g.z1), h.unterkanteVorne);
+    } else {
+      stirn(belagV + 0.01, h.unterkanteVorne);
+    }
     const seiteH = h.belagOK(g.z1 / 2) - (h.balkenOK(g.z1 / 2) - hB - h.untersichtDicke);
     const ms = this.box(this.balkon, STIRNBRETT_DICKE, seiteH, g.tiefe / Math.cos(winkel), sMat, g.x0 + STIRNBRETT_DICKE / 2, h.belagOK(g.z1 / 2) - seiteH / 2 + ebene(1), g.z1 / 2);
     ms.rotation.x = winkel;
@@ -423,12 +431,12 @@ export class Szene3D {
     (rinne.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
     rinne.rotation.z = Math.PI / 2;
     rinne.rotation.y = 0;
-    rinne.position.set((g.x0 + g.x1) / 2, belagV - 0.06 + ebene(1), g.z1 + 0.06);
+    rinne.position.set((g.x0 + g.x1) / 2, wasserV - 0.06 + ebene(1), g.z1 + 0.06);
     rinne.rotation.x = Math.PI;
     rinne.castShadow = true;
     this.balkon.add(rinne);
     const xFr = g.stuetzenX[0] + sb / 2 + 0.06;
-    this.box(this.balkon, 0.08, belagV - 0.12, 0.08, this.mat('#a8adb3', { metall: true }), xFr, (belagV - 0.12) / 2, g.z1 + 0.06);
+    this.box(this.balkon, 0.08, wasserV - 0.12, 0.08, this.mat('#a8adb3', { metall: true }), xFr, (wasserV - 0.12) / 2, g.z1 + 0.06);
     // Geländer
     const gMat = this.mat('#8d939a', { metall: true });
     for (const ab of p.gelaender) {

@@ -439,11 +439,19 @@ function schnitt(p: Projekt): string {
   }
   // Stirnbrett, Rinne
   const belagV = h.belagOK(g.z1);
-  z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - h.unterkanteVorne), 'holzS', HOLZARTEN[k.tragwerk.holzVerkleidung].farbe);
-  labels.push({ y: belagV - 0.12, zP: g.z1, text: `Stirnbrett ${HOLZARTEN[k.tragwerk.holzVerkleidung].name} + Tropfblech` });
-  const rr = 0.05, rz = g.z1 + 0.01 + rr, ry = belagV - 0.06;
+  const wasserV = h.wasserVorne;
+  const sbFarbe = HOLZARTEN[k.tragwerk.holzVerkleidung].farbe;
+  if (wasserV < belagV - 0.005) {
+    const spalt = wasserV + 0.02, roofUK = h.balkenOK(g.z1);
+    if (belagV + 0.01 > spalt) z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - spalt), 'holzS', sbFarbe);
+    z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(roofUK), X(STIRNBRETT_DICKE), X(roofUK - h.unterkanteVorne), 'holzS', sbFarbe);
+  } else {
+    z.rechteck(X(g.z1 - STIRNBRETT_DICKE), -X(belagV + 0.01), X(STIRNBRETT_DICKE), X(belagV + 0.01 - h.unterkanteVorne), 'holzS', sbFarbe);
+  }
+  labels.push({ y: wasserV - 0.12, zP: g.z1, text: `Stirnbrett ${HOLZARTEN[k.tragwerk.holzVerkleidung].name} + Tropfblech` });
+  const rr = 0.05, rz = g.z1 + 0.01 + rr, ry = wasserV - 0.06;
   z.roh(`<path d="M${X(rz - rr)} ${-X(ry)} A ${X(rr)} ${X(rr)} 0 0 0 ${X(rz + rr)} ${-X(ry)}" class="dick" style="stroke:#666"/>`);
-  z.polylinie([[X(g.z1 - 0.06), -X(belagV + 0.002)], [X(g.z1 + 0.005), -X(belagV + 0.002)], [X(g.z1 + 0.005), -X(ry - 0.01)]], 'm');
+  z.polylinie([[X(g.z1 - 0.06), -X(wasserV + 0.002)], [X(g.z1 + 0.005), -X(wasserV + 0.002)], [X(g.z1 + 0.005), -X(ry - 0.01)]], 'm');
   labels.push({ y: ry - 0.02, zP: rz, text: 'Hängerinne, Gefälle zum Fallrohr' });
   // Geländer seitlich an der Stirnseite
   const gz = g.z1 + 0.13;

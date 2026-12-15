@@ -125,6 +125,7 @@ describe('Aufbauten E und H', () => {
     expect(h.belagOK(0) - h.belagOK(1.5)).toBeCloseTo(0.03, 9);
     expect(h.balkenOK(0) - h.balkenOK(1.5)).toBeCloseTo(0.135, 9);
     expect(h.schichtOK(2, 1.5) - h.schichtDicke(2, 1.5)).toBeCloseTo(h.balkenOK(1.5), 9);
+    expect(h.wasserVorne).toBeCloseTo(h.balkenOK(1.5) + 0.016, 9);
     const ohneKeil = berechneProjekt({ ...k, balkon: { ...k.balkon, aufbau: 'E' } }).hoehen;
     expect(ohneKeil.balkenGefaelle).toBeCloseTo(0.02, 9);
     expect(ohneKeil.keil(1.5)).toBe(0);

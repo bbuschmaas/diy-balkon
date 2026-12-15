@@ -87,6 +87,8 @@ export interface Hoehen {
   /** Dicke der Aufbauschicht i bei z. */
   schichtDicke: (i: number, z: number) => number;
   belagOK: (z: number) => number;
+  /** Oberkante der wasserführenden Ebene an der Vorderkante (bei H das Lichtdach, sonst der Belag). */
+  wasserVorne: number;
   balkenOK: (z: number) => number;
   traegerOK: number[];
   traegerUK: number[];
@@ -174,6 +176,7 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
     return y;
   };
   const balkenOK = (z: number) => belagOK(z) - dicke - keil(z);
+  const iLicht = a.schichten.findIndex((s) => s.rolle === 'lichtdach');
   const hT = traegerH / 1000;
   const hB = balkenH / 1000;
   const traegerOK = g.traegerZ.map((z) => (k.tragwerk.balkenlage === 'eingehaengt' ? balkenOK(z) : balkenOK(z) - hB));
@@ -188,6 +191,7 @@ export function berechneHoehen(k: Konfiguration, g: Grundriss, traegerH: number,
     schichtOK,
     schichtDicke,
     belagOK,
+    wasserVorne: iLicht >= 0 ? schichtOK(iLicht, g.z1) : belagOK(g.z1),
     balkenOK,
     traegerOK,
     traegerUK,
