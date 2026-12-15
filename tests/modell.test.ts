@@ -237,6 +237,18 @@ describe('Review-Fixes E/H', () => {
     expect(normalisiere({ balkon: { gefaelleProzent: 9 } }).balkon.gefaelleProzent).toBe(9);
   });
 
+  it('H: Balken in Lichtdach-Neigung länger, Keilbohle mit Schnittzugabe', () => {
+    const k = standardKonfiguration();
+    k.balkon.aufbau = 'H'; k.balkon.tiefe = 2.5; k.balkon.lichtdachGefaelleProzent = 9;
+    const laenge = (kk: typeof k) => Number(berechneProjekt(kk).material.positionen.find((x) => x.bezeichnung.startsWith('Balken '))!.bezeichnung.match(/L = ([\d.]+)/)![1]);
+    const lH = laenge(k);
+    k.balkon.lichtdachGefaelleProzent = 0;
+    expect(lH).toBeGreaterThan(laenge(k));
+    k.balkon.tiefe = 1.5; k.balkon.lichtdachGefaelleProzent = 9;
+    const keil = berechneProjekt(k).material.positionen.find((x) => x.bezeichnung.startsWith('Bohle für Keil'))!;
+    expect(keil.bezeichnung).toContain('60×195 mm');
+  });
+
   it('E: Plattenmenge deckt Raster auch bei Teilplatten', () => {
     const k = standardKonfiguration();
     k.balkon.aufbau = 'E'; k.balkon.laenge = 3.5; k.balkon.tiefe = 1.35;

@@ -83,7 +83,7 @@ export function berechneMaterial(
   // Tragwerk
   const G2 = '2 Tragwerk';
   holz(G2, 'Hauptträger', t.holzTraeger, 2, s.traeger.b, s.traeger.h, g.laenge - WANDABSTAND);
-  const lBalken = t.balkenlage === 'eingehaengt' ? g.spannweiteBalken - s.traeger.b / 1000 : g.tiefe - WANDABSTAND - STIRNBRETT_DICKE;
+  const lBalken = (t.balkenlage === 'eingehaengt' ? g.spannweiteBalken - s.traeger.b / 1000 : g.tiefe - WANDABSTAND - STIRNBRETT_DICKE) * Math.hypot(1, h.balkenGefaelle);
   holz(G2, 'Balken', t.holzBalken, g.balkenX.length, s.balken.b, s.balken.h, lBalken);
   add(G2, t.balkenlage === 'eingehaengt' ? 'Balkenschuh verzinkt / Edelstahl' : 'Winkelverbinder Balken–Träger', g.balkenX.length * 2, 'Stk', preis('balkenschuh.stk'));
   const freieLaenge = g.freieKanten.reduce((x, f) => x + f.laenge, 0);
@@ -125,7 +125,7 @@ export function berechneMaterial(
     add(G3, 'Alu-Deck-/Dichtprofil auf jedem Balken', lProfile, 'm', preis('aluSprosse.m'));
     const keilMax = Math.round(h.keil(g.tiefe) * 1000);
     if (keilMax > 5) {
-      holz(G3, 'Bohle für Keil-Distanzleisten (diagonal sägen → 2 Keile)', t.holzVerkleidung, Math.ceil(g.balkenX.length / 2), 60, 80 + keilMax, g.tiefe, 1, `Keil ${40}→${40 + keilMax} mm, Gitterrost-Auflager`);
+      holz(G3, 'Bohle für Keil-Distanzleisten (diagonal sägen → 2 Keile)', t.holzVerkleidung, Math.ceil(g.balkenX.length / 2), 60, 80 + keilMax + 10, g.tiefe, 1, `Keil ${40}→${40 + keilMax} mm, Gitterrost-Auflager`);
     } else {
       add(G3, 'Distanzleiste Lärche 40×60 als Gitterrost-Auflager', lProfile, 'm', preis('lattung.m'));
     }
