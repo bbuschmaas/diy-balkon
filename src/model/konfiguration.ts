@@ -203,7 +203,7 @@ function erlaubt<T>(wert: unknown, liste: readonly T[], std: T): T {
 function alteTuerLagen(h: Partial<Konfiguration['haus']> | undefined): Partial<Konfiguration['haus']> {
   if (!h) return {};
   const std = standardKonfiguration().haus;
-  const zahl = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  const zahl = (v: unknown, d: number) => { const n = Number(v); return v !== null && v !== '' && Number.isFinite(n) ? n : d; };
   const out: Partial<Konfiguration['haus']> = {};
   if (h.tuerRueckAbstand === undefined) out.tuerRueckAbstand = Math.max(0, (zahl(h.nischeBreite, std.nischeBreite) - zahl(h.tuerRueckBreite, std.tuerRueckBreite)) / 2);
   if (h.tuerRechtsAbstand === undefined) out.tuerRechtsAbstand = Math.max(0, (zahl(h.nischeTiefe, std.nischeTiefe) - zahl(h.tuerRechtsBreite, std.tuerRechtsBreite)) / 2);
