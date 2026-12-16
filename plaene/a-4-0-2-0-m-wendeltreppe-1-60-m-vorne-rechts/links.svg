@@ -33,6 +33,11 @@
 <line x1="480.0" y1="-3833.3" x2="1240.0" y2="-3833.3" class="duenn"/>
 <line x1="480.0" y1="-4566.7" x2="1240.0" y2="-4566.7" class="duenn"/>
 <line x1="860.0" y1="-3160.0" x2="860.0" y2="-5240.0" class="duenn"/>
+<rect x="420.0" y="-2100.0" width="880.0" height="2100.0" class="m" style="fill:#fff"/>
+<rect x="480.0" y="-2040.0" width="760.0" height="1980.0" class="duenn" style="fill:#dbe9f2"/>
+<line x1="480.0" y1="-700.0" x2="1240.0" y2="-700.0" class="duenn"/>
+<line x1="480.0" y1="-1400.0" x2="1240.0" y2="-1400.0" class="duenn"/>
+<line x1="860.0" y1="-60.0" x2="860.0" y2="-2040.0" class="duenn"/>
 <rect x="-8200.0" y="-6200.0" width="8200.0" height="6200.0" class="klinker"/>
 <rect x="-3480.0" y="-2250.0" width="880.0" height="1350.0" class="m" style="fill:#fff"/>
 <rect x="-3420.0" y="-2190.0" width="760.0" height="1230.0" class="duenn" style="fill:#dbe9f2"/>
