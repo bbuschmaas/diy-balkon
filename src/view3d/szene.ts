@@ -218,7 +218,7 @@ export class Szene3D {
     this.baueHaus(p);
     this.baueBalkon(p);
     this.haus.visible = this.optionen.hausZeigen;
-    this.baum.visible = this.optionen.hausZeigen && this.optionen.baumZeigen;
+    this.baum.visible = this.optionen.baumZeigen;
     if (erstes) this.setzeKamera('perspektive');
     this.dirty = true;
   }
