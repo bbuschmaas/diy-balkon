@@ -69,7 +69,7 @@ export function berechneMaterial(
   // Fundamente & Stützen
   const G1 = '1 Fundamente & Stützen';
   const vFund = s.fundamentSeite ** 2 * s.fundamentTiefe * nSt;
-  const vTreppe = treppe.gueltig ? 0.4 * (treppe.breite + 0.2) * 0.8 : 0;
+  const vTreppe = !treppe.gueltig ? 0 : treppe.wendel ? 0.6 * 0.6 * 0.8 : 0.4 * (treppe.breite + 0.2) * 0.8;
   add(G1, `Beton C20/25 für ${nSt} Punktfundamente ${Math.round(s.fundamentSeite * 100)}×${Math.round(s.fundamentSeite * 100)}×${Math.round(s.fundamentTiefe * 100)} cm${treppe.gueltig ? ' + Treppenfundament' : ''}`, vFund + vTreppe, 'm³', preis('beton.m3'), 'Sackware oder Fahrmischer; Terrassenbelag an den Fundamentstellen öffnen');
   add(G1, 'Schalrohr / Kunststoffschalung für Fundamentkopf', nSt, 'Stk', preis('schalrohr.stk'));
   add(G1, eicheStuetze ? 'Stützenfuß Edelstahl, höhenverstellbar, mit Trennlage' : 'Stützenfuß verzinkt, höhenverstellbar', nSt, 'Stk', preis(eicheStuetze ? 'stuetzenfuss.edelstahl' : 'stuetzenfuss.verzinkt'), 'Ca. 15 cm Abstand Hirnholz–Boden (konstruktiver Holzschutz)');
@@ -159,7 +159,12 @@ export function berechneMaterial(
   const G6 = '6 Geländer & Treppe';
   const lG = gelaender.reduce((x, y) => x + y.laenge, 0);
   add(G6, `Geländer verzinkt, H = ${k.gelaender.hoehe.toFixed(2)} m, senkrechte Stäbe ≤ ${Math.round(k.gelaender.stabAbstand * 100)} cm lichter Abstand, seitlich montiert`, lG, 'm', preis('gelaender.m'), 'Nach Maß vom Schlosser oder als System; keine waagerechten Füllungen (kindersicher)');
-  if (treppe.gueltig) {
+  if (treppe.gueltig && treppe.wendel) {
+    const w = treppe.wendel;
+    const dreh = k.treppe.wendelDrehung === 'rechts' ? 'im Uhrzeigersinn' : 'gegen den Uhrzeigersinn';
+    add(G6, `Spindeltreppe verzinkt (Komplettbausatz), Ø ${(w.radius * 200).toFixed(0)} cm, ${treppe.steigungen} Steigungen à ${(treppe.steigung * 100).toFixed(1)} cm, ${w.teilung} Stufen/Umdrehung, aufwärts ${dreh}, inkl. Spindel, Gitterroststufen, Geländer und Austrittsgeländer`, 1, 'Stk', preis('wendel.grund') + preis('wendel.steigung') * treppe.steigungen * (2 * w.radius / 1.6), 'Fertigtreppe mit Typenstatik; Geschosshöhe, Drehrichtung und Austrittslage beim Hersteller angeben');
+    add(G6, 'Austrittsblech/Anschlusskonsole verzinkt zwischen Treppe und Balkonkante', 1, 'Stk', preis('wendel.grund') * 0.15, 'Oft im Bausatz enthalten; oberste Stufe nur horizontal am Balkon halten');
+  } else if (treppe.gueltig) {
     add(G6, `Stahltreppe verzinkt, gerade, ${treppe.steigungen} Steigungen à ${(treppe.steigung * 100).toFixed(1)} cm, Auftritt ${(treppe.auftritt * 100).toFixed(0)} cm, Breite ${(treppe.breite * 100).toFixed(0)} cm, inkl. Geländer beidseitig`, 1, 'Stk', preis('treppe.grund') + preis('treppe.steigung') * treppe.steigungen, 'Gitterroststufen R11, Wangen verzinkt; Geländer mit senkrechten Stäben anfragen');
   }
 

@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Projekt } from '../model/projekt';
 import { HAUS } from '../model/haus';
 import { HOLZARTEN } from '../model/holz';
-import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrMitte } from '../model/geometrie';
+import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, WENDEL_STUFE_DICKE, baumMitte, fallrohrMitte } from '../model/geometrie';
 
 export interface Ansichtsoptionen {
   hausZeigen: boolean;
@@ -293,6 +293,7 @@ export class Szene3D {
     this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(xTM, og, 0), 0);
     this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0), 0);
     this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb, og, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
+    this.fenster(this.haus, k.haus.tuerRechtsBreite, HAUS.egTuerHoehe, 1, new THREE.Vector3(nb, 0, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
     // Terrasse
     const ter = gitterTextur('#b9b4ab', '#8f8a82', 4);
     // Linke Hauswand: Fenster EG + OG
@@ -511,7 +512,65 @@ export class Szene3D {
     if (t.gueltig) this.baueTreppe(p);
   }
 
+  private baueWendel(p: Projekt) {
+    const t = p.treppe, w = t.wendel!;
+    const zink = this.mat('#b9bec4', { metall: true });
+    const rost = this.mat('#9ea4ab', { metall: true, textur: gitterTextur('#9ea4ab', '#5d6268', 10) });
+    const grp = this.balkon;
+    const { mitte: c, radius: R } = w;
+    const punkt = (r: number, wi: number, y: number) => new THREE.Vector3(c.x + r * Math.cos(wi), y, c.z + r * Math.sin(wi));
+    const yTop = t.yOben + 1.0;
+    const spindel = new THREE.Mesh(new THREE.CylinderGeometry(w.spindelR, w.spindelR, yTop - t.yUnten, 20), zink);
+    spindel.position.set(c.x, (yTop + t.yUnten) / 2, c.z);
+    spindel.castShadow = true;
+    grp.add(spindel);
+    // Stufen als Kreissektoren; three.js-Zylinderwinkel θc entspricht der Richtung (sin θc, cos θc)
+    for (const s of w.stufen) {
+      const geo = new THREE.CylinderGeometry(R, R, WENDEL_STUFE_DICKE, 16, 1, false, Math.PI / 2 - s.w1, s.w1 - s.w0);
+      const m = new THREE.Mesh(geo, rost);
+      m.position.set(c.x, s.y - WENDEL_STUFE_DICKE / 2, c.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grp.add(m);
+    }
+    // Geländer außen: Stäbe ≤ 11 cm, Handlauf als Schraubenlinie; über der obersten Stufe offen (Austritt zum Balkon)
+    const rG = R - 0.02;
+    const nStab = Math.max(2, Math.ceil((rG * w.alpha) / 0.11));
+    const handlauf: THREE.Vector3[] = [];
+    w.stufen.forEach((s, i) => {
+      if (i === 0) return;
+      for (let q = 0; q < nStab; q++) {
+        const wi = s.w0 + ((s.w1 - s.w0) * (q + 0.5)) / nStab;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.9, 6), zink);
+        st.position.copy(punkt(rG, wi, s.y + 0.45));
+        grp.add(st);
+      }
+      const wm = (s.w0 + s.w1) / 2;
+      handlauf.push(punkt(rG, wm, s.y + 0.9));
+      if (i === 1) handlauf.unshift(punkt(rG, s.w0 + (w.sinn > 0 ? w.alpha : 0), s.y + 0.9 + t.steigung / 2));
+    });
+    if (handlauf.length > 1) {
+      const kurve = new THREE.CatmullRomCurve3(handlauf.reverse());
+      const hl = new THREE.Mesh(new THREE.TubeGeometry(kurve, handlauf.length * 6, 0.021, 8, false), zink);
+      hl.castShadow = true;
+      grp.add(hl);
+    }
+    // Austrittsblech zwischen Kreis und Balkonkante
+    const [o0, o1] = w.oeffnung;
+    const tiefe = w.spalt + R - Math.sqrt(Math.max(0, R * R - ((o1 - o0) / 2) ** 2));
+    const om = (o0 + o1) / 2 - t.position;
+    const bp = new THREE.Mesh(new THREE.BoxGeometry(o1 - o0, 0.02, tiefe), rost);
+    bp.position.set(t.start.x + t.u.x * om + t.n.x * tiefe / 2, t.yOben - 0.01, t.start.z + t.u.z * om + t.n.z * tiefe / 2);
+    bp.rotation.y = Math.atan2(t.n.x, t.n.z);
+    grp.add(bp);
+    // Fußplatte und Fundament der Spindel
+    const fp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.3), zink);
+    fp.position.set(c.x, t.yUnten + 0.01, c.z);
+    grp.add(fp);
+  }
+
   private baueTreppe(p: Projekt) {
+    if (p.treppe.wendel) return this.baueWendel(p);
     const t = p.treppe;
     const zink = this.mat('#b9bec4', { metall: true });
     const rost = this.mat('#9ea4ab', { metall: true, textur: gitterTextur('#9ea4ab', '#5d6268', 10) });

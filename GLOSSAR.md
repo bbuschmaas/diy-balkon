@@ -10,6 +10,7 @@ Begriffe so, wie sie im Projekt, im Konfigurator und im Code verwendet werden.
 | **Rückwand / rechte Wand** | Die beiden Hauswände der Nische, vom Garten aus gesehen. |
 | **Überstand** | Der Teil des Balkons, der links über die Hausecke hinausragt (Länge > Nischenbreite). |
 | **Kante** | Eine freie Balkonseite, an der Treppe oder Geländer sitzen: *vorne* (Garten), *links*, *hinten* (nur am Überstand, Treppe läuft zum Haus) und *rechts* (nur wenn der Balkon tiefer als die rechte Wand ist). |
+| **Wendeltreppe / Spindeltreppe** | Treppe, die sich um eine Mittelsäule (Spindel) dreht. Hier ein verzinkter Komplettbausatz, der außen vor einer Balkonkante steht. *Gehlinie*: gedachte Lauflinie in der Mitte der nutzbaren Laufbreite, auf ihr wird der Auftritt gemessen. *Kopfhöhe*: lichte Höhe über einer Stufe bis zur Stufe eine Umdrehung höher. |
 | **Aufbau** | Schichtpaket über der Balkenlage, das den Balkon dicht macht. Varianten **A** (EPDM + Holzdielen auf Stelzlagern), **C** (dichte Alu-Dielen), **D** (offene Dielen über Trapezblech), **E** (EPDM + lose Gummigranulatplatten), **H** (Gitterrost über einem Lichtdach aus Stegplatten). Variante B (Flüssigkunststoff + Keramik) wurde verworfen. |
 | **Gummigranulatplatte** | Elastische Terrassenplatte aus recyceltem Gummi (hier 50 × 50 × 4 cm), lose auf der Abdichtung verlegt. Belag von Aufbau E. |
 | **Pressrost / Gitterrost** | Verzinkter Stahlrost aus Trag- und Querstäben; „Masche 30/10“ = 30 × 10 mm Öffnung. Belag von Aufbau H, lässt Licht und Wasser durch. |

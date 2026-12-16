@@ -3,7 +3,7 @@ import { QS_MAX_B, QS_MAX_H, QS_MIN, begrenze, normalisiere, standardKonfigurati
 import { berechneProjekt, type Projekt } from './model/projekt';
 import { AUFBAU_IDS, aufbau, aufbauDicke, aufbauLast } from './model/aufbau';
 import { HOLZARTEN } from './model/holz';
-import { kantenSegment } from './model/geometrie';
+import { kantenSegment, treppenFussbreite } from './model/geometrie';
 import { materialCsv } from './calc/material';
 import { Szene3D } from './view3d/szene';
 import { PLAENE, plan, explosion, type PlanId } from './view2d/plaene';
@@ -110,7 +110,7 @@ function aendere(pfad: string, wert: unknown) {
 function aktualisiereFormular() {
   // Treppenposition auf Kantenlänge begrenzen
   const seg = kantenSegment(p.grundriss, k.treppe.kante);
-  const maxPos = seg ? Math.max(0, seg.laenge - k.treppe.breite) : 0;
+  const maxPos = seg ? Math.max(0, seg.laenge - treppenFussbreite(k)) : 0;
   GRUPPEN.forEach((g, gi) => g.felder.forEach((f, fi) => {
     if (f.pfad === 'treppe.position') {
       const r = document.getElementById(`f_${gi}_${fi}_r`) as HTMLInputElement | null;
@@ -126,7 +126,7 @@ function aktualisiereFormular() {
 let renderGeplant = false;
 function neuBerechnen() {
   const seg = kantenSegment(berechneProjekt(k).grundriss, k.treppe.kante);
-  if (seg) k.treppe.position = Math.min(k.treppe.position, Math.max(0, seg.laenge - k.treppe.breite));
+  if (seg) k.treppe.position = Math.min(k.treppe.position, Math.max(0, seg.laenge - treppenFussbreite(k)));
   p = berechneProjekt(k);
   speichereAktuell(k);
   if (renderGeplant) return;
@@ -151,7 +151,8 @@ function zeichneKennzahlen() {
     `<span class="kz">Aufbau <b>${p.aufbau.id}</b> · ${dickeText(p)}</span>`,
     `<span class="kz ${s.ok ? 'ok' : 'nok'}">Statik ${s.ok ? '✓' : '✗'} · max. η ${Math.round(Math.max(s.balken.etaMax, s.traeger.etaMax, s.stuetze.etaMax) * 100)} %</span>`,
     `<span class="kz">Stütze ${s.stuetze.b}×${s.stuetze.h} · Träger ${s.traeger.b}×${s.traeger.h} · Balken ${s.balken.b}×${s.balken.h}</span>`,
-    t.gueltig ? `<span class="kz ${t.steigung > 0.19 || t.steigung < 0.16 ? 'warn' : 'ok'}">Treppe ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm, Lauf ${zahl(t.lauflaenge)} m</span>` : `<span class="kz nok">Treppe ungültig</span>`,
+    t.gueltig && t.wendel ? `<span class="kz ${t.steigung > 0.21 || t.auftritt < 0.2 || (t.wendel.ueberdeckt && t.wendel.durchgangshoehe < 2) ? 'warn' : 'ok'}">Wendeltreppe Ø ${zahl(t.breite)} m, ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm${t.wendel.ueberdeckt ? `, Kopfhöhe ${zahl(t.wendel.durchgangshoehe)} m` : ''}</span>`
+    : t.gueltig ? `<span class="kz ${t.steigung > 0.19 || t.steigung < 0.16 ? 'warn' : 'ok'}">Treppe ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm, Lauf ${zahl(t.lauflaenge)} m</span>` : `<span class="kz nok">Treppe ungültig</span>`,
     `<span class="kz ${p.hoehen.unterkanteVorne < 2.1 ? 'warn' : ''}">UK vorne ${zahl(p.hoehen.unterkanteVorne)} m</span>`,
     `<span class="kz"><b>${eur(p.material.summe)}</b> Material</span>`,
   ].join('');

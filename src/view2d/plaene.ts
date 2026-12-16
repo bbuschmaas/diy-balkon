@@ -2,8 +2,8 @@ import type { Projekt } from '../model/projekt';
 import type { Aufbau } from '../model/aufbau';
 import { HAUS } from '../model/haus';
 import { HOLZARTEN } from '../model/holz';
-import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrMitte, treppenEcken } from '../model/geometrie';
-import type { P2, TreppenGeometrie } from '../model/geometrie';
+import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, WENDEL_STUFE_DICKE, baumMitte, fallrohrMitte, treppenEcken } from '../model/geometrie';
+import type { P2, TreppenGeometrie, WendelGeometrie } from '../model/geometrie';
 import { MM, Zeichnung, fm } from './svg';
 
 export type PlanId = 'grundriss' | 'vorne' | 'links' | 'schnitt' | 'explosion';
@@ -112,7 +112,8 @@ function grundriss(p: Projekt): string {
     }
   }
   // Treppe
-  if (t.gueltig) {
+  if (t.gueltig && t.wendel) wendelGrundriss(z, t, t.wendel);
+  else if (t.gueltig) {
     const e = treppenEcken(t);
     z.polygon(e.map((q) => [X(q.x), X(q.z)] as [number, number]), 'm', '#e6e8eb');
     for (let i = 1; i < t.steigungen - 1; i++) {
@@ -179,6 +180,70 @@ function tuerAnsicht(z: Zeichnung, a0: number, breite: number, y0: number, hoehe
 
 function fassade(z: Zeichnung, teile: Fassadenteil[]) {
   for (const t of teile) z.rechteck(X(t.a0), -X(HAUS.traufe), X(t.a1 - t.a0), X(HAUS.traufe), t.cls ?? 'klinker');
+}
+
+function wendelGrundriss(z: Zeichnung, t: TreppenGeometrie, w: WendelGeometrie) {
+  const { mitte: c, radius: R } = w;
+  const pt = (r: number, wi: number): [number, number] => [X(c.x + r * Math.cos(wi)), X(c.z + r * Math.sin(wi))];
+  z.roh(`<circle cx="${X(c.x)}" cy="${X(c.z)}" r="${X(R)}" class="m" style="fill:#e6e8eb"/>`);
+  // Stufenkanten der obersten Umdrehung (darunter liegende sind verdeckt)
+  const sichtbar = w.stufen.slice(0, w.teilung);
+  for (const s of sichtbar) z.linie(...pt(w.spindelR, s.w0), ...pt(R, s.w0), 'duenn');
+  const letzte = sichtbar[sichtbar.length - 1];
+  if (letzte) z.linie(...pt(w.spindelR, letzte.w1), ...pt(R, letzte.w1), 'duenn');
+  z.roh(`<circle cx="${X(c.x)}" cy="${X(c.z)}" r="${X(w.spindelR)}" class="m" style="fill:#9aa0a6"/>`);
+  // Austrittsblech
+  const [o0, o1] = w.oeffnung;
+  const tiefe = w.spalt + R - Math.sqrt(Math.max(0, R * R - ((o1 - o0) / 2) ** 2));
+  const p = (d: number, q: number): [number, number] => [X(t.start.x + t.u.x * (d - t.position) + t.n.x * q), X(t.start.z + t.u.z * (d - t.position) + t.n.z * q)];
+  z.polygon([p(o0, 0), p(o1, 0), p(o1, tiefe), p(o0, tiefe)], 'duenn', '#c9cdd2');
+  // Gehlinie der obersten Umdrehung vom Antritt dieser Umdrehung bis zum Austritt
+  const unterste = sichtbar[sichtbar.length - 1] ?? w.stufen[0];
+  const wStart = w.sinn > 0 ? unterste.w0 : unterste.w1;
+  const wEnde = w.winkelAustritt;
+  const n = 48;
+  const pts: string[] = [];
+  for (let i = 0; i <= n; i++) {
+    const wi = wStart + ((wEnde - wStart) * i) / n;
+    const [a, b] = pt(w.gehlinieR, wi);
+    pts.push(`${a.toFixed(1)},${b.toFixed(1)}`);
+  }
+  const [ax, az] = pt(w.gehlinieR, wStart);
+  z.roh(`<circle cx="${ax.toFixed(1)}" cy="${az.toFixed(1)}" r="35" fill="#000"/>`);
+  z.roh(`<polyline points="${pts.join(' ')} ${p((o0 + o1) / 2, -0.15).map((v) => v.toFixed(1)).join(',')}" class="m" fill="none" marker-end="url(#pfeil)"/>`);
+  const lbl = `Wendeltreppe Ø ${(R * 200).toFixed(0)} · ${t.steigungen} Stg. ${(t.steigung * 100).toFixed(1).replace('.', ',')}/${(t.auftritt * 100).toFixed(0)} cm · ${Math.round(w.drehungGrad)}°`;
+  z.text(X(c.x), X(c.z + R + 0.25), lbl, { groesse: 85, anker: 'middle' });
+}
+
+/** Wendeltreppe in einer Ansicht; Zeichenachse ist x (von vorne) oder z (von links). */
+function wendelAnsicht(z: Zeichnung, t: TreppenGeometrie, w: WendelGeometrie, achse: 'x' | 'z') {
+  const { mitte: c, radius: R } = w;
+  const ac = achse === 'x' ? c.x : c.z;
+  const proj = (r: number, wi: number) => ac + r * (achse === 'x' ? Math.cos(wi) : Math.sin(wi));
+  z.rechteck(X(ac - w.spindelR), -X(t.yOben + 1.0), X(2 * w.spindelR), X(t.yOben + 1.0 - t.yUnten), 'm', '#c9cdd2');
+  for (const s of w.stufen) {
+    let a0 = Infinity, a1 = -Infinity;
+    for (let i = 0; i <= 12; i++) {
+      const v = proj(R, s.w0 + ((s.w1 - s.w0) * i) / 12);
+      a0 = Math.min(a0, v); a1 = Math.max(a1, v);
+    }
+    a0 = Math.min(a0, ac); a1 = Math.max(a1, ac);
+    z.rechteck(X(a0), -X(s.y), X(a1 - a0), X(WENDEL_STUFE_DICKE), 'duenn', '#e6e8eb');
+  }
+  // Handlauf als Schraubenlinie
+  const pts: [number, number][] = [];
+  const oben = w.stufen[1] ?? w.stufen[0], unten = w.stufen[w.stufen.length - 1];
+  if (oben && unten) {
+    const wO = (oben.w0 + oben.w1) / 2, wU = (unten.w0 + unten.w1) / 2;
+    const n = Math.max(24, w.stufen.length * 6);
+    for (let i = 0; i <= n; i++) {
+      const f = i / n;
+      pts.push([X(proj(R - 0.02, wO + (wU - wO) * f)), -X(oben.y + (unten.y - oben.y) * f + 0.9)]);
+    }
+    z.polylinie(pts, 'm');
+  }
+  z.linie(X(ac - R), -X(t.yUnten), X(ac - R), -X(t.yOben + 0.9), 'd');
+  z.linie(X(ac + R), -X(t.yUnten), X(ac + R), -X(t.yOben + 0.9), 'd');
 }
 
 /** Treppe als Seitenansicht (Sägezahn) ab Kantenkoordinate a0 in Richtung dir (±1). */
@@ -257,7 +322,10 @@ function ansichtVorne(p: Projekt): string {
   z.rechteck(X(k.haus.fallrohrX - HAUS.fallrohrD / 2), -X(HAUS.traufe), X(HAUS.fallrohrD), X(HAUS.traufe), 'stahl');
 
   // Treppe hinten liegt hinter dem Balkon (wird zuerst gezeichnet)
-  if (t.gueltig && t.kante === 'hinten') treppeFrontal(z, t, t.start.x);
+  if (t.gueltig && t.kante === 'hinten') {
+    if (t.wendel) wendelAnsicht(z, t, t.wendel, 'x');
+    else treppeFrontal(z, t, t.start.x);
+  }
   // Stützen + Kopfbänder
   const sb = s.stuetze.b / 1000;
   for (const sx of g.stuetzenX) {
@@ -292,7 +360,9 @@ function ansichtVorne(p: Projekt): string {
     }
   }
   // Treppe
-  if (t.gueltig) {
+  if (t.gueltig && t.wendel) {
+    if (t.kante !== 'hinten') wendelAnsicht(z, t, t.wendel, 'x');
+  } else if (t.gueltig) {
     if (t.kante === 'vorne') treppeFrontal(z, t, t.start.x);
     if (t.kante === 'links') treppeSeitlich(z, t, g.x0, -1);
     if (t.kante === 'rechts') treppeSeitlich(z, t, g.x1, 1);
@@ -323,6 +393,7 @@ function ansichtLinks(p: Projekt): string {
   // Hintergrund: rechte Nischenwand mit Haupttür, Seitenwand Haus
   fassade(z, [{ a0: 0, a1: nt }]);
   tuerAnsicht(z, k.haus.tuerRechtsAbstand, k.haus.tuerRechtsBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 1);
+  tuerAnsicht(z, k.haus.tuerRechtsAbstand, k.haus.tuerRechtsBreite, 0, HAUS.egTuerHoehe, 1);
   if (g.x0 < 0 || true) fassade(z, [{ a0: -tHaus, a1: 0 }]);
   const aLF = -(HAUS.linksFensterAbstand + HAUS.linksFensterBreite);
   tuerAnsicht(z, aLF, HAUS.linksFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 1);
@@ -333,7 +404,10 @@ function ansichtLinks(p: Projekt): string {
   z.linie(X(-tHaus - HAUS.anbauTiefe - 0.3), -X(HAUS.traufe), X(nt + 0.3), -X(HAUS.traufe), 'dick');
   z.linie(X(nt), 0, X(nt), -X(HAUS.traufe), 'dick');
 
-  if (t.gueltig && t.kante === 'rechts') treppeFrontal(z, t, t.start.z);
+  if (t.gueltig && t.kante === 'rechts') {
+    if (t.wendel) wendelAnsicht(z, t, t.wendel, 'z');
+    else treppeFrontal(z, t, t.start.z);
+  }
   const sb = s.stuetze.h / 1000;
   g.stuetzenZ.forEach((sz, i) => {
     z.rechteck(X(sz - 0.06), -X(STUETZENFUSS_HOEHE), X(0.12), X(STUETZENFUSS_HOEHE), 'stahl');
@@ -348,7 +422,9 @@ function ansichtLinks(p: Projekt): string {
     else if (a.kante === 'vorne') z.rechteck(X(g.z1) - 20, -X(h.belagOK(0) + k.gelaender.hoehe), 40, X(k.gelaender.hoehe + 0.2), 'm', '#9aa0a6');
     else if (a.kante === 'hinten') z.rechteck(X(g.z0) - 20, -X(h.belagOK(0) + k.gelaender.hoehe), 40, X(k.gelaender.hoehe + 0.2), 'm', '#9aa0a6');
   }
-  if (t.gueltig) {
+  if (t.gueltig && t.wendel) {
+    if (t.kante !== 'rechts') wendelAnsicht(z, t, t.wendel, 'z');
+  } else if (t.gueltig) {
     if (t.kante === 'vorne') treppeSeitlich(z, t, g.z1, 1);
     if (t.kante === 'hinten') treppeSeitlich(z, t, g.z0, -1);
     if (t.kante === 'links') treppeFrontal(z, t, t.start.z);
