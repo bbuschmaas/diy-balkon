@@ -95,7 +95,7 @@ function pruefeWendel(t: TreppenGeometrie, w: WendelGeometrie): Hinweis[] {
   const cm1 = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} cm`;
   if (t.steigung > 0.21) out.push({ stufe: 'warnung', text: `Wendeltreppe: Steigung ${cm1(t.steigung)} ist steiler als bei Bausätzen üblich (≤ 21 cm). Mehr Stufen bestellen.` });
   if (t.auftritt < 0.2) out.push({ stufe: 'warnung', text: `Wendeltreppe: Auftritt auf der Gehlinie nur ${cm(t.auftritt)} (bequem ≥ 20 cm). Größeren Durchmesser oder weniger Stufen je Umdrehung wählen.` });
-  if (w.durchgangshoehe < 2.0) out.push({ stufe: 'warnung', text: `Wendeltreppe: Kopfhöhe unter der Stufe eine Umdrehung höher nur ${cm(w.durchgangshoehe)} (DIN 18065: ≥ 2,00 m). Mehr Stufen je Umdrehung wählen.` });
+  if (w.ueberdeckt && w.durchgangshoehe < 2.0) out.push({ stufe: 'warnung', text: `Wendeltreppe: Kopfhöhe unter der Stufe eine Umdrehung höher nur ${cm(w.durchgangshoehe)} (DIN 18065: ≥ 2,00 m). Mehr Stufen je Umdrehung wählen.` });
   if (w.laufbreite < 0.6) out.push({ stufe: 'warnung', text: `Wendeltreppe: nutzbare Laufbreite nur ${cm(w.laufbreite)} (bequem ≥ 60 cm, DIN-Minimum 50 cm). Größeren Durchmesser wählen.` });
   const luecke = t.steigung - WENDEL_STUFE_DICKE;
   out.push({ stufe: 'info', text: `Wendeltreppe als verzinkter Bausatz: ${luecke > 0.12 ? `offene Stufen haben ${cm(luecke)} Luft, beim Hersteller Kinderschutz-Stäbe (Öffnung ≤ 12 cm) mitbestellen; ` : ''}Geländer mit senkrechten Stäben, Austrittsgeländer passend zur Balkonöffnung. Große Möbel kommen über eine Wendeltreppe kaum nach oben.` });

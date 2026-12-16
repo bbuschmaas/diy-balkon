@@ -383,6 +383,11 @@ describe('Wendeltreppe (verzinkter Bausatz)', () => {
     expect(p.treppe.wendel!.durchgangshoehe).toBeLessThan(2.0);
     expect(p.hinweise.some((h) => h.text.includes('Kopfhöhe'))).toBe(true);
   });
+  it('ohne Überdeckung (≤ 1 Umdrehung) keine Kopfhöhen-Warnung', () => {
+    const p = wendel((k) => { k.treppe.wendelStufenJeUmdrehung = 16; });
+    expect(p.treppe.wendel!.ueberdeckt).toBe(false);
+    expect(p.hinweise.some((h) => h.text.includes('Kopfhöhe'))).toBe(false);
+  });
   it('Drehrichtung spiegelt die Stufenfolge', () => {
     const r = wendel().treppe.wendel!, l = wendel((k) => { k.treppe.wendelDrehung = 'links'; }).treppe.wendel!;
     expect(r.stufen[1].w0).toBeLessThan(r.stufen[0].w0);

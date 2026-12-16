@@ -151,7 +151,7 @@ function zeichneKennzahlen() {
     `<span class="kz">Aufbau <b>${p.aufbau.id}</b> · ${dickeText(p)}</span>`,
     `<span class="kz ${s.ok ? 'ok' : 'nok'}">Statik ${s.ok ? '✓' : '✗'} · max. η ${Math.round(Math.max(s.balken.etaMax, s.traeger.etaMax, s.stuetze.etaMax) * 100)} %</span>`,
     `<span class="kz">Stütze ${s.stuetze.b}×${s.stuetze.h} · Träger ${s.traeger.b}×${s.traeger.h} · Balken ${s.balken.b}×${s.balken.h}</span>`,
-    t.gueltig && t.wendel ? `<span class="kz ${t.steigung > 0.21 || t.auftritt < 0.2 || t.wendel.durchgangshoehe < 2 ? 'warn' : 'ok'}">Wendeltreppe Ø ${zahl(t.breite)} m, ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm, Kopfhöhe ${zahl(t.wendel.durchgangshoehe)} m</span>`
+    t.gueltig && t.wendel ? `<span class="kz ${t.steigung > 0.21 || t.auftritt < 0.2 || (t.wendel.ueberdeckt && t.wendel.durchgangshoehe < 2) ? 'warn' : 'ok'}">Wendeltreppe Ø ${zahl(t.breite)} m, ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm${t.wendel.ueberdeckt ? `, Kopfhöhe ${zahl(t.wendel.durchgangshoehe)} m` : ''}</span>`
     : t.gueltig ? `<span class="kz ${t.steigung > 0.19 || t.steigung < 0.16 ? 'warn' : 'ok'}">Treppe ${t.steigungen} × ${(t.steigung * 100).toFixed(1).replace('.', ',')} cm, Lauf ${zahl(t.lauflaenge)} m</span>` : `<span class="kz nok">Treppe ungültig</span>`,
     `<span class="kz ${p.hoehen.unterkanteVorne < 2.1 ? 'warn' : ''}">UK vorne ${zahl(p.hoehen.unterkanteVorne)} m</span>`,
     `<span class="kz"><b>${eur(p.material.summe)}</b> Material</span>`,

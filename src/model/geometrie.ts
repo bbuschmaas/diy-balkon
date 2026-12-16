@@ -73,7 +73,9 @@ export interface WendelGeometrie {
   /** Nutzbare Laufbreite zwischen Spindel und Handlauf. */
   laufbreite: number;
   /** Lichte Kopfhöhe über einer Stufe bis Unterkante der Stufe eine Umdrehung höher. */
+  /** Lichte Höhe unter der Stufe eine Umdrehung höher; ohne Überdeckung (≤ 1 Umdrehung) = Gesamthöhe. */
   durchgangshoehe: number;
+  ueberdeckt: boolean;
   /** Gesamtdrehung vom Antritt bis zur obersten Stufe (Grad). */
   drehungGrad: number;
   /** Winkel vom Mittelpunkt zur Balkonkante (Austritt). */
@@ -316,7 +318,7 @@ function berechneWendel(
     art: 'wendel', kante: t.kante, gueltig: true, start, u: seg.u, n: seg.n, breite: D, position, hoehe, yOben, yUnten,
     steigungen, steigung, auftritt, lauflaenge: D + WENDEL_SPALT,
     wendel: {
-      mitte, radius: R, spindelR: WENDEL_SPINDEL_R, teilung, alpha, sinn, gehlinieR, laufbreite, durchgangshoehe,
+      mitte, radius: R, spindelR: WENDEL_SPINDEL_R, teilung, alpha, sinn, gehlinieR, laufbreite, durchgangshoehe, ueberdeckt: stufen.length > teilung,
       drehungGrad: ((steigungen - 2) * 360) / teilung, winkelAustritt,
       oeffnung: [position + R - wOeff / 2, position + R + wOeff / 2], spalt: WENDEL_SPALT, stufen,
     },
