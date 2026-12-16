@@ -304,3 +304,22 @@ describe('Bestand aus Hausskizze', () => {
     expect(berechneProjekt(k).hinweise.some((h) => /EG-Fenster/.test(h.text))).toBe(true);
   });
 });
+
+describe('Speicherstände vor dem Aufmaß', () => {
+  it('erkennt alte Stände und ersetzt nur die Hausmaße', async () => {
+    const { vorAufmass, aufAufmass } = await import('../src/ui/speicher');
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const alt = { haus: { nischeBreite: 3.5, nischeTiefe: 1.5, hoeheOG: 2.8 }, balkon: { laenge: 3.5, tiefe: 1.5 } };
+    expect(vorAufmass(alt)).toBe(true);
+    expect(vorAufmass(standardKonfiguration())).toBe(false);
+    const k = normalisiere(aufAufmass(alt));
+    expect(k.haus.nischeBreite).toBe(4.0);
+    expect(k.haus.nischeTiefe).toBe(2.0);
+    expect(k.balkon.laenge).toBe(3.5);
+  });
+  it('erkennt alte Stände, die schon mit fallrohrX zurückgeschrieben wurden', async () => {
+    const { vorAufmass } = await import('../src/ui/speicher');
+    expect(vorAufmass({ haus: { nischeBreite: 3.5, nischeTiefe: 1.5, fallrohrX: 0.25 } })).toBe(true);
+    expect(vorAufmass({ haus: { nischeBreite: 3.8, nischeTiefe: 1.5, fallrohrX: 0.25 } })).toBe(false);
+  });
+});

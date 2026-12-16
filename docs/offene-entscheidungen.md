@@ -13,12 +13,13 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | M5 | Tür Rückwand (ehemals breites Fenster) | 1,88 m breit, mittig (1,06 m ab linker Ecke) | Haus |
 | M6 | Haupttür rechts (ehemals schmales Fenster) | 0,88 m breit, 0,42 m ab Rückwand | Haus |
 | M7 | Türhöhe | 2,20 m | Haus |
-| M8 | Traufhöhe 6,20 m, Firsthöhe +3,20 m, Hausbreite rechts der Nische 5,50 m, EG-Tür und Fenster | nur Optik 3D | `src/model/haus.ts` |
+| M8 | Traufhöhe 6,20 m, Firsthöhe +3,20 m, Hausbreite rechts der Nische 5,50 m (ohne Fenster, laut Nutzer 16.12.), EG-Tür | nur Optik 3D | `src/model/haus.ts` |
 | M10 | Fallrohr Ø 10 cm an der Rückwand: „20“ in der Skizze als **lichter** Abstand zur linken Hauskante gelesen, Rohrmitte 25 cm | 0,25 m | Haus → Fallrohr ab linker Ecke |
 | M11 | Terrasse (Bestand) 4,00 m breit, 3,50 m tief ab Rückwand | 3,50 m | Haus → Terrasse |
 | M12 | Baum 1,40 m vor der Terrassenkante, in Flucht der linken Nischenecke; Stamm Ø 40 cm, Krone Ø 4 m geschätzt | 1,40 m | Haus → Baum |
 | M13 | Linke Hauswand 8,20 m lang; Fenster 88 cm (nicht bodentief) 2,60 m hinter der Ecke, im EG und OG übereinander; Brüstung 0,90 m und Höhe 1,35 m geschätzt | nur Optik/Hinweis | `src/model/haus.ts` |
 | M14 | Anbau (Klinker, 2,5 Geschosse) am hinteren Ende der linken Hauswand, ragt 5,20 m nach links; Tiefe 4,00 m geschätzt | nur Optik | `src/model/haus.ts` |
+| M15 | Automatisch gemerkter Browser-Stand aus der Zeit vor dem Aufmaß wird verworfen (Start mit Standardwerten); im Browser gespeicherte Varianten bekommen die gemessenen Hausmaße, ihre Balkonmaße bleiben. JSON-Dateien behalten ihre eigenen Hausmaße. | – | `src/ui/speicher.ts` |
 | M9 | Gelände am Treppenfuß auf Terrassenniveau | 0 m | Treppe → Gelände am Treppenfuß |
 
 ## Konstruktion

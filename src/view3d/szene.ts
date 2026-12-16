@@ -7,6 +7,7 @@ import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrM
 
 export interface Ansichtsoptionen {
   hausZeigen: boolean;
+  baumZeigen: boolean;
   explosion: number;
   untersichtZeigen: boolean;
 }
@@ -75,12 +76,13 @@ export class Szene3D {
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
   private haus = new THREE.Group();
+  private baum = new THREE.Group();
   private balkon = new THREE.Group();
   private mats = new Map<string, THREE.Material>();
   private klinker = klinkerTextur();
   private dirty = true;
   private projekt?: Projekt;
-  private optionen: Ansichtsoptionen = { hausZeigen: true, explosion: 0, untersichtZeigen: true };
+  private optionen: Ansichtsoptionen = { hausZeigen: true, baumZeigen: true, explosion: 0, untersichtZeigen: true };
   private beobachter: ResizeObserver;
   fotoModus = false;
 
@@ -115,7 +117,7 @@ export class Szene3D {
     rasen.position.y = -0.005;
     rasen.receiveShadow = true;
     this.scene.add(rasen);
-    this.scene.add(this.haus, this.balkon);
+    this.scene.add(this.haus, this.baum, this.balkon);
 
     this.beobachter = new ResizeObserver(() => this.groesse());
     this.beobachter.observe(container);
@@ -216,6 +218,7 @@ export class Szene3D {
     this.baueHaus(p);
     this.baueBalkon(p);
     this.haus.visible = this.optionen.hausZeigen;
+    this.baum.visible = this.optionen.baumZeigen;
     if (erstes) this.setzeKamera('perspektive');
     this.dirty = true;
   }
@@ -231,19 +234,20 @@ export class Szene3D {
     const g = new THREE.Group();
     const weiss = this.mat('#f4f4f2', { rau: 0.5 });
     const glas = this.mat('#9fb8c8', { transparent: 0.55, rau: 0.1, metall: true });
-    const r = 0.07, t = 0.08;
-    this.box(g, breite, r, t, weiss, 0, r / 2, 0);
-    this.box(g, breite, r, t, weiss, 0, hoehe - r / 2, 0);
-    this.box(g, r, hoehe, t, weiss, -breite / 2 + r / 2, hoehe / 2, 0);
-    this.box(g, r, hoehe, t, weiss, breite / 2 - r / 2, hoehe / 2, 0);
-    for (let i = 1; i < fluegel; i++) this.box(g, r * 1.2, hoehe, t, weiss, -breite / 2 + (breite * i) / fluegel, hoehe / 2, 0);
-    this.box(g, breite - 2 * r, hoehe - 2 * r, 0.01, glas, 0, hoehe / 2, -0.01, false);
+    // Bündig in der Fassade: alles liegt in einer 1–1,5 cm dünnen Schicht vor der Wandfläche (pos = Wandebene).
+    const r = 0.07, t = 0.01, zR = t / 2;
+    this.box(g, breite, r, t, weiss, 0, r / 2, zR);
+    this.box(g, breite, r, t, weiss, 0, hoehe - r / 2, zR);
+    this.box(g, r, hoehe, t, weiss, -breite / 2 + r / 2, hoehe / 2, zR);
+    this.box(g, r, hoehe, t, weiss, breite / 2 - r / 2, hoehe / 2, zR);
+    for (let i = 1; i < fluegel; i++) this.box(g, r * 1.2, hoehe, t, weiss, -breite / 2 + (breite * i) / fluegel, hoehe / 2, zR);
+    this.box(g, breite - 2 * r, hoehe - 2 * r, 0.002, glas, 0, hoehe / 2, 0.004, false);
     // Sprossen (3 Felder hoch, je Flügel geteilt)
     const sp = 0.025;
-    for (let i = 1; i < 3; i++) this.box(g, breite - 2 * r, sp, 0.03, weiss, 0, r + ((hoehe - 2 * r) * i) / 3, 0.01, false);
-    for (let f = 0; f < fluegel; f++) this.box(g, sp, hoehe - 2 * r, 0.03, weiss, -breite / 2 + (breite * (f + 0.5)) / fluegel, hoehe / 2, 0.01, false);
+    for (let i = 1; i < 3; i++) this.box(g, breite - 2 * r, sp, 0.01, weiss, 0, r + ((hoehe - 2 * r) * i) / 3, 0.008, false);
+    for (let f = 0; f < fluegel; f++) this.box(g, sp, hoehe - 2 * r, 0.01, weiss, -breite / 2 + (breite * (f + 0.5)) / fluegel, hoehe / 2, 0.008, false);
     // Laibung (dunkle Öffnung)
-    this.box(g, breite + 0.02, hoehe + 0.02, 0.005, this.mat('#2a2a2a'), 0, hoehe / 2, -0.03, false);
+    this.box(g, breite + 0.02, hoehe + 0.02, 0.002, this.mat('#2a2a2a'), 0, hoehe / 2, 0.002, false);
     g.position.copy(pos);
     g.rotation.y = drehY;
     parent.add(g);
@@ -251,6 +255,7 @@ export class Szene3D {
 
   private baueHaus(p: Projekt) {
     this.leeren(this.haus);
+    this.leeren(this.baum);
     const k = p.k;
     const nb = k.haus.nischeBreite, nt = k.haus.nischeTiefe;
     const bR = HAUS.breiteRechts, tH = HAUS.tiefeHinten, tr = HAUS.traufe;
@@ -285,17 +290,15 @@ export class Szene3D {
     // Öffnungen
     const og = k.haus.hoeheOG + k.haus.schwelleUeberFFB;
     const xTM = k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2;
-    this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(xTM, og, 0.04), 0);
-    this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0.04), 0);
-    this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb - 0.04, og, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
-    this.fenster(this.haus, HAUS.ogFensterBreite, HAUS.ogFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, k.haus.hoeheOG + HAUS.ogFensterBruestung, nt + 0.04), 0);
-    this.fenster(this.haus, HAUS.egFensterBreite, HAUS.egFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, HAUS.egFensterBruestung, nt + 0.04), 0);
+    this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(xTM, og, 0), 0);
+    this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0), 0);
+    this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb, og, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
     // Terrasse
     const ter = gitterTextur('#b9b4ab', '#8f8a82', 4);
     // Linke Hauswand: Fenster EG + OG
     const zLF = -(HAUS.linksFensterAbstand + HAUS.linksFensterBreite / 2);
-    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.egFensterHoehe, 1, new THREE.Vector3(-0.04, HAUS.egFensterBruestung, zLF), -Math.PI / 2);
-    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.ogFensterHoehe, 1, new THREE.Vector3(-0.04, k.haus.hoeheOG + HAUS.ogFensterBruestung, zLF), -Math.PI / 2);
+    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.egFensterHoehe, 1, new THREE.Vector3(0, HAUS.egFensterBruestung, zLF), -Math.PI / 2);
+    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.ogFensterHoehe, 1, new THREE.Vector3(0, k.haus.hoeheOG + HAUS.ogFensterBruestung, zLF), -Math.PI / 2);
     // Anbau hinten links (Klinker, gleiche Höhe)
     const aB = HAUS.anbauBreite, aT = HAUS.anbauTiefe, aZ = -tH - aT / 2;
     this.box(this.haus, aB, tr, aT, kl, -aB / 2, tr / 2, aZ);
@@ -324,10 +327,10 @@ export class Szene3D {
     const stammH = 3.5;
     const stamm = new THREE.Mesh(new THREE.CylinderGeometry(HAUS.baumStammD / 2 * 0.8, HAUS.baumStammD / 2, stammH, 16), this.mat('#6b4f36', { rau: 0.9, transparent: 0.5 }));
     stamm.position.set(bm.x, stammH / 2, bm.z);
-    this.haus.add(stamm);
+    this.baum.add(stamm);
     const krone = new THREE.Mesh(new THREE.SphereGeometry(HAUS.baumKroneD / 2, 20, 14), this.mat('#4f7a3a', { transparent: 0.3, rau: 0.9 }));
     krone.position.set(bm.x, stammH + HAUS.baumKroneD / 2 - 0.5, bm.z);
-    this.haus.add(krone);
+    this.baum.add(krone);
   }
 
   // ------------------------------------------------------------- Balkon

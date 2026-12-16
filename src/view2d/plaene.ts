@@ -255,8 +255,6 @@ function ansichtVorne(p: Projekt): string {
   tuerAnsicht(z, k.haus.tuerRueckAbstand, k.haus.tuerRueckBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 2);
   tuerAnsicht(z, nb / 2 - HAUS.egTuerBreite / 2, HAUS.egTuerBreite, 0, HAUS.egTuerHoehe, 2);
   z.rechteck(X(k.haus.fallrohrX - HAUS.fallrohrD / 2), -X(HAUS.traufe), X(HAUS.fallrohrD), X(HAUS.traufe), 'stahl');
-  tuerAnsicht(z, nb + bR / 2 - HAUS.ogFensterBreite / 2, HAUS.ogFensterBreite, k.haus.hoeheOG + HAUS.ogFensterBruestung, HAUS.ogFensterHoehe, 2);
-  tuerAnsicht(z, nb + bR / 2 - HAUS.egFensterBreite / 2, HAUS.egFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 2);
 
   // Treppe hinten liegt hinter dem Balkon (wird zuerst gezeichnet)
   if (t.gueltig && t.kante === 'hinten') treppeFrontal(z, t, t.start.x);

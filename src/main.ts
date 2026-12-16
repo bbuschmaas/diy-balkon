@@ -177,7 +177,7 @@ function zeichne3D() {
       return;
     }
   }
-  szene.aktualisiere(p, { explosion: explosionWert, hausZeigen: $<HTMLInputElement>('hausZeigen').checked });
+  szene.aktualisiere(p, { explosion: explosionWert, hausZeigen: $<HTMLInputElement>('hausZeigen').checked, baumZeigen: $<HTMLInputElement>('baumZeigen').checked });
 }
 
 function zeichnePlan() {
@@ -372,6 +372,7 @@ function init() {
   // 3D
   document.querySelectorAll<HTMLButtonElement>('[data-kamera]').forEach((b) => b.addEventListener('click', () => szene?.setzeKamera(b.dataset.kamera as any)));
   $('hausZeigen').addEventListener('change', () => zeichne3D());
+  $('baumZeigen').addEventListener('change', () => zeichne3D());
   $<HTMLInputElement>('explosion').addEventListener('input', (e) => { explosionWert = parseFloat((e.target as HTMLInputElement).value); zeichne3D(); });
   $<HTMLInputElement>('foto').addEventListener('change', (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];

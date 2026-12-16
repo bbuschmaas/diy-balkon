@@ -49,20 +49,6 @@
 <line x1="1560.0" y1="-60.0" x2="1560.0" y2="-2040.0" class="duenn"/>
 <line x1="2440.0" y1="-60.0" x2="2440.0" y2="-2040.0" class="duenn"/>
 <rect x="200.0" y="-6200.0" width="100.0" height="6200.0" class="stahl"/>
-<rect x="6120.0" y="-5350.0" width="1260.0" height="1350.0" class="m" style="fill:#fff"/>
-<rect x="6180.0" y="-5290.0" width="1140.0" height="1230.0" class="duenn" style="fill:#dbe9f2"/>
-<line x1="6750.0" y1="-4000.0" x2="6750.0" y2="-5350.0" class="m"/>
-<line x1="6180.0" y1="-4450.0" x2="7320.0" y2="-4450.0" class="duenn"/>
-<line x1="6180.0" y1="-4900.0" x2="7320.0" y2="-4900.0" class="duenn"/>
-<line x1="6435.0" y1="-4060.0" x2="6435.0" y2="-5290.0" class="duenn"/>
-<line x1="7065.0" y1="-4060.0" x2="7065.0" y2="-5290.0" class="duenn"/>
-<rect x="6120.0" y="-2250.0" width="1260.0" height="1350.0" class="m" style="fill:#fff"/>
-<rect x="6180.0" y="-2190.0" width="1140.0" height="1230.0" class="duenn" style="fill:#dbe9f2"/>
-<line x1="6750.0" y1="-900.0" x2="6750.0" y2="-2250.0" class="m"/>
-<line x1="6180.0" y1="-1350.0" x2="7320.0" y2="-1350.0" class="duenn"/>
-<line x1="6180.0" y1="-1800.0" x2="7320.0" y2="-1800.0" class="duenn"/>
-<line x1="6435.0" y1="-960.0" x2="6435.0" y2="-2190.0" class="duenn"/>
-<line x1="7065.0" y1="-960.0" x2="7065.0" y2="-2190.0" class="duenn"/>
 <rect x="440.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
 <rect x="440.0" y="-2551.7" width="120.0" height="2401.7" class="holz" style="fill:#a87b4f"/>
 <rect x="3790.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
