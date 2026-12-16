@@ -6,14 +6,19 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 
 | # | Annahme | Wert | Wo ändern |
 |---|---|---|---|
-| M1 | Nische Rückwand | 3,50 m | Haus → Nische: Rückwand |
-| M2 | Nische rechte Wand | 1,50 m | Haus → Nische: rechte Wand |
-| M3 | Terrasse bis FFB OG | 2,80 m | Haus → FFB OG über Terrasse |
+| M1 | Nische Rückwand | 4,00 m (Skizze 16.12.) | Haus → Nische: Rückwand |
+| M2 | Nische rechte Wand | 2,00 m (Skizze) | Haus → Nische: rechte Wand |
+| M3 | Terrasse bis FFB OG | 3,10 m (gemessen: Unterkante Fenster OG; als FFB übernommen, Schwelle 0) | Haus → FFB OG über Terrasse |
 | M4 | Türschwelle über FFB | 0 cm | Haus → Türschwelle über FFB |
-| M5 | Breite neue Tür Rückwand (ehemals breites Fenster) | 1,51 m | Haus |
-| M6 | Breite Haupttür rechts (ehemals schmales Fenster) | 0,76 m | Haus |
+| M5 | Tür Rückwand (ehemals breites Fenster) | 1,88 m breit, mittig (1,06 m ab linker Ecke) | Haus |
+| M6 | Haupttür rechts (ehemals schmales Fenster) | 0,88 m breit, 0,42 m ab Rückwand | Haus |
 | M7 | Türhöhe | 2,20 m | Haus |
-| M8 | Traufhöhe 6,20 m, Firsthöhe +3,20 m, Hausbreite rechts der Nische 5,50 m, Haustiefe 8,00 m, EG-Tür und Fenster | nur Optik 3D | `src/model/haus.ts` |
+| M8 | Traufhöhe 6,20 m, Firsthöhe +3,20 m, Hausbreite rechts der Nische 5,50 m, EG-Tür und Fenster | nur Optik 3D | `src/model/haus.ts` |
+| M10 | Fallrohr Ø 10 cm an der Rückwand: „20“ in der Skizze als **lichter** Abstand zur linken Hauskante gelesen, Rohrmitte 25 cm | 0,25 m | Haus → Fallrohr ab linker Ecke |
+| M11 | Terrasse (Bestand) 4,00 m breit, 3,50 m tief ab Rückwand | 3,50 m | Haus → Terrasse |
+| M12 | Baum 1,40 m vor der Terrassenkante, in Flucht der linken Nischenecke; Stamm Ø 40 cm, Krone Ø 4 m geschätzt | 1,40 m | Haus → Baum |
+| M13 | Linke Hauswand 8,20 m lang; Fenster 88 cm (nicht bodentief) 2,60 m hinter der Ecke, im EG und OG übereinander; Brüstung 0,90 m und Höhe 1,35 m geschätzt | nur Optik/Hinweis | `src/model/haus.ts` |
+| M14 | Anbau (Klinker, 2,5 Geschosse) am hinteren Ende der linken Hauswand, ragt 5,20 m nach links; Tiefe 4,00 m geschätzt | nur Optik | `src/model/haus.ts` |
 | M9 | Gelände am Treppenfuß auf Terrassenniveau | 0 m | Treppe → Gelände am Treppenfuß |
 
 ## Konstruktion
@@ -21,8 +26,8 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | # | Entscheidung | Begründung | Alternative |
 |---|---|---|---|
 | K1 | Balkenlage standardmäßig **eingehängt** (Balkenschuhe zwischen den Hauptträgern), Hauptträger direkt an Wand bzw. vorne | spart Aufbauhöhe, mehr Kopfhöhe über der Terrasse (UK vorne ≈ 2,38 m) | „aufgelegt“: Balken auf Trägern, Stützen können von Wand/Vorderkante abrücken |
-| K2 | Stützen 30 cm von der linken, 15 cm von der rechten Balkonkante eingerückt (bei „aufgelegt“ 15 cm von der Wand, 30 cm von vorne) | Fundamente nicht direkt am Hausfundament, kurzer Kragarm links | frei einstellbar |
-| K3 | Treppe vorne bei Position 0,20 m (links) | lässt Terrasse vor der EG-Tür frei | frei verschiebbar, auch links/hinten |
+| K2 | Stützen 50 cm von der linken (Abstand zum Fallrohr), 15 cm von der rechten Balkonkante eingerückt (bei „aufgelegt“ 15 cm von der Wand, 30 cm von vorne) | Fundamente nicht direkt am Hausfundament, kurzer Kragarm links | frei einstellbar |
+| K3 | Treppe vorne bei Position 2,85 m (rechts, nahe Haupttür) | kurzer Weg von der Haupttür, 2,6 m Abstand zum Baum; links würde die Treppe den Baum treffen | frei verschiebbar, auch links/hinten |
 | K4 | Treppe: Steigungszahl so, dass Steigung ≤ 18,5 cm; Auftritt aus Schrittmaßregel 2s + a = 63 cm (24–30 cm); 90 cm breit, Gitterrost-Stufen | übliche Fertigtreppen-Maße, ergibt ca. 15 × 18 cm | Laufbreite einstellbar |
 | K5 | Stützenfuß 15 cm über Gelände, bei Eiche in Edelstahl | konstruktiver Holzschutz, keine Gerbsäure an Zink | – |
 | K6 | Fundamente 80 cm tief, Seitenlänge aus Sohlwiderstand 200 kN/m² | ohne Bodengutachten vorsichtiger Wert für bindigen/sandigen Boden | Lasten & Boden → Sohlwiderstand |
@@ -36,6 +41,8 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | K14 | Aufbau H: Balkenlage und Stegplatten liegen in der eigenen **Lichtdach-Neigung** (Standard 9 % ≈ 5°), der Gitterrost im normalen Balkongefälle (2 %). Ausgleich über keilförmige Distanzleisten auf jedem Balken (vom Bauherrn so gewünscht) | Gitterrost bleibt begehbar, Stegplatten bekommen ihre Mindestneigung, Balken bleiben geschützt | Balkenlage im Rostgefälle und Keile unter den Stegplatten: kostet die Keilhöhe an der Wand statt vorne |
 | K15 | Folge von K14: Bei 1,50 m Tiefe sind die Keile vorne ca. 10,5 cm dicker, die Balkenlage und die Durchgangshöhe vorne liegen entsprechend tiefer. Keile aus Bohlen (Holzart der Verkleidung) diagonal gesägt; ihr Eigengewicht ist vernachlässigt | geringe Last | Herstellerangabe prüfen; manche Systeme erlauben 3° (≈ 5 %) |
 | K16 | Aufbau H: Untersicht immer offen | sonst kein Licht | – |
+| K17 | Standard-Balkon füllt die gemessene Nische: 4,00 × 2,00 m | wie bisher „Balkon = Nische“ | Länge/Tiefe frei |
+| K18 | Das bestehende Fallrohr läuft durch die Balkonebene; das Tool warnt nur, die Lösung (Manschette, Ausklinkung oder Fallrohr versetzen) ist offen | braucht Entscheidung vor Ort | – |
 
 ## Statik-Annahmen
 

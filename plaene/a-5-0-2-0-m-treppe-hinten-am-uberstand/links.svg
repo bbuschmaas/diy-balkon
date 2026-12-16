@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12800 -6500 17030 8100" width="340.6mm" height="162.0mm" class="plan">
+<defs>
+<style>
+.plan{background:#fff}
+.t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+.tg{font-family:Arial,Helvetica,sans-serif;fill:#666}
+.m{stroke:#000;stroke-width:12;fill:none}
+.dick{stroke:#000;stroke-width:30;fill:none}
+.duenn{stroke:#000;stroke-width:6;fill:none}
+.mt{stroke:#000;stroke-width:14}
+.d{stroke:#000;stroke-width:5;fill:none}
+.v{stroke:#000;stroke-width:8;stroke-dasharray:60 40;fill:none}
+.a{stroke:#555;stroke-width:6;stroke-dasharray:200 40 20 40;fill:none}
+.hell{stroke:#888;stroke-width:6;fill:none}
+.wand{stroke:#000;stroke-width:25;fill:url(#schraffur)}
+.klinker{stroke:#000;stroke-width:12;fill:url(#klinker)}
+.holz{stroke:#000;stroke-width:10;fill:#e9d3a6}
+.holzS{stroke:#000;stroke-width:10;fill:url(#holzschnitt)}
+.stahl{stroke:#000;stroke-width:8;fill:#c9cdd2}
+.beton{stroke:#000;stroke-width:10;fill:url(#beton)}
+.glas{stroke:#000;stroke-width:8;fill:#dbe9f2}
+</style>
+<pattern id="schraffur" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="80" height="80" fill="#f2f2f2"/><line x1="0" y1="0" x2="0" y2="80" stroke="#000" stroke-width="6"/></pattern>
+<pattern id="klinker" width="250" height="81" patternUnits="userSpaceOnUse"><rect width="250" height="81" fill="#f6e4dc"/><path d="M0 0H250M0 40.5H250M0 0V40.5M125 40.5V81" stroke="#b07060" stroke-width="4" fill="none"/></pattern>
+<pattern id="holzschnitt" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#e9d3a6"/><line x1="0" y1="0" x2="0" y2="60" stroke="#8a6a3a" stroke-width="5"/></pattern>
+<pattern id="beton" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#eee"/><circle cx="30" cy="30" r="8" fill="#888"/><circle cx="90" cy="70" r="6" fill="#888"/><circle cx="50" cy="100" r="5" fill="#888"/></pattern>
+<marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
+</defs>
+<rect x="-12800" y="-6500" width="17029.5" height="8100" fill="#fff"/>
+<rect x="0.0" y="-6200.0" width="2000.0" height="6200.0" class="klinker"/>
+<rect x="420.0" y="-5300.0" width="880.0" height="2200.0" class="m" style="fill:#fff"/>
+<rect x="480.0" y="-5240.0" width="760.0" height="2080.0" class="duenn" style="fill:#dbe9f2"/>
+<line x1="480.0" y1="-3833.3" x2="1240.0" y2="-3833.3" class="duenn"/>
+<line x1="480.0" y1="-4566.7" x2="1240.0" y2="-4566.7" class="duenn"/>
+<line x1="860.0" y1="-3160.0" x2="860.0" y2="-5240.0" class="duenn"/>
+<rect x="-8200.0" y="-6200.0" width="8200.0" height="6200.0" class="klinker"/>
+<rect x="-3480.0" y="-2250.0" width="880.0" height="1350.0" class="m" style="fill:#fff"/>
+<rect x="-3420.0" y="-2190.0" width="760.0" height="1230.0" class="duenn" style="fill:#dbe9f2"/>
+<line x1="-3420.0" y1="-1350.0" x2="-2660.0" y2="-1350.0" class="duenn"/>
+<line x1="-3420.0" y1="-1800.0" x2="-2660.0" y2="-1800.0" class="duenn"/>
+<line x1="-3040.0" y1="-960.0" x2="-3040.0" y2="-2190.0" class="duenn"/>
+<rect x="-3480.0" y="-5350.0" width="880.0" height="1350.0" class="m" style="fill:#fff"/>
+<rect x="-3420.0" y="-5290.0" width="760.0" height="1230.0" class="duenn" style="fill:#dbe9f2"/>
+<line x1="-3420.0" y1="-4450.0" x2="-2660.0" y2="-4450.0" class="duenn"/>
+<line x1="-3420.0" y1="-4900.0" x2="-2660.0" y2="-4900.0" class="duenn"/>
+<line x1="-3040.0" y1="-4060.0" x2="-3040.0" y2="-5290.0" class="duenn"/>
+<rect x="-12200.0" y="-6200.0" width="4000.0" height="6200.0" class="klinker"/>
+<text x="-10200.0" y="-5800.0" font-size="85" text-anchor="middle" class="tg">Anbau (ragt nach links)</text>
+<text x="-4100.0" y="-5800.0" font-size="85" text-anchor="middle" class="tg">linke Hauswand</text>
+<line x1="-12500.0" y1="-6200.0" x2="2300.0" y2="-6200.0" class="dick"/>
+<line x1="2000.0" y1="0.0" x2="2000.0" y2="-6200.0" class="dick"/>
+<rect x="40.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
+<rect x="40.0" y="-2668.5" width="120.0" height="2518.5" class="holz" style="fill:#a87b4f"/>
+<rect x="1835.0" y="-150.0" width="120.0" height="150.0" class="stahl"/>
+<rect x="1835.0" y="-2632.6" width="120.0" height="2482.6" class="holz" style="fill:#a87b4f"/>
+<polygon points="0.0,-3050.0 2000.0,-3010.0 2000.0,-2632.6 0.0,-2747.5" class="holz" style="fill:#a87b4f"/>
+<rect x="2000.0" y="-2980.0" width="120.0" height="100.0" class="stahl"/>
+<rect x="1980.0" y="-4050.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
+<polygon points="0.0,-4050.0 2000.0,-4050.0 2000.0,-4010.0 0.0,-4010.0" class="m" style="fill:#9aa0a6"/>
+<line x1="0.0" y1="-2950.0" x2="0.0" y2="-4010.0" class="duenn"/>
+<line x1="111.1" y1="-2950.0" x2="111.1" y2="-4010.0" class="duenn"/>
+<line x1="222.2" y1="-2950.0" x2="222.2" y2="-4010.0" class="duenn"/>
+<line x1="333.3" y1="-2950.0" x2="333.3" y2="-4010.0" class="duenn"/>
+<line x1="444.4" y1="-2950.0" x2="444.4" y2="-4010.0" class="duenn"/>
+<line x1="555.6" y1="-2950.0" x2="555.6" y2="-4010.0" class="duenn"/>
+<line x1="666.7" y1="-2950.0" x2="666.7" y2="-4010.0" class="duenn"/>
+<line x1="777.8" y1="-2950.0" x2="777.8" y2="-4010.0" class="duenn"/>
+<line x1="888.9" y1="-2950.0" x2="888.9" y2="-4010.0" class="duenn"/>
+<line x1="1000.0" y1="-2950.0" x2="1000.0" y2="-4010.0" class="duenn"/>
+<line x1="1111.1" y1="-2950.0" x2="1111.1" y2="-4010.0" class="duenn"/>
+<line x1="1222.2" y1="-2950.0" x2="1222.2" y2="-4010.0" class="duenn"/>
+<line x1="1333.3" y1="-2950.0" x2="1333.3" y2="-4010.0" class="duenn"/>
+<line x1="1444.4" y1="-2950.0" x2="1444.4" y2="-4010.0" class="duenn"/>
+<line x1="1555.6" y1="-2950.0" x2="1555.6" y2="-4010.0" class="duenn"/>
+<line x1="1666.7" y1="-2950.0" x2="1666.7" y2="-4010.0" class="duenn"/>
+<line x1="1777.8" y1="-2950.0" x2="1777.8" y2="-4010.0" class="duenn"/>
+<line x1="1888.9" y1="-2950.0" x2="1888.9" y2="-4010.0" class="duenn"/>
+<line x1="2000.0" y1="-2950.0" x2="2000.0" y2="-4010.0" class="duenn"/>
+<rect x="-20.0" y="-4050.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
+<rect x="980.0" y="-4050.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
+<rect x="1980.0" y="-4050.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
+<rect x="-20.0" y="-4050.0" width="40.0" height="1200.0" class="m" style="fill:#9aa0a6"/>
+<polyline points="0.0,-3050.0 0.0,-2870.6 -271.2,-2870.6 -271.2,-2691.2 -542.4,-2691.2 -542.4,-2511.8 -813.5,-2511.8 -813.5,-2332.4 -1084.7,-2332.4 -1084.7,-2152.9 -1355.9,-2152.9 -1355.9,-1973.5 -1627.1,-1973.5 -1627.1,-1794.1 -1898.2,-1794.1 -1898.2,-1614.7 -2169.4,-1614.7 -2169.4,-1435.3 -2440.6,-1435.3 -2440.6,-1255.9 -2711.8,-1255.9 -2711.8,-1076.5 -2982.9,-1076.5 -2982.9,-897.1 -3254.1,-897.1 -3254.1,-717.6 -3525.3,-717.6 -3525.3,-538.2 -3796.5,-538.2 -3796.5,-358.8 -4067.6,-358.8 -4067.6,-179.4 -4338.8,-179.4 -4338.8,0.0" class="m" style="fill:none"/>
+<polygon points="0.0,-3050.0 0.0,-2750.0 -4338.8,0.0 -4038.8,0.0" class="m" style="fill:#c9cdd2"/>
+<line x1="0.0" y1="-3950.0" x2="-4338.8" y2="-900.0" class="m"/>
+<line x1="0.0" y1="-3050.0" x2="0.0" y2="-3950.0" class="m"/>
+<line x1="-4338.8" y1="0.0" x2="-4338.8" y2="-900.0" class="m"/>
+<line x1="-8700.0" y1="0.0" x2="2800.0" y2="0.0" class="dick"/>
+<line x1="0.0" y1="0.0" x2="0.0" y2="460.0" class="d"/>
+<line x1="-40.0" y1="440.0" x2="40.0" y2="360.0" class="mt"/>
+<line x1="100.0" y1="0.0" x2="100.0" y2="460.0" class="d"/>
+<line x1="60.0" y1="440.0" x2="140.0" y2="360.0" class="mt"/>
+<line x1="1895.0" y1="0.0" x2="1895.0" y2="460.0" class="d"/>
+<line x1="1855.0" y1="440.0" x2="1935.0" y2="360.0" class="mt"/>
+<line x1="2000.0" y1="0.0" x2="2000.0" y2="460.0" class="d"/>
+<line x1="1960.0" y1="440.0" x2="2040.0" y2="360.0" class="mt"/>
+<line x1="-80.0" y1="400.0" x2="2080.0" y2="400.0" class="d"/>
+<text x="50.0" y="370.0" font-size="80" text-anchor="middle" class="t">0,10</text>
+<text x="997.5" y="370.0" font-size="100" text-anchor="middle" class="t">1,79</text>
+<text x="1947.5" y="370.0" font-size="80" text-anchor="middle" class="t">0,10</text>
+<line x1="-40.0" y1="740.0" x2="40.0" y2="660.0" class="mt"/>
+<line x1="1960.0" y1="740.0" x2="2040.0" y2="660.0" class="mt"/>
+<line x1="-80.0" y1="700.0" x2="2080.0" y2="700.0" class="d"/>
+<text x="1000.0" y="670.0" font-size="100" text-anchor="middle" class="t">2,00</text>
+<polygon points="2700.0,0.0 2650.0,-80.0 2750.0,-80.0" class="m" style="fill:#000"/>
+<line x1="2580.0" y1="0.0" x2="2820.0" y2="0.0" class="m"/>
+<text x="2780.0" y="-100.0" font-size="95" text-anchor="start" class="t">±0,00  Terrasse</text>
+<polygon points="2700.0,-2632.6 2650.0,-2712.6 2750.0,-2712.6" class="m" style="fill:#000"/>
+<line x1="2580.0" y1="-2632.6" x2="2820.0" y2="-2632.6" class="m"/>
+<text x="2780.0" y="-2732.6" font-size="95" text-anchor="start" class="t">+2,63  UK Balkon vorne</text>
+<polygon points="2700.0,-3050.0 2650.0,-3130.0 2750.0,-3130.0" class="m" style="fill:#000"/>
+<line x1="2580.0" y1="-3050.0" x2="2820.0" y2="-3050.0" class="m"/>
+<text x="2780.0" y="-3150.0" font-size="95" text-anchor="start" class="t">+3,05  OK Belag hinten</text>
+<polygon points="2700.0,-3210.0 2650.0,-3290.0 2750.0,-3290.0" class="m" style="fill:#000"/>
+<line x1="2580.0" y1="-3210.0" x2="2820.0" y2="-3210.0" class="m"/>
+<text x="2780.0" y="-3310.0" font-size="95" text-anchor="start" class="t">+3,10  Türschwelle</text>
+<line x1="2700.0" y1="-3210.0" x2="2600.0" y2="-3100.0" class="d"/>
+<polygon points="2700.0,-4050.0 2650.0,-4130.0 2750.0,-4130.0" class="m" style="fill:#000"/>
+<line x1="2580.0" y1="-4050.0" x2="2820.0" y2="-4050.0" class="m"/>
+<text x="2780.0" y="-4150.0" font-size="95" text-anchor="start" class="t">+4,05  OK Geländer</text>
+<rect x="-12750" y="1040" width="16929.5" height="510" class="m" style="fill:#fff"/><text x="-12650" y="1190" font-size="130" class="t" font-weight="bold">Ansicht von links</text><text x="-12650" y="1330" font-size="95" class="t">Variante: A – 5,0 × 2,0 m, Treppe hinten am Überstand · Aufbau A · EPDM-Abdichtung + Holzdielen auf Stelzlagern</text><text x="-12650" y="1450" font-size="95" class="t">Balkon 5,00 × 2,00 m · Stützen 120×120 · Hauptträger 160×240 · Balken 60×120 (mm)</text><text x="-12650" y="1570" font-size="95" class="t">DIY-Balkon Wiedenbrück · Vorplanung, keine Ausführungsstatik · Maße in m · 16.12.2026</text><text x="4079.5" y="1190" font-size="110" class="t" text-anchor="end">M 1:50</text>
+</svg>

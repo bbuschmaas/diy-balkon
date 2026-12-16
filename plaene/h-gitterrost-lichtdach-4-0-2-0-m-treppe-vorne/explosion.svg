@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-839 -1742 3133 2475" width="313.3mm" height="247.5mm" class="plan">
+<defs>
+<style>
+.plan{background:#fff}
+.t{font-family:Arial,Helvetica,sans-serif;fill:#000}
+.tg{font-family:Arial,Helvetica,sans-serif;fill:#666}
+.m{stroke:#000;stroke-width:12;fill:none}
+.dick{stroke:#000;stroke-width:30;fill:none}
+.duenn{stroke:#000;stroke-width:6;fill:none}
+.mt{stroke:#000;stroke-width:14}
+.d{stroke:#000;stroke-width:5;fill:none}
+.v{stroke:#000;stroke-width:8;stroke-dasharray:60 40;fill:none}
+.a{stroke:#555;stroke-width:6;stroke-dasharray:200 40 20 40;fill:none}
+.hell{stroke:#888;stroke-width:6;fill:none}
+.wand{stroke:#000;stroke-width:25;fill:url(#schraffur)}
+.klinker{stroke:#000;stroke-width:12;fill:url(#klinker)}
+.holz{stroke:#000;stroke-width:10;fill:#e9d3a6}
+.holzS{stroke:#000;stroke-width:10;fill:url(#holzschnitt)}
+.stahl{stroke:#000;stroke-width:8;fill:#c9cdd2}
+.beton{stroke:#000;stroke-width:10;fill:url(#beton)}
+.glas{stroke:#000;stroke-width:8;fill:#dbe9f2}
+</style>
+<pattern id="schraffur" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="80" height="80" fill="#f2f2f2"/><line x1="0" y1="0" x2="0" y2="80" stroke="#000" stroke-width="6"/></pattern>
+<pattern id="klinker" width="250" height="81" patternUnits="userSpaceOnUse"><rect width="250" height="81" fill="#f6e4dc"/><path d="M0 0H250M0 40.5H250M0 0V40.5M125 40.5V81" stroke="#b07060" stroke-width="4" fill="none"/></pattern>
+<pattern id="holzschnitt" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="60" height="60" fill="#e9d3a6"/><line x1="0" y1="0" x2="0" y2="60" stroke="#8a6a3a" stroke-width="5"/></pattern>
+<pattern id="beton" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="#eee"/><circle cx="30" cy="30" r="8" fill="#888"/><circle cx="90" cy="70" r="6" fill="#888"/><circle cx="50" cy="100" r="5" fill="#888"/></pattern>
+<marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker>
+</defs>
+<rect x="-839.4228634059949" y="-1742" width="3133.4533479473216" height="2475" fill="#fff"/>
+<polygon points="-459.0,-35.0 -355.1,25.0 -459.0,85.0 -562.9,25.0" class="duenn" style="fill:#a87b4f"/>
+<polygon points="-355.1,525.0 -355.1,25.0 -459.0,85.0 -459.0,585.0" class="duenn" style="fill:rgb(126,92,59)"/>
+<polygon points="-562.9,525.0 -459.0,585.0 -459.0,85.0 -562.9,25.0" class="duenn" style="fill:rgb(148,108,70)"/>
+<polygon points="-632.2,-471.0 407.0,129.0 303.1,189.0 -736.1,-411.0" class="duenn" style="fill:#e3c58f"/>
+<polygon points="407.0,369.0 407.0,129.0 303.1,189.0 303.1,429.0" class="duenn" style="fill:rgb(170,148,107)"/>
+<polygon points="-736.1,-171.0 303.1,429.0 303.1,189.0 -736.1,-411.0" class="duenn" style="fill:rgb(200,173,126)"/>
+<polygon points="103.9,-1056.0 155.9,-1026.0 -623.5,-576.0 -675.5,-606.0" class="duenn" style="fill:#e3c58f"/>
+<polygon points="155.9,-906.0 155.9,-1026.0 -623.5,-576.0 -623.5,-456.0" class="duenn" style="fill:rgb(170,148,107)"/>
+<polygon points="-675.5,-486.0 -623.5,-456.0 -623.5,-576.0 -675.5,-606.0" class="duenn" style="fill:rgb(200,173,126)"/>
+<polygon points="536.9,-806.0 588.9,-776.0 -190.5,-326.0 -242.5,-356.0" class="duenn" style="fill:#e3c58f"/>
+<polygon points="588.9,-656.0 588.9,-776.0 -190.5,-326.0 -190.5,-206.0" class="duenn" style="fill:rgb(170,148,107)"/>
+<polygon points="-242.5,-236.0 -190.5,-206.0 -190.5,-326.0 -242.5,-356.0" class="duenn" style="fill:rgb(200,173,126)"/>
+<polygon points="0.0,-1292.0 1039.2,-692.0 259.8,-242.0 -779.4,-842.0" class="duenn" style="fill:#dcecf4"/>
+<polygon points="1039.2,-676.0 1039.2,-692.0 259.8,-242.0 259.8,-226.0" class="duenn" style="fill:rgb(165,177,183)"/>
+<polygon points="-779.4,-826.0 259.8,-226.0 259.8,-242.0 -779.4,-842.0" class="duenn" style="fill:rgb(194,208,215)"/>
+<polygon points="103.9,-1432.0 155.9,-1402.0 -623.5,-952.0 -675.5,-982.0" class="duenn" style="fill:#b8bcc2"/>
+<polygon points="155.9,-1362.0 155.9,-1402.0 -623.5,-952.0 -623.5,-912.0" class="duenn" style="fill:rgb(138,141,146)"/>
+<polygon points="-675.5,-942.0 -623.5,-912.0 -623.5,-952.0 -675.5,-982.0" class="duenn" style="fill:rgb(162,165,171)"/>
+<polygon points="536.9,-1182.0 588.9,-1152.0 -190.5,-702.0 -242.5,-732.0" class="duenn" style="fill:#b8bcc2"/>
+<polygon points="588.9,-1112.0 588.9,-1152.0 -190.5,-702.0 -190.5,-662.0" class="duenn" style="fill:rgb(138,141,146)"/>
+<polygon points="-242.5,-692.0 -190.5,-662.0 -190.5,-702.0 -242.5,-732.0" class="duenn" style="fill:rgb(162,165,171)"/>
+<polygon points="0.0,-1682.0 1039.2,-1082.0 1034.0,-1079.0 -5.2,-1679.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="1039.2,-1052.0 1039.2,-1082.0 1034.0,-1079.0 1034.0,-1049.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-5.2,-1649.0 1034.0,-1049.0 1034.0,-1079.0 -5.2,-1679.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-52.0,-1652.0 987.3,-1052.0 982.1,-1049.0 -57.2,-1649.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="987.3,-1022.0 987.3,-1052.0 982.1,-1049.0 982.1,-1019.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-57.2,-1619.0 982.1,-1019.0 982.1,-1049.0 -57.2,-1649.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-103.9,-1622.0 935.3,-1022.0 930.1,-1019.0 -109.1,-1619.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="935.3,-992.0 935.3,-1022.0 930.1,-1019.0 930.1,-989.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-109.1,-1589.0 930.1,-989.0 930.1,-1019.0 -109.1,-1619.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-155.9,-1592.0 883.3,-992.0 878.1,-989.0 -161.1,-1589.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="883.3,-962.0 883.3,-992.0 878.1,-989.0 878.1,-959.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-161.1,-1559.0 878.1,-959.0 878.1,-989.0 -161.1,-1589.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-207.8,-1562.0 831.4,-962.0 826.2,-959.0 -213.0,-1559.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="831.4,-932.0 831.4,-962.0 826.2,-959.0 826.2,-929.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-213.0,-1529.0 826.2,-929.0 826.2,-959.0 -213.0,-1559.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-259.8,-1532.0 779.4,-932.0 774.2,-929.0 -265.0,-1529.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="779.4,-902.0 779.4,-932.0 774.2,-929.0 774.2,-899.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-265.0,-1499.0 774.2,-899.0 774.2,-929.0 -265.0,-1529.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-311.8,-1502.0 727.5,-902.0 722.3,-899.0 -317.0,-1499.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="727.5,-872.0 727.5,-902.0 722.3,-899.0 722.3,-869.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-317.0,-1469.0 722.3,-869.0 722.3,-899.0 -317.0,-1499.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-363.7,-1472.0 675.5,-872.0 670.3,-869.0 -368.9,-1469.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="675.5,-842.0 675.5,-872.0 670.3,-869.0 670.3,-839.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-368.9,-1439.0 670.3,-839.0 670.3,-869.0 -368.9,-1469.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-415.7,-1442.0 623.5,-842.0 618.3,-839.0 -420.9,-1439.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="623.5,-812.0 623.5,-842.0 618.3,-839.0 618.3,-809.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-420.9,-1409.0 618.3,-809.0 618.3,-839.0 -420.9,-1439.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-467.7,-1412.0 571.6,-812.0 566.4,-809.0 -472.8,-1409.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="571.6,-782.0 571.6,-812.0 566.4,-809.0 566.4,-779.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-472.8,-1379.0 566.4,-779.0 566.4,-809.0 -472.8,-1409.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-519.6,-1382.0 519.6,-782.0 514.4,-779.0 -524.8,-1379.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="519.6,-752.0 519.6,-782.0 514.4,-779.0 514.4,-749.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-524.8,-1349.0 514.4,-749.0 514.4,-779.0 -524.8,-1379.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-571.6,-1352.0 467.7,-752.0 462.5,-749.0 -576.8,-1349.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="467.7,-722.0 467.7,-752.0 462.5,-749.0 462.5,-719.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-576.8,-1319.0 462.5,-719.0 462.5,-749.0 -576.8,-1349.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-623.5,-1322.0 415.7,-722.0 410.5,-719.0 -628.7,-1319.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="415.7,-692.0 415.7,-722.0 410.5,-719.0 410.5,-689.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-628.7,-1289.0 410.5,-689.0 410.5,-719.0 -628.7,-1319.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-675.5,-1292.0 363.7,-692.0 358.5,-689.0 -680.7,-1289.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="363.7,-662.0 363.7,-692.0 358.5,-689.0 358.5,-659.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-680.7,-1259.0 358.5,-659.0 358.5,-689.0 -680.7,-1289.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polygon points="-727.5,-1262.0 311.8,-662.0 306.6,-659.0 -732.7,-1259.0" class="duenn" style="fill:#9ea4aa"/>
+<polygon points="311.8,-632.0 311.8,-662.0 306.6,-659.0 306.6,-629.0" class="duenn" style="fill:rgb(119,123,128)"/>
+<polygon points="-732.7,-1229.0 306.6,-629.0 306.6,-659.0 -732.7,-1259.0" class="duenn" style="fill:rgb(139,144,150)"/>
+<polyline points="-459.0,335.0 1129.2,335.0 1159.2,335.0" class="d" style="fill:none"/>
+<circle cx="-458.9934640057525" cy="334.99999999999994" r="6" fill="#000"/>
+<text x="1169.2" y="347.0" font-size="44" text-anchor="start" class="t">Stütze 120×120 Eiche</text>
+<polyline points="303.1,309.0 1129.2,275.0 1159.2,275.0" class="d" style="fill:none"/>
+<circle cx="303.10889132455355" cy="308.99999999999994" r="6" fill="#000"/>
+<text x="1169.2" y="287.0" font-size="44" text-anchor="start" class="t">Hauptträger 120×240 Fichte KVH</text>
+<polyline points="-190.5,-266.0 1129.2,-266.0 1159.2,-266.0" class="d" style="fill:none"/>
+<circle cx="-190.52558883257657" cy="-266" r="6" fill="#000"/>
+<text x="1169.2" y="-254.0" font-size="44" text-anchor="start" class="t">Balken 60×120 Fichte KVH, Abstand ≤ 0,50 m</text>
+<polyline points="649.5,-459.0 1129.2,-459.0 1159.2,-459.0" class="d" style="fill:none"/>
+<circle cx="649.519052838329" cy="-459.00000000000006" r="6" fill="#000"/>
+<text x="1169.2" y="-447.0" font-size="44" text-anchor="start" class="t">Polycarbonat-Stegplatten 16 mm klar</text>
+<polyline points="649.5,-647.0 1129.2,-647.0 1159.2,-647.0" class="d" style="fill:none"/>
+<circle cx="649.519052838329" cy="-647" r="6" fill="#000"/>
+<text x="1169.2" y="-635.0" font-size="44" text-anchor="start" class="t">Alu-Deckprofil + Keil-Distanzleiste ab 40 mm</text>
+<polyline points="649.5,-842.0 1129.2,-842.0 1159.2,-842.0" class="d" style="fill:none"/>
+<circle cx="649.519052838329" cy="-841.9999999999999" r="6" fill="#000"/>
+<text x="1169.2" y="-830.0" font-size="44" text-anchor="start" class="t">Pressrost verzinkt 30 mm, Masche 30/10</text>
+<rect x="-829.4228634059949" y="645" width="3113.4533479473216" height="78" class="m" style="fill:#fff"/><text x="-809.4228634059949" y="675" font-size="26" class="t" font-weight="bold">Explosionsdarstellung Aufbau H</text><text x="-809.4228634059949" y="703" font-size="19" class="t">H · Gitterrost + Lichtdach aus Stegplatten</text><text x="-809.4228634059949" y="727" font-size="19" class="t">Ausschnitt ca. 1,2 × 0,9 m, Schichten auseinandergezogen; Aufbauhöhe über Balken 0,09 m</text><text x="2264.0304845413266" y="675" font-size="22" class="t" text-anchor="end">M 1:10</text>
+</svg>

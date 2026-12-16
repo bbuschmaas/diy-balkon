@@ -2,7 +2,7 @@ import type { Projekt } from '../model/projekt';
 import type { Aufbau } from '../model/aufbau';
 import { HAUS } from '../model/haus';
 import { HOLZARTEN } from '../model/holz';
-import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND } from '../model/geometrie';
+import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrMitte, treppenEcken } from '../model/geometrie';
 import type { P2, TreppenGeometrie } from '../model/geometrie';
 import { MM, Zeichnung, fm } from './svg';
 
@@ -38,16 +38,7 @@ function untertitel(p: Projekt, extra: string[] = []): string[] {
 
 const X = (m: number) => m * MM;
 
-/** Eckpunkte des Treppenlaufs im Grundriss. */
-export function treppenEcken(t: TreppenGeometrie): P2[] {
-  const { start: s, u, n, breite: b, lauflaenge: L } = t;
-  return [
-    s,
-    { x: s.x + u.x * b, z: s.z + u.z * b },
-    { x: s.x + u.x * b + n.x * L, z: s.z + u.z * b + n.z * L },
-    { x: s.x + n.x * L, z: s.z + n.z * L },
-  ];
-}
+export { treppenEcken };
 
 // ---------------------------------------------------------------- Grundriss
 
@@ -65,19 +56,28 @@ function grundriss(p: Projekt): string {
   z.rechteck(X(nb), X(nt - wd), X(bR), X(wd), 'wand');
   // Türen
   const tr = k.haus.tuerRueckBreite, tRe = k.haus.tuerRechtsBreite;
-  const xT0 = nb / 2 - tr / 2;
+  const xT0 = k.haus.tuerRueckAbstand;
   z.rechteck(X(xT0), X(-wd) - 5, X(tr), X(wd) + 10, 'm', '#fff');
   for (const [hx, dir] of [[xT0, 1], [xT0 + tr, -1]] as const) {
     const l = tr / 2;
     z.linie(X(hx), X(-wd), X(hx), X(-wd - l), 'm');
     z.roh(`<path d="M${X(hx)} ${X(-wd - l)} A ${X(l)} ${X(l)} 0 0 ${dir > 0 ? 1 : 0} ${X(hx + dir * l)} ${X(-wd)}" class="duenn"/>`);
   }
-  const zT0 = nt / 2 - tRe / 2;
+  const zT0 = k.haus.tuerRechtsAbstand;
   z.rechteck(X(nb) - 5, X(zT0), X(wd) + 10, X(tRe), 'm', '#fff');
   z.linie(X(nb + wd), X(zT0 + tRe), X(nb + wd + tRe), X(zT0 + tRe), 'm');
   z.roh(`<path d="M${X(nb + wd + tRe)} ${X(zT0 + tRe)} A ${X(tRe)} ${X(tRe)} 0 0 0 ${X(nb + wd)} ${X(zT0)}" class="duenn"/>`);
-  z.text(X(nb / 2), X(-wd - 0.95), `Tür ${fm(tr)} (2-flg.)`, { anker: 'middle', groesse: 95 });
-  z.text(X(nb + wd + 0.15), X(nt / 2 + 0.05), `Haupttür ${fm(tRe)}`, { groesse: 95 });
+  z.text(X(xT0 + tr / 2), X(-wd - 0.95), `Tür ${fm(tr)} (2-flg.)`, { anker: 'middle', groesse: 95 });
+  z.text(X(nb + wd + 0.15), X(zT0 + tRe / 2 + 0.05), `Haupttür ${fm(tRe)}`, { groesse: 95 });
+  // Bestand: Terrasse (gestrichelt), Fallrohr, Baum
+  const tt = k.haus.terrasseTiefe;
+  z.rechteck(0, 0, X(nb), X(tt), 'v');
+  z.text(X(0.1), X(tt) - 60, 'Terrasse (Bestand)', { groesse: 85, cls: 'tg' });
+  const fr = fallrohrMitte(k);
+  z.text(X(-0.15), X(-0.3), `Fallrohr Ø ${(HAUS.fallrohrD * 100).toFixed(0)} cm (Bestand)`, { anker: 'end', groesse: 80 });
+  const bm = baumMitte(k), br = HAUS.baumStammD / 2;
+  z.polygon(Array.from({ length: 12 }, (_, i) => [X(bm.x + br * Math.cos((i * Math.PI) / 6)), X(bm.z + br * Math.sin((i * Math.PI) / 6))] as [number, number]), 'm', '#8a6a4a');
+  z.text(X(bm.x + br + 0.1), X(bm.z) + 30, `Baum (${fm(k.haus.baumAbstand)} m vor Terrasse)`, { groesse: 85 });
   z.text(X(nb + bR / 2 + 0.2), X(-0.8), 'Haus OG', { anker: 'middle', cls: 'tg' });
 
   // Balkonfläche, Belag
@@ -99,6 +99,7 @@ function grundriss(p: Projekt): string {
     z.rechteck(X(sx - sb / 2), X(sz - sh / 2), X(sb), X(sh), 'm', '#6b4a2b');
   }
   z.rechteck(X(g.x0), X(g.z0), X(g.laenge), X(g.tiefe), 'dick');
+  z.roh(`<circle cx="${X(fr.x)}" cy="${X(fr.z)}" r="${X(HAUS.fallrohrD / 2)}" class="m" style="fill:#9aa0a6"/>`);
   // Rinne + Fallrohr
   z.rechteck(X(g.x0), X(g.z1), X(g.laenge), 100, 'duenn', '#dde');
   const xFr = g.stuetzenX[0] + sb / 2 + 0.06;
@@ -245,13 +246,15 @@ function ansichtVorne(p: Projekt): string {
   const xMin = Math.min(g.x0, ...ecken.map((q) => q.x), -1.5);
   const xMax = Math.max(nb + bR, ...ecken.map((q) => q.x));
 
-  fassade(z, [{ a0: 0, a1: nb }, { a0: nb, a1: nb + bR }]);
+  fassade(z, [{ a0: -HAUS.anbauBreite, a1: 0, cls: 'hell' }, { a0: 0, a1: nb }, { a0: nb, a1: nb + bR }]);
+  z.text(X(-HAUS.anbauBreite / 2), -X(HAUS.traufe - 0.4), `Anbau (${fm(HAUS.tiefeHinten)} m zurückgesetzt)`, { anker: 'middle', cls: 'tg', groesse: 85 });
   z.linie(X(-0.3), -X(HAUS.traufe), X(nb + bR + 0.3), -X(HAUS.traufe), 'dick');
   z.polygon([[X(-0.3), -X(HAUS.traufe)], [X(nb + bR + 0.3), -X(HAUS.traufe)], [X(nb + bR + 0.3), -X(HAUS.traufe + 0.35)], [X(-0.3), -X(HAUS.traufe + 0.35)]], 'm', '#7a3b2e');
   z.text(X(nb + bR), -X(HAUS.traufe + 0.5), 'Traufe/Dach angenommen', { anker: 'end', cls: 'tg', groesse: 85 });
   // Öffnungen
-  tuerAnsicht(z, nb / 2 - k.haus.tuerRueckBreite / 2, k.haus.tuerRueckBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 2);
+  tuerAnsicht(z, k.haus.tuerRueckAbstand, k.haus.tuerRueckBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 2);
   tuerAnsicht(z, nb / 2 - HAUS.egTuerBreite / 2, HAUS.egTuerBreite, 0, HAUS.egTuerHoehe, 2);
+  z.rechteck(X(k.haus.fallrohrX - HAUS.fallrohrD / 2), -X(HAUS.traufe), X(HAUS.fallrohrD), X(HAUS.traufe), 'stahl');
   tuerAnsicht(z, nb + bR / 2 - HAUS.ogFensterBreite / 2, HAUS.ogFensterBreite, k.haus.hoeheOG + HAUS.ogFensterBruestung, HAUS.ogFensterHoehe, 2);
   tuerAnsicht(z, nb + bR / 2 - HAUS.egFensterBreite / 2, HAUS.egFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 2);
 
@@ -315,16 +318,21 @@ function ansichtLinks(p: Projekt): string {
   const { k, grundriss: g, hoehen: h, treppe: t, statik: s } = p;
   const z = new Zeichnung();
   const nt = k.haus.nischeTiefe;
-  const tHaus = 4.0;
+  const tHaus = HAUS.tiefeHinten;
   const ecken = t.gueltig ? treppenEcken(t) : [];
   const aMax = Math.max(g.z1, nt, ...ecken.map((q) => q.z)) + 0.3;
 
   // Hintergrund: rechte Nischenwand mit Haupttür, Seitenwand Haus
   fassade(z, [{ a0: 0, a1: nt }]);
-  tuerAnsicht(z, nt / 2 - k.haus.tuerRechtsBreite / 2, k.haus.tuerRechtsBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 1);
+  tuerAnsicht(z, k.haus.tuerRechtsAbstand, k.haus.tuerRechtsBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 1);
   if (g.x0 < 0 || true) fassade(z, [{ a0: -tHaus, a1: 0 }]);
-  z.text(X(-tHaus / 2), -X(HAUS.traufe - 0.4), 'linke Hauswand (Fenster nicht erfasst)', { anker: 'middle', cls: 'tg', groesse: 85 });
-  z.linie(X(-tHaus - 0.3), -X(HAUS.traufe), X(nt + 0.3), -X(HAUS.traufe), 'dick');
+  const aLF = -(HAUS.linksFensterAbstand + HAUS.linksFensterBreite);
+  tuerAnsicht(z, aLF, HAUS.linksFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 1);
+  tuerAnsicht(z, aLF, HAUS.linksFensterBreite, k.haus.hoeheOG + HAUS.ogFensterBruestung, HAUS.ogFensterHoehe, 1);
+  fassade(z, [{ a0: -tHaus - HAUS.anbauTiefe, a1: -tHaus }]);
+  z.text(X(-tHaus - HAUS.anbauTiefe / 2), -X(HAUS.traufe - 0.4), 'Anbau (ragt nach links)', { anker: 'middle', cls: 'tg', groesse: 85 });
+  z.text(X(-tHaus / 2), -X(HAUS.traufe - 0.4), 'linke Hauswand', { anker: 'middle', cls: 'tg', groesse: 85 });
+  z.linie(X(-tHaus - HAUS.anbauTiefe - 0.3), -X(HAUS.traufe), X(nt + 0.3), -X(HAUS.traufe), 'dick');
   z.linie(X(nt), 0, X(nt), -X(HAUS.traufe), 'dick');
 
   if (t.gueltig && t.kante === 'rechts') treppeFrontal(z, t, t.start.z);
@@ -370,7 +378,7 @@ function schnitt(p: Projekt): string {
   const xs = schnittX(p);
   const hOG = k.haus.hoeheOG;
   const schwelle = hOG + k.haus.schwelleUeberFFB;
-  const imTuerbereich = Math.abs(xs - k.haus.nischeBreite / 2) < k.haus.tuerRueckBreite / 2;
+  const imTuerbereich = Math.abs(xs - (k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2)) < k.haus.tuerRueckBreite / 2;
   const oben = schwelle + k.haus.tuerHoehe + 0.4;
 
   // Wand im Schnitt

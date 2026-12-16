@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Projekt } from '../model/projekt';
 import { HAUS } from '../model/haus';
 import { HOLZARTEN } from '../model/holz';
-import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND } from '../model/geometrie';
+import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrMitte } from '../model/geometrie';
 
 export interface Ansichtsoptionen {
   hausZeigen: boolean;
@@ -284,16 +284,50 @@ export class Szene3D {
     }
     // Öffnungen
     const og = k.haus.hoeheOG + k.haus.schwelleUeberFFB;
-    this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(nb / 2, og, 0.04), 0);
+    const xTM = k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2;
+    this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(xTM, og, 0.04), 0);
     this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0.04), 0);
-    this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb - 0.04, og, nt / 2), -Math.PI / 2);
+    this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb - 0.04, og, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
     this.fenster(this.haus, HAUS.ogFensterBreite, HAUS.ogFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, k.haus.hoeheOG + HAUS.ogFensterBruestung, nt + 0.04), 0);
     this.fenster(this.haus, HAUS.egFensterBreite, HAUS.egFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, HAUS.egFensterBruestung, nt + 0.04), 0);
     // Terrasse
     const ter = gitterTextur('#b9b4ab', '#8f8a82', 4);
-    const tz1 = Math.max(nt, p.grundriss.z1) + 1.0;
-    const tx0 = Math.min(0, p.grundriss.x0) - 0.5;
-    this.box(this.haus, nb - tx0, 0.04, tz1, this.mat('#ffffff', { textur: ter }), (nb + tx0) / 2, 0.0, tz1 / 2, false).receiveShadow = true;
+    // Linke Hauswand: Fenster EG + OG
+    const zLF = -(HAUS.linksFensterAbstand + HAUS.linksFensterBreite / 2);
+    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.egFensterHoehe, 1, new THREE.Vector3(-0.04, HAUS.egFensterBruestung, zLF), -Math.PI / 2);
+    this.fenster(this.haus, HAUS.linksFensterBreite, HAUS.ogFensterHoehe, 1, new THREE.Vector3(-0.04, k.haus.hoeheOG + HAUS.ogFensterBruestung, zLF), -Math.PI / 2);
+    // Anbau hinten links (Klinker, gleiche Höhe)
+    const aB = HAUS.anbauBreite, aT = HAUS.anbauTiefe, aZ = -tH - aT / 2;
+    this.box(this.haus, aB, tr, aT, kl, -aB / 2, tr / 2, aZ);
+    const aHalb = aT / 2 + ue, aFl = Math.hypot(aHalb, firstH);
+    for (const s of [-1, 1]) {
+      const m = this.box(this.haus, aB + ue, 0.12, aFl, dachMat, -aB / 2 - ue / 2, tr + firstH / 2, aZ + (s * aHalb) / 2);
+      m.rotation.x = s * Math.atan2(firstH, aHalb);
+    }
+    const aGiebel = new THREE.Shape();
+    aGiebel.moveTo(-aT / 2, 0); aGiebel.lineTo(aT / 2, 0); aGiebel.lineTo(0, firstH - 0.05); aGiebel.closePath();
+    const aGm = new THREE.Mesh(new THREE.ShapeGeometry(aGiebel), this.mat('#a0523d'));
+    aGm.position.set(-aB - 0.005, tr, aZ);
+    aGm.rotation.y = -Math.PI / 2;
+    (aGm.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    this.haus.add(aGm);
+    const tt = k.haus.terrasseTiefe;
+    this.box(this.haus, nb, 0.04, tt, this.mat('#ffffff', { textur: ter }), nb / 2, 0.0, tt / 2, false).receiveShadow = true;
+    // Fallrohr (Bestand)
+    const fr = fallrohrMitte(k);
+    const rohr = new THREE.Mesh(new THREE.CylinderGeometry(HAUS.fallrohrD / 2, HAUS.fallrohrD / 2, tr, 16), this.mat('#9aa0a6', { metall: true }));
+    rohr.position.set(fr.x, tr / 2, fr.z);
+    rohr.castShadow = true;
+    this.haus.add(rohr);
+    // Baum
+    const bm = baumMitte(k);
+    const stammH = 3.5;
+    const stamm = new THREE.Mesh(new THREE.CylinderGeometry(HAUS.baumStammD / 2 * 0.8, HAUS.baumStammD / 2, stammH, 16), this.mat('#6b4f36', { rau: 0.9, transparent: 0.5 }));
+    stamm.position.set(bm.x, stammH / 2, bm.z);
+    this.haus.add(stamm);
+    const krone = new THREE.Mesh(new THREE.SphereGeometry(HAUS.baumKroneD / 2, 20, 14), this.mat('#4f7a3a', { transparent: 0.3, rau: 0.9 }));
+    krone.position.set(bm.x, stammH + HAUS.baumKroneD / 2 - 0.5, bm.z);
+    this.haus.add(krone);
   }
 
   // ------------------------------------------------------------- Balkon

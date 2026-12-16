@@ -1,8 +1,9 @@
 import type { Konfiguration } from './konfiguration';
 import { HOLZARTEN } from './holz';
+import { HAUS } from './haus';
 import { aufbau, aufbauDicke, type Aufbau } from './aufbau';
 import {
-  berechneGrundriss, berechneHoehen, berechneTreppe, gelaenderAbschnitte, STUETZENFUSS_HOEHE,
+  abstandZuRechteck, baumMitte, berechneGrundriss, berechneHoehen, berechneTreppe, fallrohrMitte, gelaenderAbschnitte, STUETZENFUSS_HOEHE, treppenEcken,
   type Gelaenderabschnitt, type Grundriss, type Hoehen, type TreppenGeometrie,
 } from './geometrie';
 import { berechneStatik, type Statikergebnis } from '../calc/statik';
@@ -60,6 +61,33 @@ export function berechneProjekt(k: Konfiguration): Projekt {
   return { k, aufbau: a, grundriss: g, hoehen, statik, treppe, gelaender, material, hinweise };
 }
 
+/** Kollisionen mit Bestand: Fallrohr an der Rückwand und Baum vor der Terrasse. */
+function pruefeBestand(k: Konfiguration, g: Grundriss, s: Statikergebnis, treppe: TreppenGeometrie): Hinweis[] {
+  const out: Hinweis[] = [];
+  const cm = (x: number) => `${Math.max(0, x * 100).toFixed(0)} cm`;
+  const fr = fallrohrMitte(k), rF = HAUS.fallrohrD / 2;
+  if (fr.x + rF > g.x0 && fr.x - rF < g.x1) {
+    out.push({ stufe: 'warnung', text: `Das bestehende Fallrohr (${cm(fr.x)} ab linker Ecke) läuft durch die Balkonebene. Entweder mit Manschette durch Belag und Abdichtung führen, den Balkon dort ausklinken oder das Fallrohr versetzen.` });
+  }
+  const sb = s.stuetze.b / 1000, sh = s.stuetze.h / 1000, fs = s.fundamentSeite;
+  for (const sx of g.stuetzenX) for (const sz of g.stuetzenZ) {
+    const dS = abstandZuRechteck(fr, sx - sb / 2, sx + sb / 2, sz - sh / 2, sz + sh / 2) - rF;
+    if (dS < 0.05) out.push({ stufe: 'warnung', text: `Stütze bei x = ${cm(sx)} steht nur ${cm(dS)} neben dem Fallrohr. Einrückung ändern oder Fallrohr versetzen.` });
+    else if (abstandZuRechteck(fr, sx - fs / 2, sx + fs / 2, sz - fs / 2, sz + fs / 2) < rF + 0.1) out.push({ stufe: 'info', text: `Punktfundament bei x = ${cm(sx)} liegt am Fallrohr: Lage der Grundleitung vor dem Graben prüfen.` });
+  }
+  if (treppe.gueltig && treppe.kante === 'hinten') {
+    const zEnde = treppe.start.z - treppe.lauflaenge;
+    if (zEnde < -HAUS.linksFensterAbstand) out.push({ stufe: 'info', text: `Die Treppe läuft an der linken Hauswand am EG-Fenster (${cm(HAUS.linksFensterAbstand)} hinter der Ecke) vorbei. Abstand zur Wand und Sicht/Einbruchschutz prüfen.` });
+  }
+  if (treppe.gueltig) {
+    const e = treppenEcken(treppe), bm = baumMitte(k);
+    const d = abstandZuRechteck(bm, Math.min(...e.map((q) => q.x)), Math.max(...e.map((q) => q.x)), Math.min(...e.map((q) => q.z)), Math.max(...e.map((q) => q.z))) - HAUS.baumStammD / 2;
+    if (d <= 0) out.push({ stufe: 'fehler', text: 'Die Treppe trifft den Baumstamm. Treppe verschieben oder andere Kante wählen.' });
+    else if (d < 0.5) out.push({ stufe: 'warnung', text: `Die Treppe ist nur ${cm(d)} vom Baumstamm entfernt (Wurzeln beim Fundament, Äste über dem Lauf).` });
+  }
+  return out;
+}
+
 function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s: Statikergebnis, treppe: TreppenGeometrie): Hinweis[] {
   const out: Hinweis[] = [];
   const t = k.tragwerk;
@@ -67,6 +95,7 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
 
   if (g.einrueckungGekappt) out.push({ stufe: 'warnung', text: 'Die Stützen-Einrückungen sind zusammen größer als Balkonlänge bzw. -tiefe; sie wurden für die Berechnung verkleinert. Einrückungen anpassen.' });
   if (!treppe.gueltig) out.push({ stufe: 'fehler', text: `Treppe: ${treppe.meldung}` });
+  out.push(...pruefeBestand(k, g, s, treppe));
   for (const b of [s.balken, s.traeger, s.stuetze]) {
     if (!b.ok) out.push({ stufe: 'fehler', text: `${b.name}: Ausnutzung ${(b.etaMax * 100).toFixed(0)} % > 100 %${b.auto ? ' – auch der größte Standardquerschnitt reicht nicht. Mehr Stützen, geringere Einrückung oder Brettschichtholz wählen.' : ' – Querschnitt vergrößern oder auf „automatisch“ stellen.'}` });
   }
