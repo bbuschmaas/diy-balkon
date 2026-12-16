@@ -66,7 +66,7 @@ function pruefeBestand(k: Konfiguration, g: Grundriss, s: Statikergebnis, treppe
   const out: Hinweis[] = [];
   const cm = (x: number) => `${Math.max(0, x * 100).toFixed(0)} cm`;
   const fr = fallrohrMitte(k), rF = HAUS.fallrohrD / 2;
-  if (fr.x > g.x0 && fr.x < g.x1) {
+  if (fr.x + rF > g.x0 && fr.x - rF < g.x1) {
     out.push({ stufe: 'warnung', text: `Das bestehende Fallrohr (${cm(fr.x)} ab linker Ecke) läuft durch die Balkonebene. Entweder mit Manschette durch Belag und Abdichtung führen, den Balkon dort ausklinken oder das Fallrohr versetzen.` });
   }
   const sb = s.stuetze.b / 1000, sh = s.stuetze.h / 1000, fs = s.fundamentSeite;
