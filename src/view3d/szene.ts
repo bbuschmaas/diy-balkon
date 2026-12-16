@@ -286,7 +286,7 @@ export class Szene3D {
     const og = k.haus.hoeheOG + k.haus.schwelleUeberFFB;
     const xTM = k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2;
     this.fenster(this.haus, k.haus.tuerRueckBreite, k.haus.tuerHoehe, 2, new THREE.Vector3(xTM, og, 0.04), 0);
-    this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(xTM, 0, 0.04), 0);
+    this.fenster(this.haus, HAUS.egTuerBreite, HAUS.egTuerHoehe, 2, new THREE.Vector3(nb / 2, 0, 0.04), 0);
     this.fenster(this.haus, k.haus.tuerRechtsBreite, k.haus.tuerHoehe, 1, new THREE.Vector3(nb - 0.04, og, k.haus.tuerRechtsAbstand + k.haus.tuerRechtsBreite / 2), -Math.PI / 2);
     this.fenster(this.haus, HAUS.ogFensterBreite, HAUS.ogFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, k.haus.hoeheOG + HAUS.ogFensterBruestung, nt + 0.04), 0);
     this.fenster(this.haus, HAUS.egFensterBreite, HAUS.egFensterHoehe, 2, new THREE.Vector3(nb + bR / 2, HAUS.egFensterBruestung, nt + 0.04), 0);

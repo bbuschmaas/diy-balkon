@@ -252,9 +252,8 @@ function ansichtVorne(p: Projekt): string {
   z.polygon([[X(-0.3), -X(HAUS.traufe)], [X(nb + bR + 0.3), -X(HAUS.traufe)], [X(nb + bR + 0.3), -X(HAUS.traufe + 0.35)], [X(-0.3), -X(HAUS.traufe + 0.35)]], 'm', '#7a3b2e');
   z.text(X(nb + bR), -X(HAUS.traufe + 0.5), 'Traufe/Dach angenommen', { anker: 'end', cls: 'tg', groesse: 85 });
   // Öffnungen
-  const xTM = k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2;
   tuerAnsicht(z, k.haus.tuerRueckAbstand, k.haus.tuerRueckBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 2);
-  tuerAnsicht(z, xTM - HAUS.egTuerBreite / 2, HAUS.egTuerBreite, 0, HAUS.egTuerHoehe, 2);
+  tuerAnsicht(z, nb / 2 - HAUS.egTuerBreite / 2, HAUS.egTuerBreite, 0, HAUS.egTuerHoehe, 2);
   z.rechteck(X(k.haus.fallrohrX - HAUS.fallrohrD / 2), -X(HAUS.traufe), X(HAUS.fallrohrD), X(HAUS.traufe), 'stahl');
   tuerAnsicht(z, nb + bR / 2 - HAUS.ogFensterBreite / 2, HAUS.ogFensterBreite, k.haus.hoeheOG + HAUS.ogFensterBruestung, HAUS.ogFensterHoehe, 2);
   tuerAnsicht(z, nb + bR / 2 - HAUS.egFensterBreite / 2, HAUS.egFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 2);
