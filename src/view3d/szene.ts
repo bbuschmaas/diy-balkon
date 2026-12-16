@@ -7,6 +7,7 @@ import { STIRNBRETT_DICKE, STUETZENFUSS_HOEHE, WANDABSTAND, baumMitte, fallrohrM
 
 export interface Ansichtsoptionen {
   hausZeigen: boolean;
+  baumZeigen: boolean;
   explosion: number;
   untersichtZeigen: boolean;
 }
@@ -75,12 +76,13 @@ export class Szene3D {
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
   private haus = new THREE.Group();
+  private baum = new THREE.Group();
   private balkon = new THREE.Group();
   private mats = new Map<string, THREE.Material>();
   private klinker = klinkerTextur();
   private dirty = true;
   private projekt?: Projekt;
-  private optionen: Ansichtsoptionen = { hausZeigen: true, explosion: 0, untersichtZeigen: true };
+  private optionen: Ansichtsoptionen = { hausZeigen: true, baumZeigen: true, explosion: 0, untersichtZeigen: true };
   private beobachter: ResizeObserver;
   fotoModus = false;
 
@@ -115,7 +117,7 @@ export class Szene3D {
     rasen.position.y = -0.005;
     rasen.receiveShadow = true;
     this.scene.add(rasen);
-    this.scene.add(this.haus, this.balkon);
+    this.scene.add(this.haus, this.baum, this.balkon);
 
     this.beobachter = new ResizeObserver(() => this.groesse());
     this.beobachter.observe(container);
@@ -216,6 +218,7 @@ export class Szene3D {
     this.baueHaus(p);
     this.baueBalkon(p);
     this.haus.visible = this.optionen.hausZeigen;
+    this.baum.visible = this.optionen.hausZeigen && this.optionen.baumZeigen;
     if (erstes) this.setzeKamera('perspektive');
     this.dirty = true;
   }
@@ -251,6 +254,7 @@ export class Szene3D {
 
   private baueHaus(p: Projekt) {
     this.leeren(this.haus);
+    this.leeren(this.baum);
     const k = p.k;
     const nb = k.haus.nischeBreite, nt = k.haus.nischeTiefe;
     const bR = HAUS.breiteRechts, tH = HAUS.tiefeHinten, tr = HAUS.traufe;
@@ -322,10 +326,10 @@ export class Szene3D {
     const stammH = 3.5;
     const stamm = new THREE.Mesh(new THREE.CylinderGeometry(HAUS.baumStammD / 2 * 0.8, HAUS.baumStammD / 2, stammH, 16), this.mat('#6b4f36', { rau: 0.9, transparent: 0.5 }));
     stamm.position.set(bm.x, stammH / 2, bm.z);
-    this.haus.add(stamm);
+    this.baum.add(stamm);
     const krone = new THREE.Mesh(new THREE.SphereGeometry(HAUS.baumKroneD / 2, 20, 14), this.mat('#4f7a3a', { transparent: 0.3, rau: 0.9 }));
     krone.position.set(bm.x, stammH + HAUS.baumKroneD / 2 - 0.5, bm.z);
-    this.haus.add(krone);
+    this.baum.add(krone);
   }
 
   // ------------------------------------------------------------- Balkon
