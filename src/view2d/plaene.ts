@@ -206,11 +206,11 @@ function wendelGrundriss(z: Zeichnung, t: TreppenGeometrie, w: WendelGeometrie) 
   for (let i = 0; i <= n; i++) {
     const wi = wStart + ((wEnde - wStart) * i) / n;
     const [a, b] = pt(w.gehlinieR, wi);
-    pts.push(`${fm(a)},${fm(b)}`);
+    pts.push(`${a.toFixed(1)},${b.toFixed(1)}`);
   }
   const [ax, az] = pt(w.gehlinieR, wStart);
-  z.roh(`<circle cx="${fm(ax)}" cy="${fm(az)}" r="35" fill="#000"/>`);
-  z.roh(`<polyline points="${pts.join(' ')} ${p((o0 + o1) / 2, -0.15).map(fm).join(',')}" class="m" fill="none" marker-end="url(#pfeil)"/>`);
+  z.roh(`<circle cx="${ax.toFixed(1)}" cy="${az.toFixed(1)}" r="35" fill="#000"/>`);
+  z.roh(`<polyline points="${pts.join(' ')} ${p((o0 + o1) / 2, -0.15).map((v) => v.toFixed(1)).join(',')}" class="m" fill="none" marker-end="url(#pfeil)"/>`);
   const lbl = `Wendeltreppe Ø ${(R * 200).toFixed(0)} · ${t.steigungen} Stg. ${(t.steigung * 100).toFixed(1).replace('.', ',')}/${(t.auftritt * 100).toFixed(0)} cm · ${Math.round(w.drehungGrad)}°`;
   z.text(X(c.x), X(c.z + R + 0.25), lbl, { groesse: 85, anker: 'middle' });
 }
