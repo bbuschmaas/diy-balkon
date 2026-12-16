@@ -44,7 +44,6 @@
 <text x="4515.0" y="910.0" font-size="95" text-anchor="start" class="t">Haupttür 0,88</text>
 <rect x="0.0" y="0.0" width="4000.0" height="3500.0" class="v"/>
 <text x="100.0" y="3440.0" font-size="85" text-anchor="start" class="tg">Terrasse (Bestand)</text>
-<circle cx="250" cy="70" r="50" class="m" style="fill:#9aa0a6"/>
 <text x="-150.0" y="-300.0" font-size="80" text-anchor="end" class="t">Fallrohr Ø 10 cm (Bestand)</text>
 <polygon points="200.0,5100.0 173.2,5200.0 100.0,5273.2 0.0,5300.0 -100.0,5273.2 -173.2,5200.0 -200.0,5100.0 -173.2,5000.0 -100.0,4926.8 -0.0,4900.0 100.0,4926.8 173.2,5000.0" class="m" style="fill:#8a6a4a"/>
 <text x="300.0" y="5130.0" font-size="85" text-anchor="start" class="t">Baum (1,40 m vor Terrasse)</text>
@@ -85,6 +84,7 @@
 <rect x="3625.0" y="1670.0" width="450.0" height="450.0" class="v"/>
 <rect x="3790.0" y="1835.0" width="120.0" height="120.0" class="m" style="fill:#6b4a2b"/>
 <rect x="-1000.0" y="0.0" width="5000.0" height="2000.0" class="dick"/>
+<circle cx="250" cy="70" r="50" class="m" style="fill:#9aa0a6"/>
 <rect x="-1000.0" y="2000.0" width="5000.0" height="100.0" class="duenn" style="fill:#dde"/>
 <circle cx="-380" cy="2050" r="40" class="m" style="fill:#ccd"/>
 <text x="-310.0" y="2200.0" font-size="80" text-anchor="start" class="t">Rinne + Fallrohr</text>
