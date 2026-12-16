@@ -3,10 +3,14 @@ import { normalisiere, type Konfiguration } from '../model/konfiguration';
 const KEY_AKTUELL = 'diy-balkon.aktuell';
 const KEY_VARIANTEN = 'diy-balkon.varianten';
 
-/** Speicherstände vor dem Aufmaß (Skizze 16.12.) haben noch die geschätzten Hausmaße 3,50 × 1,50 m. */
+/**
+ * Speicherstände vor dem Aufmaß (Skizze 16.12.) haben noch die geschätzten Hausmaße 3,50 × 1,50 m.
+ * Die erste Version mit Aufmaß hat solche Stände mit `fallrohrX` ergänzt zurückgeschrieben, daher zählt auch die alte Nischengröße.
+ */
 export function vorAufmass(roh: unknown): boolean {
   const h = (roh as { haus?: Record<string, unknown> } | null)?.haus;
-  return !!h && typeof h === 'object' && !('fallrohrX' in h);
+  if (!h || typeof h !== 'object') return false;
+  return !('fallrohrX' in h) || (Number(h.nischeBreite) === 3.5 && Number(h.nischeTiefe) === 1.5);
 }
 
 /** Gespeicherte Variante auf die gemessenen Hausmaße umstellen; die Balkonwerte bleiben. */
