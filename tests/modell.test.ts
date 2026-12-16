@@ -388,10 +388,11 @@ describe('Wendeltreppe (verzinkter Bausatz)', () => {
     expect(p.treppe.wendel!.ueberdeckt).toBe(false);
     expect(p.hinweise.some((h) => h.text.includes('Kopfhöhe'))).toBe(false);
   });
-  it('Stufe genau eine Umdrehung unter dem Austrittsblech zählt als Überdeckung', () => {
-    const w = wendel((k) => { k.treppe.wendelStufenJeUmdrehung = 15; }).treppe.wendel!;
-    expect(w.stufen.length).toBe(15);
-    expect(w.ueberdeckt).toBe(true);
+  it('genau eine Umdrehung Stufen: Austrittsblech außerhalb des Kreises überdeckt nicht', () => {
+    const p = wendel((k) => { k.treppe.wendelStufenJeUmdrehung = 15; });
+    expect(p.treppe.wendel!.stufen.length).toBe(15);
+    expect(p.treppe.wendel!.ueberdeckt).toBe(false);
+    expect(p.hinweise.some((h) => h.text.includes('Kopfhöhe'))).toBe(false);
   });
   it('Drehrichtung spiegelt die Stufenfolge', () => {
     const r = wendel().treppe.wendel!, l = wendel((k) => { k.treppe.wendelDrehung = 'links'; }).treppe.wendel!;

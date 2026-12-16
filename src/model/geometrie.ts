@@ -312,8 +312,8 @@ function berechneWendel(
     const wm = winkelAustritt - sinn * (j - 1) * alpha;
     stufen.push({ w0: wm - alpha / 2, w1: wm + alpha / 2, y: yOben - j * steigung });
   }
-  // Eine Umdrehung unter dem Austritt liegt Stufe j = teilung; über ihr Stufe 0 bzw. das Austrittsblech.
-  const ueberdeckt = stufen.length >= teilung;
+  // Überdeckung erst ab Stufe j = teilung + 1 unter Stufe 1; das Austrittsblech liegt außerhalb des Kreises.
+  const ueberdeckt = stufen.length > teilung;
   const durchgangshoehe = ueberdeckt ? teilung * steigung - WENDEL_STUFE_DICKE : hoehe;
   const wOeff = Math.min(0.9, Math.max(0.6, laufbreite + 0.1));
   return {
