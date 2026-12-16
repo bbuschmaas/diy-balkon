@@ -3,10 +3,26 @@ import { normalisiere, type Konfiguration } from '../model/konfiguration';
 const KEY_AKTUELL = 'diy-balkon.aktuell';
 const KEY_VARIANTEN = 'diy-balkon.varianten';
 
+/** Speicherstände vor dem Aufmaß (Skizze 16.12.) haben noch die geschätzten Hausmaße 3,50 × 1,50 m. */
+export function vorAufmass(roh: unknown): boolean {
+  const h = (roh as { haus?: Record<string, unknown> } | null)?.haus;
+  return !!h && typeof h === 'object' && !('fallrohrX' in h);
+}
+
+/** Gespeicherte Variante auf die gemessenen Hausmaße umstellen; die Balkonwerte bleiben. */
+export function aufAufmass(roh: unknown): unknown {
+  if (!vorAufmass(roh)) return roh;
+  const { haus: _alt, ...rest } = roh as Record<string, unknown>;
+  return rest;
+}
+
 export function ladeAktuell(): Konfiguration | null {
   try {
     const s = localStorage.getItem(KEY_AKTUELL);
-    return s ? normalisiere(JSON.parse(s)) : null;
+    if (!s) return null;
+    const roh = JSON.parse(s);
+    // Der automatisch gemerkte Stand vor dem Aufmaß passt nicht mehr zum Haus: mit Standardwerten neu starten.
+    return vorAufmass(roh) ? null : normalisiere(roh);
   } catch { return null; }
 }
 
@@ -17,7 +33,7 @@ export function speichereAktuell(k: Konfiguration) {
 export function varianten(): Record<string, Konfiguration> {
   try {
     const roh = JSON.parse(localStorage.getItem(KEY_VARIANTEN) ?? '{}') as Record<string, unknown>;
-    return Object.fromEntries(Object.entries(roh).map(([n, v]) => [n, normalisiere(v)]));
+    return Object.fromEntries(Object.entries(roh).map(([n, v]) => [n, normalisiere(aufAufmass(v))]));
   } catch { return {}; }
 }
 

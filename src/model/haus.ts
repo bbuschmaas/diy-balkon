@@ -20,10 +20,8 @@ export const HAUS = {
   anbauTiefe: 4.0,
   egTuerBreite: 1.76,
   egTuerHoehe: 2.1,
-  ogFensterBreite: 1.26,
   ogFensterHoehe: 1.35,
   ogFensterBruestung: 0.9,
-  egFensterBreite: 1.26,
   egFensterHoehe: 1.35,
   egFensterBruestung: 0.9,
 };
