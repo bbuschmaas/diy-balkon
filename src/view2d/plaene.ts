@@ -393,6 +393,7 @@ function ansichtLinks(p: Projekt): string {
   // Hintergrund: rechte Nischenwand mit Haupttür, Seitenwand Haus
   fassade(z, [{ a0: 0, a1: nt }]);
   tuerAnsicht(z, k.haus.tuerRechtsAbstand, k.haus.tuerRechtsBreite, k.haus.hoeheOG + k.haus.schwelleUeberFFB, k.haus.tuerHoehe, 1);
+  tuerAnsicht(z, k.haus.tuerRechtsAbstand, k.haus.tuerRechtsBreite, 0, HAUS.egTuerHoehe, 1);
   if (g.x0 < 0 || true) fassade(z, [{ a0: -tHaus, a1: 0 }]);
   const aLF = -(HAUS.linksFensterAbstand + HAUS.linksFensterBreite);
   tuerAnsicht(z, aLF, HAUS.linksFensterBreite, HAUS.egFensterBruestung, HAUS.egFensterHoehe, 1);

@@ -20,6 +20,7 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | M13 | Linke Hauswand 8,20 m lang; Fenster 88 cm (nicht bodentief) 2,60 m hinter der Ecke, im EG und OG übereinander; Brüstung 0,90 m und Höhe 1,35 m geschätzt | nur Optik/Hinweis | `src/model/haus.ts` |
 | M14 | Anbau (Klinker, 2,5 Geschosse) am hinteren Ende der linken Hauswand, ragt 5,20 m nach links; Tiefe 4,00 m geschätzt | nur Optik | `src/model/haus.ts` |
 | M15 | Automatisch gemerkter Browser-Stand aus der Zeit vor dem Aufmaß wird verworfen (Start mit Standardwerten); im Browser gespeicherte Varianten bekommen die gemessenen Hausmaße, ihre Balkonmaße bleiben. JSON-Dateien behalten ihre eigenen Hausmaße. | – | `src/ui/speicher.ts` |
+| M16 | Schmale Tür in der rechten Nischenwand gibt es auch im EG (laut Nutzer 16.12.): gleiche Breite und Lage wie die Haupttür im OG, Höhe 2,10 m wie die EG-Terrassentür angenommen | nur Optik 3D/Ansicht links | `src/view3d/szene.ts`, `src/view2d/plaene.ts` |
 | M9 | Gelände am Treppenfuß auf Terrassenniveau | 0 m | Treppe → Gelände am Treppenfuß |
 
 ## Konstruktion
