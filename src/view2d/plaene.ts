@@ -74,7 +74,6 @@ function grundriss(p: Projekt): string {
   z.rechteck(0, 0, X(nb), X(tt), 'v');
   z.text(X(0.1), X(tt) - 60, 'Terrasse (Bestand)', { groesse: 85, cls: 'tg' });
   const fr = fallrohrMitte(k);
-  z.roh(`<circle cx="${X(fr.x)}" cy="${X(fr.z)}" r="${X(HAUS.fallrohrD / 2)}" class="m" style="fill:#9aa0a6"/>`);
   z.text(X(-0.15), X(-0.3), `Fallrohr Ø ${(HAUS.fallrohrD * 100).toFixed(0)} cm (Bestand)`, { anker: 'end', groesse: 80 });
   const bm = baumMitte(k), br = HAUS.baumStammD / 2;
   z.polygon(Array.from({ length: 12 }, (_, i) => [X(bm.x + br * Math.cos((i * Math.PI) / 6)), X(bm.z + br * Math.sin((i * Math.PI) / 6))] as [number, number]), 'm', '#8a6a4a');
@@ -100,6 +99,7 @@ function grundriss(p: Projekt): string {
     z.rechteck(X(sx - sb / 2), X(sz - sh / 2), X(sb), X(sh), 'm', '#6b4a2b');
   }
   z.rechteck(X(g.x0), X(g.z0), X(g.laenge), X(g.tiefe), 'dick');
+  z.roh(`<circle cx="${X(fr.x)}" cy="${X(fr.z)}" r="${X(HAUS.fallrohrD / 2)}" class="m" style="fill:#9aa0a6"/>`);
   // Rinne + Fallrohr
   z.rechteck(X(g.x0), X(g.z1), X(g.laenge), 100, 'duenn', '#dde');
   const xFr = g.stuetzenX[0] + sb / 2 + 0.06;
