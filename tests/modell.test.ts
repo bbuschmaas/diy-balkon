@@ -264,6 +264,12 @@ describe('Review-Fixes E/H', () => {
 });
 
 describe('Bestand aus Hausskizze', () => {
+  it('ältere Exporte ohne Türabstände behalten mittige Türen', async () => {
+    const { normalisiere } = await import('../src/model/konfiguration');
+    const k = normalisiere({ haus: { nischeBreite: 3.5, nischeTiefe: 1.5, tuerRueckBreite: 1.51, tuerRechtsBreite: 0.76 } });
+    expect(k.haus.tuerRueckAbstand).toBeCloseTo((3.5 - 1.51) / 2, 5);
+    expect(k.haus.tuerRechtsAbstand).toBeCloseTo((1.5 - 0.76) / 2, 5);
+  });
   it('Standard: Nische 4,00 × 2,00 m, Tür mittig, OG 3,10 m', () => {
     const k = standardKonfiguration();
     expect(k.haus.nischeBreite).toBe(4.0);

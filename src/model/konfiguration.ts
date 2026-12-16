@@ -199,6 +199,17 @@ function erlaubt<T>(wert: unknown, liste: readonly T[], std: T): T {
   return liste.includes(wert as T) ? (wert as T) : std;
 }
 
+/** Exporte ohne Türabstände hatten beide Türen mittig in ihrer Wand. */
+function alteTuerLagen(h: Partial<Konfiguration['haus']> | undefined): Partial<Konfiguration['haus']> {
+  if (!h) return {};
+  const std = standardKonfiguration().haus;
+  const zahl = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  const out: Partial<Konfiguration['haus']> = {};
+  if (h.tuerRueckAbstand === undefined) out.tuerRueckAbstand = Math.max(0, (zahl(h.nischeBreite, std.nischeBreite) - zahl(h.tuerRueckBreite, std.tuerRueckBreite)) / 2);
+  if (h.tuerRechtsAbstand === undefined) out.tuerRechtsAbstand = Math.max(0, (zahl(h.nischeTiefe, std.nischeTiefe) - zahl(h.tuerRechtsBreite, std.tuerRechtsBreite)) / 2);
+  return out;
+}
+
 /** Ältere oder unvollständige JSON-Exporte mit Standardwerten auffüllen und ungültige Auswahlwerte ersetzen. */
 export function normalisiere(roh: unknown): Konfiguration {
   const std = standardKonfiguration();
@@ -207,7 +218,7 @@ export function normalisiere(roh: unknown): Konfiguration {
     ...std,
     ...r,
     version: 1,
-    haus: { ...std.haus, ...(r.haus ?? {}) },
+    haus: { ...std.haus, ...alteTuerLagen(r.haus), ...(r.haus ?? {}) },
     balkon: { ...std.balkon, ...(r.balkon ?? {}) },
     tragwerk: {
       ...std.tragwerk,
