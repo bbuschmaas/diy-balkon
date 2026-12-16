@@ -4,6 +4,9 @@ export type AufbauId = 'A' | 'C' | 'D' | 'E' | 'H';
 export type HolzartId = 'C24_FICHTE' | 'GL24H_FICHTE' | 'D30_EICHE' | 'C24_LAERCHE' | 'C24_DOUGLASIE';
 export type Kante = 'vorne' | 'links' | 'hinten' | 'rechts';
 export type Balkenlage = 'aufgelegt' | 'eingehaengt';
+export type Treppenart = 'gerade' | 'wendel';
+/** Drehsinn beim Hinaufgehen, von oben gesehen. */
+export type Drehrichtung = 'rechts' | 'links';
 
 export interface Querschnitt {
   /** true: das Tool wählt den kleinsten ausreichenden Standardquerschnitt. */
@@ -68,12 +71,18 @@ export interface Konfiguration {
     balken: Querschnitt;
   };
   treppe: {
+    art: Treppenart;
     kante: Kante;
     /** Abstand der Treppe vom Anfang der Kante (links bzw. hinten bzw. vom Haus weg). */
     position: number;
     breite: number;
     /** Höhe des Geländes am Treppenfuß über Terrasse. */
     gelaendeHoehe: number;
+    /** Wendeltreppe (Spindeltreppe): Außendurchmesser. */
+    wendelDurchmesser: number;
+    wendelDrehung: Drehrichtung;
+    /** Stufen je voller Umdrehung (Teilung); bestimmt Auftritt und Kopfhöhe. */
+    wendelStufenJeUmdrehung: number;
   };
   gelaender: {
     hoehe: number;
@@ -122,6 +131,8 @@ export const STANDARD_PREISE: Record<string, number> = {
   'gelaender.m': 220,
   'treppe.grund': 600,
   'treppe.steigung': 110,
+  'wendel.grund': 900,
+  'wendel.steigung': 160,
   'oel.m2': 6,
   'gummiplatten.m2': 32,
   'randprofil.m': 9,
@@ -176,7 +187,7 @@ export function standardKonfiguration(): Konfiguration {
       traeger: { auto: true, b: 120, h: 240 },
       balken: { auto: true, b: 80, h: 160 },
     },
-    treppe: { kante: 'vorne', position: 2.85, breite: 0.9, gelaendeHoehe: 0 },
+    treppe: { art: 'gerade', kante: 'vorne', position: 2.85, breite: 0.9, gelaendeHoehe: 0, wendelDurchmesser: 1.6, wendelDrehung: 'rechts', wendelStufenJeUmdrehung: 12 },
     gelaender: { hoehe: 1.0, stabAbstand: 0.1 },
     lasten: { nutzlast: 4.0, schnee: 0.85, sohlwiderstand: 200 },
     preise: { ...STANDARD_PREISE },
@@ -243,6 +254,10 @@ export function normalisiere(roh: unknown): Konfiguration {
   }
   const t = k.tragwerk;
   k.balkon.aufbau = erlaubt(k.balkon.aufbau, ['A', 'C', 'D', 'E', 'H'] as const, std.balkon.aufbau);
+  k.treppe.art = erlaubt(k.treppe.art, ['gerade', 'wendel'] as const, std.treppe.art);
+  k.treppe.wendelDrehung = erlaubt(k.treppe.wendelDrehung, ['rechts', 'links'] as const, std.treppe.wendelDrehung);
+  k.treppe.wendelDurchmesser = Math.min(2.2, Math.max(1.2, k.treppe.wendelDurchmesser));
+  k.treppe.wendelStufenJeUmdrehung = Math.min(16, Math.max(10, Math.round(k.treppe.wendelStufenJeUmdrehung)));
   k.treppe.kante = erlaubt(k.treppe.kante, ['vorne', 'links', 'hinten', 'rechts'] as const, std.treppe.kante);
   t.stuetzenAnzahl = erlaubt(Number(t.stuetzenAnzahl), [4, 6] as const, std.tragwerk.stuetzenAnzahl);
   t.balkenlage = erlaubt(t.balkenlage, ['aufgelegt', 'eingehaengt'] as const, std.tragwerk.balkenlage);

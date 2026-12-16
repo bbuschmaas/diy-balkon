@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { standardKonfiguration } from '../src/model/konfiguration';
+import { normalisiere, standardKonfiguration } from '../src/model/konfiguration';
 import { berechneProjekt } from '../src/model/projekt';
 import { biegenachweise, knicknachweis } from '../src/calc/statik';
 
@@ -321,5 +321,83 @@ describe('Speicherstände vor dem Aufmaß', () => {
     const { vorAufmass } = await import('../src/ui/speicher');
     expect(vorAufmass({ haus: { nischeBreite: 3.5, nischeTiefe: 1.5, fallrohrX: 0.25 } })).toBe(true);
     expect(vorAufmass({ haus: { nischeBreite: 3.8, nischeTiefe: 1.5, fallrohrX: 0.25 } })).toBe(false);
+  });
+});
+
+describe('Wendeltreppe (verzinkter Bausatz)', () => {
+  const wendel = (f?: (k: ReturnType<typeof standardKonfiguration>) => void) => {
+    const k = standardKonfiguration();
+    k.treppe.art = 'wendel';
+    f?.(k);
+    return berechneProjekt(k);
+  };
+  it('gerade Treppe bleibt Standard', () => {
+    const p = berechneProjekt(standardKonfiguration());
+    expect(p.treppe.art).toBe('gerade');
+    expect(p.treppe.wendel).toBeUndefined();
+  });
+  it('Standard Ø 1,60 m: realistische Steigung, Auftritt und Kopfhöhe', () => {
+    const p = wendel();
+    const t = p.treppe, w = t.wendel!;
+    expect(t.gueltig).toBe(true);
+    expect(t.breite).toBeCloseTo(1.6);
+    expect(t.steigung).toBeGreaterThan(0.17);
+    expect(t.steigung).toBeLessThanOrEqual(0.21);
+    expect(t.auftritt).toBeGreaterThan(0.2);
+    expect(w.durchgangshoehe).toBeGreaterThanOrEqual(2.0);
+    expect(w.stufen).toHaveLength(t.steigungen - 1);
+    expect(w.stufen[0].y).toBeCloseTo(t.yOben - t.steigung);
+    expect(Object.values(w).flat().filter((v) => typeof v === 'number').every(Number.isFinite)).toBe(true);
+  });
+  it('Kreis liegt vor der Balkonkante und tangiert sie mit kleinem Spalt', () => {
+    const p = wendel();
+    const w = p.treppe.wendel!;
+    expect(w.mitte.z - w.radius).toBeGreaterThan(p.grundriss.z1);
+    expect(w.mitte.z - w.radius - p.grundriss.z1).toBeLessThan(0.05);
+    expect(w.mitte.x + w.radius).toBeLessThanOrEqual(p.grundriss.x1 + 1e-9);
+  });
+  it('Geländeröffnung entspricht der Austrittsbreite, nicht dem Durchmesser', () => {
+    const p = wendel();
+    const vorne = p.gelaender.filter((a) => a.kante === 'vorne');
+    const offen = p.grundriss.laenge - vorne.reduce((s, a) => s + a.laenge, 0);
+    expect(offen).toBeGreaterThanOrEqual(0.6);
+    expect(offen).toBeLessThan(0.95);
+  });
+  it('lastet nicht auf dem Balkon (Spindel mit eigenem Fundament)', () => {
+    expect(wendel().statik.treppenlastD).toBe(0);
+  });
+  it('Materialliste enthält den Bausatz mit Durchmesser', () => {
+    const p = wendel((k) => { k.treppe.wendelDurchmesser = 1.8; });
+    const pos = p.material.positionen.find((m) => m.bezeichnung.startsWith('Spindeltreppe'));
+    expect(pos?.bezeichnung).toContain('Ø 180 cm');
+    expect(pos!.einzelpreis).toBeGreaterThan(2000);
+    expect(p.material.positionen.some((m) => m.bezeichnung.startsWith('Stahltreppe'))).toBe(false);
+  });
+  it('kleiner Durchmesser und viele Stufen je Umdrehung warnen', () => {
+    const p = wendel((k) => { k.treppe.wendelDurchmesser = 1.2; k.treppe.wendelStufenJeUmdrehung = 16; });
+    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Auftritt'))).toBe(true);
+    expect(p.hinweise.some((h) => h.stufe === 'warnung' && h.text.includes('Laufbreite'))).toBe(true);
+  });
+  it('wenige Stufen je Umdrehung unterschreiten die Kopfhöhe', () => {
+    const p = wendel((k) => { k.treppe.wendelStufenJeUmdrehung = 10; });
+    expect(p.treppe.wendel!.durchgangshoehe).toBeLessThan(2.0);
+    expect(p.hinweise.some((h) => h.text.includes('Kopfhöhe'))).toBe(true);
+  });
+  it('Drehrichtung spiegelt die Stufenfolge', () => {
+    const r = wendel().treppe.wendel!, l = wendel((k) => { k.treppe.wendelDrehung = 'links'; }).treppe.wendel!;
+    expect(r.stufen[1].w0).toBeLessThan(r.stufen[0].w0);
+    expect(l.stufen[1].w0).toBeGreaterThan(l.stufen[0].w0);
+  });
+  it('Wendeltreppe links vorne am Baum wird gemeldet', () => {
+    const p = wendel((k) => { k.treppe.position = 0; k.balkon.tiefe = 3.0; k.treppe.kante = 'vorne'; k.haus.baumAbstand = 0.3; });
+    expect(p.hinweise.some((h) => h.text.includes('Baum'))).toBe(true);
+  });
+  it('alte Speicherstände ohne Treppenart bleiben gerade, Durchmesser wird begrenzt', () => {
+    const roh = JSON.parse(JSON.stringify(standardKonfiguration()));
+    delete roh.treppe.art;
+    roh.treppe.wendelDurchmesser = 5;
+    const k = normalisiere(roh);
+    expect(k.treppe.art).toBe('gerade');
+    expect(k.treppe.wendelDurchmesser).toBe(2.2);
   });
 });

@@ -25,9 +25,13 @@ export const GRUPPEN: Gruppe[] = [
   {
     titel: 'Treppe', offen: true,
     felder: [
+      { typ: 'auswahl', pfad: 'treppe.art', label: 'Treppenart', optionen: [['gerade', 'Gerade Stahltreppe, verzinkt'], ['wendel', 'Wendeltreppe (Spindel), verzinkter Bausatz']] },
       { typ: 'auswahl', pfad: 'treppe.kante', label: 'Kante', optionen: [['vorne', 'vorne (Garten)'], ['links', 'links'], ['hinten', 'hinten (am Überstand, läuft zum Haus)'], ['rechts', 'rechts (wenn tiefer als Nische)']] },
       { typ: 'zahl', pfad: 'treppe.position', label: 'Position entlang der Kante', min: 0, max: 7, step: 0.05, einheit: 'm', regler: true, hilfe: 'Abstand vom Kantenanfang: vorne/hinten von links, links/rechts vom Haus weg.' },
-      { typ: 'zahl', pfad: 'treppe.breite', label: 'Laufbreite', min: 0.6, max: 1.4, step: 0.05, einheit: 'm' },
+      { typ: 'zahl', pfad: 'treppe.breite', label: 'Laufbreite (gerade)', min: 0.6, max: 1.4, step: 0.05, einheit: 'm' },
+      { typ: 'zahl', pfad: 'treppe.wendelDurchmesser', label: 'Durchmesser (Wendel)', min: 1.2, max: 2.2, step: 0.1, einheit: 'm', hilfe: 'Bausätze meist Ø 1,20–2,20 m in 10-cm-Schritten; außen ab ca. 1,40 m bequem begehbar.' },
+      { typ: 'auswahl', pfad: 'treppe.wendelDrehung', label: 'Drehrichtung (Wendel)', optionen: [['rechts', 'aufwärts im Uhrzeigersinn'], ['links', 'aufwärts gegen den Uhrzeigersinn']], hilfe: 'Von oben gesehen. Bestimmt, von welcher Seite man unten antritt.' },
+      { typ: 'zahl', pfad: 'treppe.wendelStufenJeUmdrehung', label: 'Stufen je Umdrehung (Wendel)', min: 10, max: 16, step: 1, hilfe: 'Mehr Stufen je Umdrehung: mehr Kopfhöhe, aber schmalerer Auftritt.' },
       { typ: 'zahl', pfad: 'treppe.gelaendeHoehe', label: 'Gelände am Treppenfuß', min: -0.5, max: 0.5, step: 0.01, einheit: 'm', hilfe: 'Höhe über Terrasse (Rasen meist etwas tiefer).' },
     ],
   },
@@ -131,6 +135,8 @@ export const PREIS_LABELS: Record<string, [string, string]> = {
   'gelaender.m': ['Geländer verzinkt (Schlosser)', '€/m'],
   'treppe.grund': ['Stahltreppe Grundpreis', '€'],
   'treppe.steigung': ['Stahltreppe je Steigung', '€/Stg'],
+  'wendel.grund': ['Wendeltreppe Grundpreis', '€'],
+  'wendel.steigung': ['Wendeltreppe je Steigung (Ø 1,60 m)', '€/Stg'],
   'oel.m2': ['Holzöl', '€/m²'],
   'gummiplatten.m2': ['Gummigranulat-Terrassenplatten 40 mm', '€/m²'],
   'randprofil.m': ['Alu-Randwinkel für Platten', '€/m'],

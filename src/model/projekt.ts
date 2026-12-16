@@ -4,7 +4,7 @@ import { HAUS } from './haus';
 import { aufbau, aufbauDicke, type Aufbau } from './aufbau';
 import {
   abstandZuRechteck, baumMitte, berechneGrundriss, berechneHoehen, berechneTreppe, fallrohrMitte, gelaenderAbschnitte, STUETZENFUSS_HOEHE, treppenEcken,
-  type Gelaenderabschnitt, type Grundriss, type Hoehen, type TreppenGeometrie,
+  type Gelaenderabschnitt, type Grundriss, type Hoehen, type TreppenGeometrie, type WendelGeometrie, WENDEL_STUFE_DICKE,
 } from './geometrie';
 import { berechneStatik, type Statikergebnis } from '../calc/statik';
 import { berechneMaterial, type Materialliste } from '../calc/material';
@@ -80,11 +80,25 @@ function pruefeBestand(k: Konfiguration, g: Grundriss, s: Statikergebnis, treppe
     if (zEnde < -HAUS.linksFensterAbstand) out.push({ stufe: 'info', text: `Die Treppe läuft an der linken Hauswand am EG-Fenster (${cm(HAUS.linksFensterAbstand)} hinter der Ecke) vorbei. Abstand zur Wand und Sicht/Einbruchschutz prüfen.` });
   }
   if (treppe.gueltig) {
-    const e = treppenEcken(treppe), bm = baumMitte(k);
-    const d = abstandZuRechteck(bm, Math.min(...e.map((q) => q.x)), Math.max(...e.map((q) => q.x)), Math.min(...e.map((q) => q.z)), Math.max(...e.map((q) => q.z))) - HAUS.baumStammD / 2;
+    const e = treppenEcken(treppe), bm = baumMitte(k), w = treppe.wendel;
+    const d = w ? Math.hypot(bm.x - w.mitte.x, bm.z - w.mitte.z) - w.radius - HAUS.baumStammD / 2 : abstandZuRechteck(bm, Math.min(...e.map((q) => q.x)), Math.max(...e.map((q) => q.x)), Math.min(...e.map((q) => q.z)), Math.max(...e.map((q) => q.z))) - HAUS.baumStammD / 2;
     if (d <= 0) out.push({ stufe: 'fehler', text: 'Die Treppe trifft den Baumstamm. Treppe verschieben oder andere Kante wählen.' });
     else if (d < 0.5) out.push({ stufe: 'warnung', text: `Die Treppe ist nur ${cm(d)} vom Baumstamm entfernt (Wurzeln beim Fundament, Äste über dem Lauf).` });
   }
+  return out;
+}
+
+/** Grenzwerte für Spindeltreppen nach DIN 18065 (nicht notwendige Treppe) und Herstellerangaben. */
+function pruefeWendel(t: TreppenGeometrie, w: WendelGeometrie): Hinweis[] {
+  const out: Hinweis[] = [];
+  const cm = (x: number) => `${(x * 100).toFixed(0)} cm`;
+  const cm1 = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} cm`;
+  if (t.steigung > 0.21) out.push({ stufe: 'warnung', text: `Wendeltreppe: Steigung ${cm1(t.steigung)} ist steiler als bei Bausätzen üblich (≤ 21 cm). Mehr Stufen bestellen.` });
+  if (t.auftritt < 0.2) out.push({ stufe: 'warnung', text: `Wendeltreppe: Auftritt auf der Gehlinie nur ${cm(t.auftritt)} (bequem ≥ 20 cm). Größeren Durchmesser oder weniger Stufen je Umdrehung wählen.` });
+  if (w.durchgangshoehe < 2.0) out.push({ stufe: 'warnung', text: `Wendeltreppe: Kopfhöhe unter der Stufe eine Umdrehung höher nur ${cm(w.durchgangshoehe)} (DIN 18065: ≥ 2,00 m). Mehr Stufen je Umdrehung wählen.` });
+  if (w.laufbreite < 0.6) out.push({ stufe: 'warnung', text: `Wendeltreppe: nutzbare Laufbreite nur ${cm(w.laufbreite)} (bequem ≥ 60 cm, DIN-Minimum 50 cm). Größeren Durchmesser wählen.` });
+  const luecke = t.steigung - WENDEL_STUFE_DICKE;
+  out.push({ stufe: 'info', text: `Wendeltreppe als verzinkter Bausatz: ${luecke > 0.12 ? `offene Stufen haben ${cm(luecke)} Luft, beim Hersteller Kinderschutz-Stäbe (Öffnung ≤ 12 cm) mitbestellen; ` : ''}Geländer mit senkrechten Stäben, Austrittsgeländer passend zur Balkonöffnung. Große Möbel kommen über eine Wendeltreppe kaum nach oben.` });
   return out;
 }
 
@@ -113,7 +127,8 @@ function pruefeHinweise(k: Konfiguration, a: Aufbau, g: Grundriss, h: Hoehen, s:
   if (a.id === 'H' && h.keil(g.z1) > 0.005) out.push({ stufe: 'info', text: `Lichtdach ${(h.balkenGefaelle * 100).toFixed(1).replace('.', ',')} %, Gitterrost ${k.balkon.gefaelleProzent} %: Die Keil-Distanzleisten sind vorne ${cm(h.keil(g.z1))} dicker als an der Wand, die Balkenlage liegt vorne entsprechend tiefer.` });
   if (!a.untersichtMoeglich && k.balkon.untersichtVerkleidet) out.push({ stufe: 'info', text: `Bei Aufbau ${a.id} bleibt die Untersicht offen, damit Licht auf die Terrasse fällt; die Einstellung „Untersicht verkleidet“ wird ignoriert.` });
   if (a.id === 'H') out.push({ stufe: 'info', text: 'Gitterrost mit enger Masche (30/10 mm) wählen: angenehmer barfuß, Kinderfüße und Spielzeug bleiben oben. Treppenöffnung und Geländerbefestigung beim Rost-Hersteller mit angeben.' });
-  if (treppe.gueltig && (treppe.steigung < 0.16 || treppe.steigung > 0.19)) out.push({ stufe: 'warnung', text: `Treppensteigung ${cm(treppe.steigung)} liegt außerhalb des üblichen Bereichs 16–19 cm.` });
+  if (treppe.gueltig && !treppe.wendel && (treppe.steigung < 0.16 || treppe.steigung > 0.19)) out.push({ stufe: 'warnung', text: `Treppensteigung ${cm(treppe.steigung)} liegt außerhalb des üblichen Bereichs 16–19 cm.` });
+  if (treppe.gueltig && treppe.wendel) out.push(...pruefeWendel(treppe, treppe.wendel));
   if (k.gelaender.hoehe < 0.9) out.push({ stufe: 'fehler', text: 'Geländer niedriger als 0,90 m (BauO NRW, Absturzhöhe < 12 m).' });
   if (k.gelaender.stabAbstand > 0.12) out.push({ stufe: 'fehler', text: 'Stababstand > 12 cm: Kinder könnten den Kopf durchstecken.' });
   const bSt = s.stuetze.b / 1000;

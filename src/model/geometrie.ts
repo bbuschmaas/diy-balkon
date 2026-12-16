@@ -1,4 +1,4 @@
-import type { Kante, Konfiguration } from './konfiguration';
+import type { Kante, Konfiguration, Treppenart } from './konfiguration';
 import { HAUS } from './haus';
 import { aufbau, aufbauDicke, balkenGefaelle, mitUntersicht, UNTERSICHT_DICKE } from './aufbau';
 
@@ -55,7 +55,42 @@ function kappe(a: number, b: number, mass: number): [number, number, boolean] {
   return [a * f, b * f, true];
 }
 
+/** Eine Trittstufe der Wendeltreppe: Kreissektor von w0 bis w1 (Winkel in der x-z-Ebene, x = cos, z = sin). */
+export interface WendelStufe { w0: number; w1: number; y: number }
+
+export interface WendelGeometrie {
+  mitte: P2;
+  radius: number;
+  spindelR: number;
+  /** Stufen je voller Umdrehung. */
+  teilung: number;
+  /** Winkel je Stufe (rad). */
+  alpha: number;
+  /** +1: aufwärts im Uhrzeigersinn (von oben), -1: gegen den Uhrzeigersinn. */
+  sinn: number;
+  /** Radius der Gehlinie (Mitte der nutzbaren Laufbreite). */
+  gehlinieR: number;
+  /** Nutzbare Laufbreite zwischen Spindel und Handlauf. */
+  laufbreite: number;
+  /** Lichte Kopfhöhe über einer Stufe bis Unterkante der Stufe eine Umdrehung höher. */
+  durchgangshoehe: number;
+  /** Gesamtdrehung vom Antritt bis zur obersten Stufe (Grad). */
+  drehungGrad: number;
+  /** Winkel vom Mittelpunkt zur Balkonkante (Austritt). */
+  winkelAustritt: number;
+  /** Geländeröffnung an der Balkonkante (Abstand vom Kantenanfang). */
+  oeffnung: [number, number];
+  /** Breite des Austrittsblechs zwischen Kreis und Balkonkante. */
+  spalt: number;
+  stufen: WendelStufe[];
+}
+
+export const WENDEL_SPINDEL_R = 0.057;
+export const WENDEL_STUFE_DICKE = 0.04;
+export const WENDEL_SPALT = 0.03;
+
 export interface TreppenGeometrie {
+  art: Treppenart;
   kante: Kante;
   gueltig: boolean;
   meldung?: string;
@@ -73,6 +108,13 @@ export interface TreppenGeometrie {
   steigung: number;
   auftritt: number;
   lauflaenge: number;
+  /** Nur bei Wendeltreppe; breite und lauflaenge sind dann der Kreis-Durchmesser (Außenmaß). */
+  wendel?: WendelGeometrie;
+}
+
+/** Platzbedarf der Treppe entlang der Kante. */
+export function treppenFussbreite(k: Konfiguration): number {
+  return k.treppe.art === 'wendel' ? k.treppe.wendelDurchmesser : k.treppe.breite;
 }
 
 export interface Gelaenderabschnitt { start: P2; ende: P2; n: P2; laenge: number; kante: Kante }
@@ -215,33 +257,70 @@ export function kantenSegment(g: Grundriss, kante: Kante): KantenSegment | undef
 export function berechneTreppe(k: Konfiguration, g: Grundriss, h: Hoehen): TreppenGeometrie {
   const t = k.treppe;
   const seg = kantenSegment(g, t.kante);
+  const fb = treppenFussbreite(k);
   const leer: TreppenGeometrie = {
-    kante: t.kante, gueltig: false, start: { x: g.x0, z: g.z1 }, u: { x: 1, z: 0 }, n: { x: 0, z: 1 },
+    art: t.art, kante: t.kante, gueltig: false, start: { x: g.x0, z: g.z1 }, u: { x: 1, z: 0 }, n: { x: 0, z: 1 },
     breite: t.breite, position: 0, hoehe: 0, yOben: 0, yUnten: 0, steigungen: 0, steigung: 0, auftritt: 0, lauflaenge: 0,
   };
   if (!seg) {
     return { ...leer, meldung: kantenMeldung(t.kante) };
   }
-  if (seg.laenge + 1e-9 < t.breite) {
-    return { ...leer, meldung: `Kante „${t.kante}“ ist nur ${seg.laenge.toFixed(2)} m lang, Treppe braucht ${t.breite.toFixed(2)} m.` };
+  if (seg.laenge + 1e-9 < fb) {
+    return { ...leer, breite: fb, meldung: `Kante „${t.kante}“ ist nur ${seg.laenge.toFixed(2)} m lang, Treppe braucht ${fb.toFixed(2)} m.` };
   }
-  const position = Math.min(Math.max(0, t.position), seg.laenge - t.breite);
+  const position = Math.min(Math.max(0, t.position), seg.laenge - fb);
   const start = { x: seg.start.x + seg.u.x * position, z: seg.start.z + seg.u.z * position };
-  const zMitte = start.z + seg.u.z * (t.breite / 2);
+  const zMitte = start.z + seg.u.z * (fb / 2);
   const yOben = h.belagOK(Math.min(Math.max(zMitte, g.z0), g.z1));
   const yUnten = t.gelaendeHoehe;
   const hoehe = yOben - yUnten;
+  if (t.art === 'wendel') return berechneWendel(k, seg, start, position, yOben, yUnten);
   const steigungen = Math.max(2, Math.round(hoehe / 0.18));
   const steigung = hoehe / steigungen;
   const auftritt = Math.min(0.3, Math.max(0.24, 0.63 - 2 * steigung));
   const lauflaenge = (steigungen - 1) * auftritt;
-  return { kante: t.kante, gueltig: true, start, u: seg.u, n: seg.n, breite: t.breite, position, hoehe, yOben, yUnten, steigungen, steigung, auftritt, lauflaenge };
+  return { art: 'gerade', kante: t.kante, gueltig: true, start, u: seg.u, n: seg.n, breite: t.breite, position, hoehe, yOben, yUnten, steigungen, steigung, auftritt, lauflaenge };
 }
 
 function kantenMeldung(kante: Kante): string {
   if (kante === 'hinten') return 'Treppe hinten ist nur möglich, wenn der Balkon links über die Hausecke hinausragt (Länge > Nischenbreite).';
   if (kante === 'rechts') return 'Treppe rechts ist nur möglich, wenn der Balkon tiefer als die rechte Nischenwand ist.';
   return `Kante „${kante}“ ist nicht frei.`;
+}
+
+function berechneWendel(
+  k: Konfiguration, seg: { u: P2; n: P2 }, start: P2, position: number, yOben: number, yUnten: number,
+): TreppenGeometrie {
+  const t = k.treppe;
+  const D = t.wendelDurchmesser, R = D / 2;
+  const hoehe = yOben - yUnten;
+  const steigungen = Math.max(2, Math.round(hoehe / 0.19));
+  const steigung = hoehe / steigungen;
+  const teilung = t.wendelStufenJeUmdrehung;
+  const alpha = (2 * Math.PI) / teilung;
+  const sinn = t.wendelDrehung === 'rechts' ? 1 : -1;
+  const laufbreite = R - WENDEL_SPINDEL_R - 0.04;
+  const gehlinieR = WENDEL_SPINDEL_R + laufbreite / 2;
+  const auftritt = gehlinieR * alpha;
+  const tangente = { x: start.x + seg.u.x * R, z: start.z + seg.u.z * R };
+  const mitte = { x: tangente.x + seg.n.x * (R + WENDEL_SPALT), z: tangente.z + seg.n.z * (R + WENDEL_SPALT) };
+  const winkelAustritt = Math.atan2(-seg.n.z, -seg.n.x);
+  const stufen: WendelStufe[] = [];
+  for (let j = 1; j < steigungen; j++) {
+    const wm = winkelAustritt - sinn * (j - 1) * alpha;
+    stufen.push({ w0: wm - alpha / 2, w1: wm + alpha / 2, y: yOben - j * steigung });
+  }
+  const durchgangshoehe = stufen.length > teilung ? teilung * steigung - WENDEL_STUFE_DICKE : hoehe;
+  const wOeff = Math.min(0.9, Math.max(0.6, laufbreite + 0.1));
+  return {
+    art: 'wendel', kante: t.kante, gueltig: true, start, u: seg.u, n: seg.n, breite: D, position, hoehe, yOben, yUnten,
+    steigungen, steigung, auftritt, lauflaenge: D + WENDEL_SPALT,
+    wendel: {
+      mitte, radius: R, spindelR: WENDEL_SPINDEL_R, teilung, alpha, sinn, gehlinieR, laufbreite, durchgangshoehe,
+      drehungGrad: ((steigungen - 2) * 360) / teilung, winkelAustritt,
+      oeffnung: [position + R - wOeff / 2, position + R + wOeff / 2], spalt: WENDEL_SPALT, stufen,
+    },
+  };
 }
 
 export function treppenEcken(t: TreppenGeometrie): P2[] {
@@ -275,7 +354,8 @@ export function gelaenderAbschnitte(g: Grundriss, treppe: TreppenGeometrie): Gel
     const punkt = (d: number): P2 => ({ x: s.start.x + s.u.x * d, z: s.start.z + s.u.z * d });
     const teile: [number, number][] = [];
     if (treppe.gueltig && treppe.kante === s.kante) {
-      teile.push([0, treppe.position], [treppe.position + treppe.breite, s.laenge]);
+      const [a, b] = treppe.wendel ? treppe.wendel.oeffnung : [treppe.position, treppe.position + treppe.breite];
+      teile.push([0, a], [b, s.laenge]);
     } else {
       teile.push([0, s.laenge]);
     }

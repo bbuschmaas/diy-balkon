@@ -194,7 +194,7 @@ export function lastannahmen(k: Konfiguration): Lastannahmen {
 }
 
 export function treppenAuflagerlast(t: TreppenGeometrie, k: Konfiguration): number {
-  if (!t.gueltig) return 0;
+  if (!t.gueltig || t.wendel) return 0;
   const g = TREPPE_EIGENLAST_JE_STUFE * t.steigungen;
   const q = TREPPE_NUTZLAST * k.treppe.breite * t.lauflaenge;
   return (GAMMA_G * g + GAMMA_Q * q) / 2;
@@ -202,6 +202,7 @@ export function treppenAuflagerlast(t: TreppenGeometrie, k: Konfiguration): numb
 
 /** Charakteristische Auflagerlast der Treppe am Balkon (kN), je Hälfte von Eigengewicht und Nutzlast. */
 export function treppenAuflagerlastK(t: TreppenGeometrie, k: Konfiguration): { g: number; q: number } {
+  if (t.wendel) return { g: 0, q: 0 };
   if (!t.gueltig) return { g: 0, q: 0 };
   return { g: (TREPPE_EIGENLAST_JE_STUFE * t.steigungen) / 2, q: (TREPPE_NUTZLAST * k.treppe.breite * t.lauflaenge) / 2 };
 }
@@ -235,7 +236,7 @@ export function berechneStatik(
   const abstand = g.balkenX.length > 1 ? g.balkenX[1] - g.balkenX[0] : t.balkenAbstand;
   const pTreppe = treppenAuflagerlast(treppe, k);
   const pK = treppenAuflagerlastK(treppe, k);
-  const treppeAmBalken = treppe.gueltig && (treppe.kante === 'links' || treppe.kante === 'rechts');
+  const treppeAmBalken = treppe.gueltig && !treppe.wendel && (treppe.kante === 'links' || treppe.kante === 'rechts');
   const treppeMitte = { x: treppe.start.x + treppe.u.x * treppe.breite / 2, z: treppe.start.z + treppe.u.z * treppe.breite / 2 };
   const wirkungBalken = einzellastWirkung(treppeMitte.z, g.traegerZ);
 
@@ -271,8 +272,8 @@ export function berechneStatik(
   const einzug = Math.max(...g.einzugTraeger);
   const balkenEg = (balken.b * balken.h * 1e-6 * wichte(t.holzBalken)) / abstand;
   const zweifeld = g.stuetzenX.length === 3;
-  const treppeVorne = treppe.gueltig && treppe.kante === 'vorne';
-  const treppeHinten = treppe.gueltig && treppe.kante === 'hinten';
+  const treppeVorne = treppe.gueltig && !treppe.wendel && treppe.kante === 'vorne';
+  const treppeHinten = treppe.gueltig && !treppe.wendel && treppe.kante === 'hinten';
   const lT = g.spannweiteTraeger;
   const kragT = Math.max(g.kragTraegerLinks, g.kragTraegerRechts);
   const treppeAmTraeger = treppeVorne || treppeHinten;

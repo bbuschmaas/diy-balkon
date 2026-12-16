@@ -29,6 +29,7 @@ const vordefiniert: Konfiguration[] = [
   mit('E – EPDM + Gummigranulatplatten, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'E'; }),
   mit('H – Gitterrost + Lichtdach, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'H'; }),
   mit('A – 5,0 × 2,0 m, Treppe hinten am Überstand', (k) => { k.balkon.laenge = 5.0; k.treppe.kante = 'hinten'; }),
+  mit('A – 4,0 × 2,0 m, Wendeltreppe Ø 1,60 m vorne rechts', (k) => { k.treppe.art = 'wendel'; k.treppe.position = 2.4; }),
 ];
 
 mkdirSync(join(wurzel, 'varianten'), { recursive: true });
@@ -52,7 +53,7 @@ for (const k of alle) {
   mkdirSync(join(wurzel, 'materiallisten'), { recursive: true });
   writeFileSync(join(wurzel, 'materiallisten', `${id}.csv`), materialCsv(p.material));
   const s = p.statik;
-  zeilen.push(`| [${k.name}](plaene/${id}/) | ${p.grundriss.laenge.toFixed(2)} × ${p.grundriss.tiefe.toFixed(2)} m | ${p.aufbau.id} (${(aufbauDicke(p.aufbau) * 100).toFixed(1)} cm) | ${s.ok ? 'ok' : '**nicht ok**'} (η ${Math.round(Math.max(s.balken.etaMax, s.traeger.etaMax, s.stuetze.etaMax) * 100)} %) | ${s.traeger.b}×${s.traeger.h} / ${s.balken.b}×${s.balken.h} / ${s.stuetze.b}×${s.stuetze.h} | ${p.treppe.gueltig ? `${k.treppe.kante}, ${p.treppe.steigungen} × ${(p.treppe.steigung * 100).toFixed(1)} cm` : 'ungültig'} | [${Math.round(p.material.summe)} €](materiallisten/${id}.csv) |`);
+  zeilen.push(`| [${k.name}](plaene/${id}/) | ${p.grundriss.laenge.toFixed(2)} × ${p.grundriss.tiefe.toFixed(2)} m | ${p.aufbau.id} (${(aufbauDicke(p.aufbau) * 100).toFixed(1)} cm) | ${s.ok ? 'ok' : '**nicht ok**'} (η ${Math.round(Math.max(s.balken.etaMax, s.traeger.etaMax, s.stuetze.etaMax) * 100)} %) | ${s.traeger.b}×${s.traeger.h} / ${s.balken.b}×${s.balken.h} / ${s.stuetze.b}×${s.stuetze.h} | ${p.treppe.gueltig ? `${p.treppe.wendel ? `Wendel Ø ${(p.treppe.breite * 100).toFixed(0)}, ` : ''}${k.treppe.kante}, ${p.treppe.steigungen} × ${(p.treppe.steigung * 100).toFixed(1)} cm` : 'ungültig'} | [${Math.round(p.material.summe)} €](materiallisten/${id}.csv) |`);
   console.log(`✓ ${k.name}`);
 }
 writeFileSync(join(wurzel, 'VARIANTEN.md'), `# Exportierte Varianten\n\nAutomatisch erzeugt mit \`npm run export\`. Nicht von Hand bearbeiten.\n\n${zeilen.join('\n')}\n`);

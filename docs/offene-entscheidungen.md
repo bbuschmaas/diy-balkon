@@ -43,6 +43,10 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | K15 | Folge von K14: Bei 1,50 m Tiefe sind die Keile vorne ca. 10,5 cm dicker, die Balkenlage und die Durchgangshöhe vorne liegen entsprechend tiefer. Keile aus Bohlen (Holzart der Verkleidung) diagonal gesägt; ihr Eigengewicht ist vernachlässigt | geringe Last | Herstellerangabe prüfen; manche Systeme erlauben 3° (≈ 5 %) |
 | K16 | Aufbau H: Untersicht immer offen | sonst kein Licht | – |
 | K17 | Standard-Balkon füllt die gemessene Nische: 4,00 × 2,00 m | wie bisher „Balkon = Nische“ | Länge/Tiefe frei |
+| K19 | Wendeltreppe = verzinkte **Spindeltreppe als Komplettbausatz** (Spindel Ø 114 mm, Gitterroststufen, Außengeländer mit senkrechten Stäben, Austrittsgeländer). Standard Ø 1,60 m, 12 Stufen je Umdrehung, aufwärts im Uhrzeigersinn | gängige Bausatzgrößen Ø 1,20–2,20 m; Ø 1,60 m ergibt ca. 21 cm Auftritt auf der Gehlinie und ca. 2,25 m Kopfhöhe | Durchmesser, Drehrichtung, Stufen je Umdrehung einstellbar |
+| K20 | Lage: Der Treppenkreis steht **außen vor der gewählten Kante** und berührt sie (3 cm Spalt, überbrückt mit Austrittsblech). Die oberste Stufe zeigt zur Balkonkante, man tritt nach vorne auf den Balkon. Geländeröffnung = nutzbare Laufbreite + 10 cm (60–90 cm), mittig am Kreis | einfachste Montage am fertigen Balkon, keine Aussparung im Belag | Treppe in einer Belagaussparung (Treppenloch) oder mit Austrittspodest: beim Hersteller anfragen |
+| K21 | Steigungen ≈ 19 cm (Bausätze meist 18–21 cm). Gehlinie in der Mitte der nutzbaren Laufbreite (Spindel bis Handlauf). Warnungen: Steigung > 21 cm, Auftritt < 20 cm, Kopfhöhe < 2,00 m (DIN 18065), Laufbreite < 60 cm | DIN 18065 für nicht notwendige Treppen plus Komfortwerte | – |
+| K22 | Preis Wendeltreppe: 900 € + 160 €/Steigung bei Ø 1,60 m, linear mit dem Durchmesser skaliert; Austrittsblech 15 % des Grundpreises; Spindelfundament 60 × 60 × 80 cm | grobe Marktwerte für verzinkte Außen-Bausätze (ca. 3.000–4.500 €) | Angebot einholen, Preise im Tab „Materialliste“ |
 | K18 | Das bestehende Fallrohr läuft durch die Balkonebene; das Tool warnt nur, die Lösung (Manschette, Ausklinkung oder Fallrohr versetzen) ist offen | braucht Entscheidung vor Ort | – |
 
 ## Statik-Annahmen
@@ -54,6 +58,7 @@ Entscheidungen, die ich (Devin) ohne Rückfrage getroffen habe, damit es weiterg
 | S3 | Treppe überträgt die Hälfte ihrer Lasten (Eigengewicht je Stufe + 3,0 kN/m² Nutzlast auf der Lauffläche) als Punktlast an ihrer tatsächlichen Position in Träger bzw. Kragarm | Auflagerkräfte beim Treppenhersteller bestätigen |
 | S4 | Stützen als Pendelstäbe, Knicklänge = Stützenlänge (horizontale Halterung über Wandanker) | mit Kopfbändern nicht günstiger angesetzt |
 | S5 | Automatische Querschnittswahl aus Standardmaßen (KVH/BSH-Raster) | manuell überschreibbar |
+| S7 | Wendeltreppe trägt über die Spindel in ein eigenes Fundament; am Balkon wird nur die oberste Stufe horizontal gehalten. Es wird **keine** Treppenlast auf Balkon oder Stützen angesetzt. Die Treppe selbst ist ein Fertigprodukt mit Typenstatik des Herstellers | Herstellerangabe zur Kopfhalterung bestätigen |
 | S6 | Eiche D30 nach EN 338 | Kontakt nach Sortierklasse fragen (LS10/LS13) |
 
 ## Kostenannahmen
@@ -68,6 +73,6 @@ Startpreise Dezember 2026, grob recherchiert/geschätzt, inkl. MwSt. Alle editie
 ## Noch nicht im Tool
 
 - Foto-Überlagerung ist ein einfacher Hintergrund mit Deckkraft- und Brennweitenregler; eine echte Kamera-Kalibrierung auf das Foto kommt, wenn Fotos da sind.
-- Viertelgewendelte Treppen oder Podeste.
+- Viertelgewendelte Treppen oder Podeste; bei der Wendeltreppe kein separates Austrittspodest und keine Aufstellung in einem Belagausschnitt.
 - Rinne vor den Türen ist nur als Hinweis enthalten, nicht gezeichnet.
 - Detailpunkte (Wandanschluss Abdichtung, Stützenfuß, Balkenschuh) als eigene Detailzeichnungen.
