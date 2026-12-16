@@ -532,11 +532,12 @@ export class Szene3D {
       m.receiveShadow = true;
       grp.add(m);
     }
-    // Geländer außen: Stäbe ≤ 11 cm, Handlauf als Schraubenlinie
+    // Geländer außen: Stäbe ≤ 11 cm, Handlauf als Schraubenlinie; über der obersten Stufe offen (Austritt zum Balkon)
     const rG = R - 0.02;
     const nStab = Math.max(2, Math.ceil((rG * w.alpha) / 0.11));
     const handlauf: THREE.Vector3[] = [];
     w.stufen.forEach((s, i) => {
+      if (i === 0) return;
       for (let q = 0; q < nStab; q++) {
         const wi = s.w0 + ((s.w1 - s.w0) * (q + 0.5)) / nStab;
         const st = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.9, 6), zink);
@@ -545,7 +546,7 @@ export class Szene3D {
       }
       const wm = (s.w0 + s.w1) / 2;
       handlauf.push(punkt(rG, wm, s.y + 0.9));
-      if (i === 0) handlauf.unshift(punkt(rG, wm + w.sinn * w.alpha * 0.5, s.y + 0.9 + t.steigung / 2));
+      if (i === 1) handlauf.unshift(punkt(rG, s.w0 + (w.sinn > 0 ? w.alpha : 0), s.y + 0.9 + t.steigung / 2));
     });
     if (handlauf.length > 1) {
       const kurve = new THREE.CatmullRomCurve3(handlauf.reverse());

@@ -232,7 +232,7 @@ function wendelAnsicht(z: Zeichnung, t: TreppenGeometrie, w: WendelGeometrie, ac
   }
   // Handlauf als Schraubenlinie
   const pts: [number, number][] = [];
-  const oben = w.stufen[0], unten = w.stufen[w.stufen.length - 1];
+  const oben = w.stufen[1] ?? w.stufen[0], unten = w.stufen[w.stufen.length - 1];
   if (oben && unten) {
     const wO = (oben.w0 + oben.w1) / 2, wU = (unten.w0 + unten.w1) / 2;
     const n = Math.max(24, w.stufen.length * 6);
