@@ -26,7 +26,17 @@ export interface Konfiguration {
     schwelleUeberFFB: number;
     tuerRechtsBreite: number;
     tuerRueckBreite: number;
+    /** Abstand der Tür in der Rückwand (linke Kante) von der linken Nischenecke. */
+    tuerRueckAbstand: number;
+    /** Abstand der Haupttür (Kante zur Rückwand) von der Rückwand. */
+    tuerRechtsAbstand: number;
     tuerHoehe: number;
+    /** Fallrohr an der Rückwand: Mitte, gemessen von der linken Nischenecke. */
+    fallrohrX: number;
+    /** Bestehende Terrasse: Tiefe ab Rückwand (Breite = Rückwand). */
+    terrasseTiefe: number;
+    /** Baum vor der Terrasse in Flucht der linken Nischenecke: Abstand Terrassenkante bis Stamm. */
+    baumAbstand: number;
   };
   balkon: {
     laenge: number;
@@ -124,19 +134,24 @@ export const STANDARD_PREISE: Record<string, number> = {
 export function standardKonfiguration(): Konfiguration {
   return {
     version: 1,
-    name: 'Standard 3,5 × 1,5 m – Treppe vorne',
+    name: 'Standard 4,0 × 2,0 m – Treppe vorne',
     haus: {
-      nischeBreite: 3.5,
-      nischeTiefe: 1.5,
-      hoeheOG: 2.8,
+      nischeBreite: 4.0,
+      nischeTiefe: 2.0,
+      hoeheOG: 3.1,
       schwelleUeberFFB: 0.0,
-      tuerRechtsBreite: 0.76,
-      tuerRueckBreite: 1.51,
+      tuerRechtsBreite: 0.88,
+      tuerRueckBreite: 1.88,
+      tuerRueckAbstand: 1.06,
+      tuerRechtsAbstand: 0.42,
       tuerHoehe: 2.2,
+      fallrohrX: 0.25,
+      terrasseTiefe: 3.5,
+      baumAbstand: 1.4,
     },
     balkon: {
-      laenge: 3.5,
-      tiefe: 1.5,
+      laenge: 4.0,
+      tiefe: 2.0,
       gefaelleProzent: 2,
       abstandSchwelle: 0.05,
       aufbau: 'A',
@@ -146,7 +161,7 @@ export function standardKonfiguration(): Konfiguration {
     tragwerk: {
       balkenlage: 'eingehaengt',
       stuetzenAnzahl: 4,
-      einrueckLinks: 0.3,
+      einrueckLinks: 0.5,
       einrueckRechts: 0.15,
       einrueckVorne: 0.3,
       einrueckHinten: 0.15,
@@ -161,7 +176,7 @@ export function standardKonfiguration(): Konfiguration {
       traeger: { auto: true, b: 120, h: 240 },
       balken: { auto: true, b: 80, h: 160 },
     },
-    treppe: { kante: 'vorne', position: 0.2, breite: 0.9, gelaendeHoehe: 0 },
+    treppe: { kante: 'vorne', position: 2.85, breite: 0.9, gelaendeHoehe: 0 },
     gelaender: { hoehe: 1.0, stabAbstand: 0.1 },
     lasten: { nutzlast: 4.0, schnee: 0.85, sohlwiderstand: 200 },
     preise: { ...STANDARD_PREISE },

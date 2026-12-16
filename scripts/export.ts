@@ -23,12 +23,12 @@ function mit(name: string, f: (k: Konfiguration) => void): Konfiguration {
 }
 
 const vordefiniert: Konfiguration[] = [
-  mit('A – EPDM + Eichendielen, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'A'; }),
-  mit('C – Alu-Dielen dicht, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'C'; }),
-  mit('D – Dielen + Trapezblech, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'D'; k.balkon.gefaelleProzent = 5; }),
-  mit('E – EPDM + Gummigranulatplatten, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'E'; }),
-  mit('H – Gitterrost + Lichtdach, 3,5 × 1,5 m, Treppe vorne', (k) => { k.balkon.aufbau = 'H'; }),
-  mit('A – 4,6 × 1,5 m, Treppe hinten am Überstand', (k) => { k.balkon.laenge = 4.6; k.treppe.kante = 'hinten'; }),
+  mit('A – EPDM + Eichendielen, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'A'; }),
+  mit('C – Alu-Dielen dicht, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'C'; }),
+  mit('D – Dielen + Trapezblech, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'D'; k.balkon.gefaelleProzent = 5; }),
+  mit('E – EPDM + Gummigranulatplatten, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'E'; }),
+  mit('H – Gitterrost + Lichtdach, 4,0 × 2,0 m, Treppe vorne', (k) => { k.balkon.aufbau = 'H'; }),
+  mit('A – 5,0 × 2,0 m, Treppe hinten am Überstand', (k) => { k.balkon.laenge = 5.0; k.treppe.kante = 'hinten'; }),
 ];
 
 mkdirSync(join(wurzel, 'varianten'), { recursive: true });

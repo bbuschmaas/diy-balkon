@@ -76,11 +76,16 @@ export const GRUPPEN: Gruppe[] = [
     felder: [
       { typ: 'zahl', pfad: 'haus.nischeBreite', label: 'Nische: Rückwand', min: 2, max: 6, step: 0.01, einheit: 'm' },
       { typ: 'zahl', pfad: 'haus.nischeTiefe', label: 'Nische: rechte Wand', min: 0.8, max: 3, step: 0.01, einheit: 'm' },
-      { typ: 'zahl', pfad: 'haus.hoeheOG', label: 'FFB OG über Terrasse', min: 2.2, max: 3.5, step: 0.01, einheit: 'm' },
+      { typ: 'zahl', pfad: 'haus.hoeheOG', label: 'FFB OG über Terrasse', min: 2.2, max: 3.8, step: 0.01, einheit: 'm', hilfe: 'Gemessen: Unterkante Fenster OG 3,10 m über Terrasse.' },
       { typ: 'zahl', pfad: 'haus.schwelleUeberFFB', label: 'Türschwelle über FFB', min: -0.05, max: 0.2, step: 0.005, einheit: 'cm', faktor: 100 },
       { typ: 'zahl', pfad: 'haus.tuerRueckBreite', label: 'Breite Tür Rückwand', min: 0.6, max: 3, step: 0.01, einheit: 'm' },
+      { typ: 'zahl', pfad: 'haus.tuerRueckAbstand', label: 'Tür Rückwand ab linker Ecke', min: 0, max: 5, step: 0.01, einheit: 'm' },
       { typ: 'zahl', pfad: 'haus.tuerRechtsBreite', label: 'Breite Haupttür rechts', min: 0.5, max: 1.5, step: 0.01, einheit: 'm' },
+      { typ: 'zahl', pfad: 'haus.tuerRechtsAbstand', label: 'Haupttür ab Rückwand', min: 0, max: 2.5, step: 0.01, einheit: 'm' },
       { typ: 'zahl', pfad: 'haus.tuerHoehe', label: 'Türhöhe', min: 1.8, max: 2.6, step: 0.01, einheit: 'm' },
+      { typ: 'zahl', pfad: 'haus.fallrohrX', label: 'Fallrohr ab linker Ecke', min: 0, max: 5, step: 0.01, einheit: 'm', hilfe: 'Bestehendes Fallrohr Ø 10 cm an der Rückwand (Mitte).' },
+      { typ: 'zahl', pfad: 'haus.terrasseTiefe', label: 'Terrasse: Tiefe ab Rückwand', min: 1, max: 6, step: 0.05, einheit: 'm' },
+      { typ: 'zahl', pfad: 'haus.baumAbstand', label: 'Baum: Abstand zur Terrasse', min: 0, max: 10, step: 0.05, einheit: 'm', hilfe: 'Stamm in Flucht der linken Nischenecke.' },
     ],
   },
   {

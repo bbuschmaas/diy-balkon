@@ -6,7 +6,7 @@ Begriffe so, wie sie im Projekt, im Konfigurator und im Code verwendet werden.
 |---|---|
 | **Balkon** | Projektbegriff für die begehbare Plattform im 1. OG. Baurechtlich ist es ein **Altan** (siehe dort). Im Code `balkon`. |
 | **Altan** | Plattform, die auf eigenen Stützen vom Boden aus getragen wird, nicht auskragend aus dem Haus. So nennt das Bauamt unseren „Balkon“. |
-| **Nische** | Die L-förmige Einbuchtung des Hauses: Rückwand ca. 3,5 m (mit breiter Tür), rechte Wand ca. 1,5 m (mit schmaler Tür = Hauptzugang). Im EG liegt darin die Terrasse. |
+| **Nische** | Die L-förmige Einbuchtung des Hauses: Rückwand 4,00 m (mit 1,88 m breiter Tür, mittig), rechte Wand 2,00 m (mit 88 cm breiter Tür = Hauptzugang). Im EG liegt darin die Terrasse. |
 | **Rückwand / rechte Wand** | Die beiden Hauswände der Nische, vom Garten aus gesehen. |
 | **Überstand** | Der Teil des Balkons, der links über die Hausecke hinausragt (Länge > Nischenbreite). |
 | **Kante** | Eine freie Balkonseite, an der Treppe oder Geländer sitzen: *vorne* (Garten), *links*, *hinten* (nur am Überstand, Treppe läuft zum Haus) und *rechts* (nur wenn der Balkon tiefer als die rechte Wand ist). |
@@ -24,7 +24,7 @@ Begriffe so, wie sie im Projekt, im Konfigurator und im Code verwendet werden.
 | **Stirnbrett** | Verkleidung der Balkonkanten, daran wird das Geländer seitlich befestigt. |
 | **Untersicht** | Verkleidung der Balkonunterseite (Blick von der Terrasse). |
 | **Belag-OK** | Oberkante des begehbaren Belags. Liegt standardmäßig 5 cm unter der Türschwelle. |
-| **FFB OG** | Fertigfußboden im Obergeschoss, gemessen über der Terrasse (Platzhalter 2,80 m). |
+| **FFB OG** | Fertigfußboden im Obergeschoss, gemessen über der Terrasse (gemessen 3,10 m bis Unterkante Fenster OG). |
 | **Vordimensionierung** | Vereinfachte Bemessung nach den Grundsätzen von Eurocode 5 zur Wahl sinnvoller Querschnitte. Kein prüffähiger Standsicherheitsnachweis. |
 | **η (Ausnutzung)** | Verhältnis Beanspruchung / Widerstand. ≤ 100 % = Nachweis erfüllt. |
 | **C24 / GL24h / D30** | Festigkeitsklassen: C24 Nadel-Vollholz (KVH), GL24h Brettschichtholz, D30 Laubholz (Eiche, getrocknet und sortiert). |

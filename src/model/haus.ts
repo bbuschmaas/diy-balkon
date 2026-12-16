@@ -6,7 +6,18 @@ export const HAUS = {
   wandDicke: 0.365,
   /** Sichtbarer Hausteil rechts neben der Nische und hinter der Rückwand. */
   breiteRechts: 5.5,
-  tiefeHinten: 8.0,
+  tiefeHinten: 8.2,
+  fallrohrD: 0.1,
+  /** Fallrohr-Mitte vor der Fassade. */
+  fallrohrWandabstand: 0.07,
+  baumStammD: 0.4,
+  baumKroneD: 4.0,
+  /** Fenster in der linken Hauswand (EG und OG übereinander), Abstand ab Nischenecke nach hinten. */
+  linksFensterAbstand: 2.6,
+  linksFensterBreite: 0.88,
+  /** Anbau am hinteren Ende der linken Hauswand, ragt nach links. Tiefe geschätzt. */
+  anbauBreite: 5.2,
+  anbauTiefe: 4.0,
   egTuerBreite: 1.76,
   egTuerHoehe: 2.1,
   ogFensterBreite: 1.26,

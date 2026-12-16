@@ -35,7 +35,7 @@ describe('Projekt Standardkonfiguration', () => {
     expect(p.treppe.steigung).toBeLessThan(0.19);
   });
   it('Belag liegt 5 cm unter Schwelle', () => {
-    expect(p.hoehen.belagOK(0)).toBeCloseTo(2.75, 5);
+    expect(p.hoehen.belagOK(0)).toBeCloseTo(3.05, 5);
   });
   it('Materialliste hat eine positive Summe', () => {
     expect(p.material.summe).toBeGreaterThan(1000);
@@ -47,7 +47,7 @@ describe('Treppenkanten', () => {
     const k = standardKonfiguration();
     k.treppe.kante = 'hinten';
     expect(berechneProjekt(k).treppe.gueltig).toBe(false);
-    k.balkon.laenge = 4.5;
+    k.balkon.laenge = 5.0;
     const p = berechneProjekt(k);
     expect(p.treppe.gueltig).toBe(true);
     expect(p.treppe.n).toEqual({ x: 0, z: -1 });
@@ -58,13 +58,13 @@ describe('Treppenkanten', () => {
     const k = standardKonfiguration();
     k.treppe.kante = 'rechts';
     expect(berechneProjekt(k).treppe.gueltig).toBe(false);
-    k.balkon.tiefe = 2.6;
+    k.balkon.tiefe = 3.0;
     expect(berechneProjekt(k).treppe.gueltig).toBe(true);
   });
   it('Geländer spart die Treppenöffnung aus', () => {
     const p = berechneProjekt(standardKonfiguration());
     const vorne = p.gelaender.filter((x) => x.kante === 'vorne').reduce((s, x) => s + x.laenge, 0);
-    expect(vorne).toBeCloseTo(3.5 - 0.9, 5);
+    expect(vorne).toBeCloseTo(4.0 - 0.9, 5);
   });
 });
 
@@ -218,10 +218,10 @@ describe('Review-Fixes', () => {
     const { normalisiere } = await import('../src/model/konfiguration');
     const { begrenzeAufFormular } = await import('../src/ui/felder');
     const k = begrenzeAufFormular(normalisiere({ balkon: { laenge: 'abc', tiefe: '2', untersichtVerkleidet: 'ja' }, haus: { hoeheOG: null }, treppe: { position: 99 } }));
-    expect(k.balkon.laenge).toBe(3.5);
+    expect(k.balkon.laenge).toBe(4.0);
     expect(k.balkon.tiefe).toBe(2);
     expect(k.balkon.untersichtVerkleidet).toBe(true);
-    expect(k.haus.hoeheOG).toBe(2.8);
+    expect(k.haus.hoeheOG).toBe(3.1);
     expect(k.treppe.position).toBe(7);
     const p = berechneProjekt(k);
     expect(Number.isFinite(p.grundriss.flaeche) && Number.isFinite(p.material.summe) && Number.isFinite(p.statik.traeger.etaMax)).toBe(true);
@@ -260,5 +260,36 @@ describe('Review-Fixes E/H', () => {
     k.balkon.aufbau = 'E'; k.balkon.laenge = 3.5; k.balkon.tiefe = 1.35;
     const pos = berechneProjekt(k).material.positionen.find((x) => x.bezeichnung.startsWith('Gummigranulat'))!;
     expect(pos.menge).toBeCloseTo(21 * 0.25, 6);
+  });
+});
+
+describe('Bestand aus Hausskizze', () => {
+  it('Standard: Nische 4,00 × 2,00 m, Tür mittig, OG 3,10 m', () => {
+    const k = standardKonfiguration();
+    expect(k.haus.nischeBreite).toBe(4.0);
+    expect(k.haus.nischeTiefe).toBe(2.0);
+    expect(k.haus.hoeheOG).toBe(3.1);
+    expect(k.haus.tuerRueckAbstand + k.haus.tuerRueckBreite / 2).toBeCloseTo(k.haus.nischeBreite / 2, 5);
+  });
+  it('Standard: Treppe trifft weder Baum noch Fallrohr-Stütze', () => {
+    const p = berechneProjekt(standardKonfiguration());
+    expect(p.hinweise.some((h) => /Baum|neben dem Fallrohr/.test(h.text))).toBe(false);
+    expect(p.hinweise.some((h) => /Fallrohr .* läuft durch die Balkonebene/.test(h.text))).toBe(true);
+  });
+  it('Treppe vorne links trifft den Baum', () => {
+    const k = standardKonfiguration();
+    k.treppe.position = 0;
+    expect(berechneProjekt(k).hinweise.some((h) => h.stufe === 'fehler' && /Baum/.test(h.text))).toBe(true);
+  });
+  it('Stütze direkt am Fallrohr wird gemeldet', () => {
+    const k = standardKonfiguration();
+    k.tragwerk.einrueckLinks = 0.25;
+    expect(berechneProjekt(k).hinweise.some((h) => /neben dem Fallrohr/.test(h.text))).toBe(true);
+  });
+  it('Treppe hinten läuft am Fenster der linken Hauswand vorbei', () => {
+    const k = standardKonfiguration();
+    k.balkon.laenge = 5.0;
+    k.treppe.kante = 'hinten';
+    expect(berechneProjekt(k).hinweise.some((h) => /EG-Fenster/.test(h.text))).toBe(true);
   });
 });

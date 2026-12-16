@@ -1,4 +1,5 @@
 import type { Kante, Konfiguration } from './konfiguration';
+import { HAUS } from './haus';
 import { aufbau, aufbauDicke, balkenGefaelle, mitUntersicht, UNTERSICHT_DICKE } from './aufbau';
 
 /**
@@ -241,6 +242,31 @@ function kantenMeldung(kante: Kante): string {
   if (kante === 'hinten') return 'Treppe hinten ist nur möglich, wenn der Balkon links über die Hausecke hinausragt (Länge > Nischenbreite).';
   if (kante === 'rechts') return 'Treppe rechts ist nur möglich, wenn der Balkon tiefer als die rechte Nischenwand ist.';
   return `Kante „${kante}“ ist nicht frei.`;
+}
+
+export function treppenEcken(t: TreppenGeometrie): P2[] {
+  const { start: s, u, n, breite: b, lauflaenge: L } = t;
+  return [
+    s,
+    { x: s.x + u.x * b, z: s.z + u.z * b },
+    { x: s.x + u.x * b + n.x * L, z: s.z + u.z * b + n.z * L },
+    { x: s.x + n.x * L, z: s.z + n.z * L },
+  ];
+}
+
+export function baumMitte(k: Konfiguration): P2 {
+  return { x: 0, z: k.haus.terrasseTiefe + k.haus.baumAbstand + HAUS.baumStammD / 2 };
+}
+
+export function fallrohrMitte(k: Konfiguration): P2 {
+  return { x: k.haus.fallrohrX, z: HAUS.fallrohrWandabstand };
+}
+
+/** Abstand eines Punkts zu einem achsparallelen Rechteck (0, wenn innen). */
+export function abstandZuRechteck(p: P2, xa: number, xb: number, za: number, zb: number): number {
+  const dx = Math.max(Math.min(xa, xb) - p.x, 0, p.x - Math.max(xa, xb));
+  const dz = Math.max(Math.min(za, zb) - p.z, 0, p.z - Math.max(za, zb));
+  return Math.hypot(dx, dz);
 }
 
 export function gelaenderAbschnitte(g: Grundriss, treppe: TreppenGeometrie): Gelaenderabschnitt[] {
