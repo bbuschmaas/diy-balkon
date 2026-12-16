@@ -322,7 +322,10 @@ function ansichtVorne(p: Projekt): string {
   z.rechteck(X(k.haus.fallrohrX - HAUS.fallrohrD / 2), -X(HAUS.traufe), X(HAUS.fallrohrD), X(HAUS.traufe), 'stahl');
 
   // Treppe hinten liegt hinter dem Balkon (wird zuerst gezeichnet)
-  if (t.gueltig && t.kante === 'hinten') treppeFrontal(z, t, t.start.x);
+  if (t.gueltig && t.kante === 'hinten') {
+    if (t.wendel) wendelAnsicht(z, t, t.wendel, 'x');
+    else treppeFrontal(z, t, t.start.x);
+  }
   // Stützen + Kopfbänder
   const sb = s.stuetze.b / 1000;
   for (const sx of g.stuetzenX) {
@@ -357,8 +360,9 @@ function ansichtVorne(p: Projekt): string {
     }
   }
   // Treppe
-  if (t.gueltig && t.wendel) wendelAnsicht(z, t, t.wendel, 'x');
-  else if (t.gueltig) {
+  if (t.gueltig && t.wendel) {
+    if (t.kante !== 'hinten') wendelAnsicht(z, t, t.wendel, 'x');
+  } else if (t.gueltig) {
     if (t.kante === 'vorne') treppeFrontal(z, t, t.start.x);
     if (t.kante === 'links') treppeSeitlich(z, t, g.x0, -1);
     if (t.kante === 'rechts') treppeSeitlich(z, t, g.x1, 1);
@@ -399,7 +403,10 @@ function ansichtLinks(p: Projekt): string {
   z.linie(X(-tHaus - HAUS.anbauTiefe - 0.3), -X(HAUS.traufe), X(nt + 0.3), -X(HAUS.traufe), 'dick');
   z.linie(X(nt), 0, X(nt), -X(HAUS.traufe), 'dick');
 
-  if (t.gueltig && !t.wendel && t.kante === 'rechts') treppeFrontal(z, t, t.start.z);
+  if (t.gueltig && t.kante === 'rechts') {
+    if (t.wendel) wendelAnsicht(z, t, t.wendel, 'z');
+    else treppeFrontal(z, t, t.start.z);
+  }
   const sb = s.stuetze.h / 1000;
   g.stuetzenZ.forEach((sz, i) => {
     z.rechteck(X(sz - 0.06), -X(STUETZENFUSS_HOEHE), X(0.12), X(STUETZENFUSS_HOEHE), 'stahl');
@@ -414,8 +421,9 @@ function ansichtLinks(p: Projekt): string {
     else if (a.kante === 'vorne') z.rechteck(X(g.z1) - 20, -X(h.belagOK(0) + k.gelaender.hoehe), 40, X(k.gelaender.hoehe + 0.2), 'm', '#9aa0a6');
     else if (a.kante === 'hinten') z.rechteck(X(g.z0) - 20, -X(h.belagOK(0) + k.gelaender.hoehe), 40, X(k.gelaender.hoehe + 0.2), 'm', '#9aa0a6');
   }
-  if (t.gueltig && t.wendel) wendelAnsicht(z, t, t.wendel, 'z');
-  else if (t.gueltig) {
+  if (t.gueltig && t.wendel) {
+    if (t.kante !== 'rechts') wendelAnsicht(z, t, t.wendel, 'z');
+  } else if (t.gueltig) {
     if (t.kante === 'vorne') treppeSeitlich(z, t, g.z1, 1);
     if (t.kante === 'hinten') treppeSeitlich(z, t, g.z0, -1);
     if (t.kante === 'links') treppeFrontal(z, t, t.start.z);
